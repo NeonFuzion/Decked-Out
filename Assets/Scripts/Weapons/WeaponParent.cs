@@ -1,52 +1,50 @@
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 
+/// <summary>
+/// The player's weapon object: aims it, and runs the light-attack combo (input, combo index, animation events).
+/// What the attack looks like and what it hits come from the player's <see cref="Character"/>.
+/// </summary>
 public class WeaponParent : MonoBehaviour
 {
     [SerializeField] SpriteRenderer weaponSpriteRenderer;
     [SerializeField] Transform slash, damageOrigin;
     [SerializeField] Animator slashAnimator;
-    [SerializeField] WeaponSO weapon;
     [SerializeField] UnityEvent onAttack, onEnemyHit, onKill;
 
     bool attacking;
     int curAnimIndex;
 
-    Shooter shooter;
-    Inventory inventory;
+    Character character;
+    SkillManager skillManager;
+    Player player;
     Animator animator;
     Vector2 mousePosition;
 
-    private void Awake()
-    {
-        
-    }
+    public Character Character => character;
+    public Animator WeaponAnimator => animator;
+    public Animator SlashAnimator => slashAnimator;
+    public Transform Slash => slash;
+    public Transform DamageOrigin => damageOrigin;
 
-    // Start is called before the first frame update
     void Start()
     {
-        inventory = Inventory.Instance;
         animator = transform.GetChild(1).GetComponent<Animator>();
-        shooter = GetComponent<Shooter>();
-
-        UpdateWeapon(weapon);
+        player = GetComponentInParent<Player>();
+        skillManager = GetComponentInParent<SkillManager>();
+        SetCharacter(player ? player.Character : GetComponentInParent<Character>());
     }
 
-    // Update is called once per frame
     void Update()
     {
-        if (!weapon) return;
+        if (!character) return;
         mousePosition = MainCamera.MouseWorldPosition();
 
-        switch (weapon.WeaponHoldStyle)
+        switch (character.WeaponHoldStyle)
         {
             case WeaponHoldStyle.Mouse:
                 if (attacking) break;
                 Vector2 direction = (Vector3)mousePosition - transform.position;
-                //weaponSpriteRenderer.flipX = direction.x < 0;
                 weaponSpriteRenderer.sortingOrder = -(int)Mathf.Sign(direction.y);
                 transform.right = direction.normalized;
                 break;
@@ -58,50 +56,54 @@ public class WeaponParent : MonoBehaviour
 
     public void Attack()
     {
-        if (attacking) return;
+        if (attacking || !character || character.ComboLength == 0) return;
+        if (skillManager && skillManager.IsCasting) return;   // skills lock weapon attacks
+        if (player && !player.CanAttack) return;              // Warp, Stunned, Disarmed
 
         attacking = true;
+        if (player)
+        {
+            float speed = player.AttackSpeedMultiplier;
+            if (animator) animator.speed = speed;
+            if (slashAnimator) slashAnimator.speed = speed;
+        }
 
-        weapon.AttackAnimationHandle(curAnimIndex, transform, animator);
+        onAttack?.Invoke();
+        character.PlayAttack(this, curAnimIndex);
     }
 
+    /// <summary>Animation event (DealDamage) from the weapon's attack clip.</summary>
     public void OnAttackHit()
     {
-        weapon.AttackActionHandle(curAnimIndex, transform, mousePosition, shooter);
+        if (character) character.AttackHit(this, curAnimIndex, mousePosition);
     }
 
     public void OnAttackFinish()
     {
         OnWeaponIdle();
-        slashAnimator.CrossFade("Idle", 0, 0);
+        if (slashAnimator) slashAnimator.CrossFade("Idle", 0, 0);
     }
 
     public void OnWeaponIdle()
     {
-        if (!attacking) return;
+        if (!attacking || !character) return;
         attacking = false;
-        string lastAnimation = weapon.GetAnimationByIndex(curAnimIndex);
-        curAnimIndex = weapon.GetNextAnimationIndex(curAnimIndex);
+        string lastAnimation = character.ComboStep(curAnimIndex).Animation;
+        curAnimIndex = character.NextComboIndex(curAnimIndex);
 
-        if (!lastAnimation.Equals(weapon.GetAnimationByIndex(curAnimIndex))) return;
+        if (!lastAnimation.Equals(character.ComboStep(curAnimIndex).Animation)) return;
         animator.CrossFade("WeaponIdle", 0, 0);
     }
 
-    public void UpdateWeapon(WeaponSO weapon)
+    void SetCharacter(Character newCharacter)
     {
-        this.weapon = weapon;
-
-        animator?.CrossFade("WeaponIdle", 0, 0);
+        character = newCharacter;
+        if (animator) animator.CrossFade("WeaponIdle", 0, 0);
         attacking = false;
         curAnimIndex = 0;
-        weaponSpriteRenderer.sprite = weapon.Sprite;
+        if (!character) { Debug.LogWarning("WeaponParent: the player has no Character, so it has no weapon.", this); return; }
 
-        if (weapon as SwordSO)
-        {
-            SwordSO sword = weapon as SwordSO;
-            damageOrigin.localPosition = Vector3.right * sword.AttackRange;
-            slash.parent.localPosition = Vector3.right * sword.AttackRange;
-            slash.localScale = Vector3.one * sword.AttackRange;
-        }
+        weaponSpriteRenderer.sprite = character.WeaponSprite;
+        character.SetUpWeapon(this);
     }
 }

@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 536cdfc65ec991947b0fcca2859031bf, type: 3}
+  m_Name: Echo
+  m_EditorClassIdentifier: Assembly-CSharp::EchoSO
+  itemName: Echo
+  description: Summon a small, fast moving sphere that pierces through enemies and
+    bounces off walls and obstacles up to 3 times. With each bounce, it will redirect
+    to a new target.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 10
+  cooldown: 3
+  charges: 1
+  combatResource: 2
+  element: 9
+  attackType: 1
+  damageStaggerPairs:
+  - damage: 15
+    stagger: 10
+    knockback: 0
+    debuffData:
+      duration: 0
+      strength: 0
+      debuff: {fileID: 0}
+  skillObjectPrefab: {fileID: 0}
+  firstClip: EchoCast
+  maxCastTime: 3
+  sphere: {fileID: 0}
+  speed: 16
+  range: 25
+  radius: 0.4
+  retargetRange: 10
+  bounces: 3

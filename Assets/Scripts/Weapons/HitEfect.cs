@@ -7,7 +7,7 @@ public class HitEfect : MonoBehaviour
     IEnumerator DeathTimer()
     {
         yield return new WaitForSeconds(0.2f);
-        Destroy(gameObject);
+        PrefabPool.Release(gameObject);
     }
 
     public void Initialize(Vector2 position)

@@ -28,4 +28,6 @@ MonoBehaviour:
   defense: 3
   armorPiece: 3
   passiveEffectSO: {fileID: 0}
-  substats: []
+  substats:
+  - stat: 0
+    amount: 0

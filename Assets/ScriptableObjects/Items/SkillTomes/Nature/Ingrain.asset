@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a32c9a92b558f9499af3866fef804b5, type: 3}
+  m_Name: Ingrain
+  m_EditorClassIdentifier: Assembly-CSharp::IngrainSO
+  itemName: Ingrain
+  description: Root yourself into the ground, healing rapidly while gaining a large
+    defense buff, but becoming immobile for the ability's duration.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 30
+  cooldown: 10
+  charges: 1
+  combatResource: 1
+  element: 6
+  attackType: 0
+  damageStaggerPairs: []
+  skillObjectPrefab: {fileID: 0}
+  firstClip: IngrainCast
+  maxCastTime: 3
+  loopClip: IngrainLoop
+  endClip: IngrainEnd
+  duration: 4
+  defenseBonus: 1.5
+  healPerTick: 6

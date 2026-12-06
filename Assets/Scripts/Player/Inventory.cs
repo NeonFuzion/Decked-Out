@@ -33,6 +33,11 @@ public class Inventory : MonoBehaviour
         EventManager.OnInventoryUpdated.Invoke();
     }
 
+    private void OnDestroy()
+    {
+        EventManager.OnInventoryUpdated.RemoveListener(UpdateInventory);
+    }
+
     private void OnTriggerEnter2D(Collider2D col)
     {
         ItemObject itemObj = col.gameObject.GetComponent<ItemObject>();

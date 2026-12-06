@@ -18,6 +18,11 @@ public class MainCamera : MonoBehaviour
     void Start()
     {
         EventManager.OnRoomChanged.AddListener(MoveCameraNonlinear);
+    }
+
+    void OnDestroy()
+    {
+        EventManager.OnRoomChanged.RemoveListener(MoveCameraNonlinear);
 
         velocity = Vector3.zero;
     }

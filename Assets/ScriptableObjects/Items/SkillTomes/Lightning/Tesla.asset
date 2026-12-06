@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76f7d3e0d3a20c2478d126f51c59cbf5, type: 3}
+  m_Name: Tesla
+  m_EditorClassIdentifier: Assembly-CSharp::TeslaCoilSO
+  itemName: Tesla
+  description: Place a tesla coil at the target location that zaps the nearest enemy
+    at a steady rate for a few seconds, inflicting the electrocuted effect.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 20
+  cooldown: 6
+  charges: 1
+  combatResource: 1
+  element: 5
+  attackType: 1
+  damageStaggerPairs:
+  - damage: 8
+    stagger: 20
+    knockback: 0
+    debuffData:
+      duration: 5
+      strength: 5
+      debuff: {fileID: 11400000, guid: f6f502a443c5ad94789edff7b56bd541, type: 2}
+  skillObjectPrefab: {fileID: 0}
+  firstClip: TeslaCoilCast
+  maxCastTime: 3
+  teslaCoil: {fileID: 0}
+  zapEffect: {fileID: 0}
+  duration: 6
+  zapInterval: 0.8
+  zapRange: 4.5
+  maxPlaceDistance: 10
+  timerZaps: 1

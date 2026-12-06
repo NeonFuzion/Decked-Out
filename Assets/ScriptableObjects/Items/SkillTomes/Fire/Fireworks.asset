@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8794e69f134342478431c494613dce9, type: 3}
+  m_Name: Fireworks
+  m_EditorClassIdentifier: Assembly-CSharp::FireworksSO
+  itemName: Fireworks
+  description: Create multiple tiny explosions focused on a medium area, dealing
+    knockback and stagger.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 30
+  cooldown: 6
+  charges: 1
+  combatResource: 1
+  element: 1
+  attackType: 1
+  damageStaggerPairs:
+  - damage: 8
+    stagger: 30
+    knockback: 4
+    debuffData:
+      duration: 0
+      strength: 0
+      debuff: {fileID: 0}
+  skillObjectPrefab: {fileID: 0}
+  firstClip: FireworksCast
+  maxCastTime: 3
+  explosionEffect: {fileID: 0}
+  areaRadius: 3
+  explosionRadius: 1.2

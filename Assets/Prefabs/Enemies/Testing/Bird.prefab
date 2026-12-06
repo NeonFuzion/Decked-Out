@@ -655,8 +655,10 @@ MonoBehaviour:
   attack: 20
   detectDistance: 7
   knockback: 0
-  healthBarTarget: {fileID: 9222362515997478100}
-  animator: {fileID: 7320715527431826568}
+  staggerDefenseMultiplier: 0.5
+  isBoss: 0
+  blindedDetectionMultiplier: 0.3
+  barTarget: {fileID: 9222362515997478100}
   chargeSpeed: 15
   minChargeDistance: 3
   chargeCooldown: 2
@@ -665,11 +667,6 @@ MonoBehaviour:
 --- !u!4 &3770225079434582130 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6845683363559863354, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
-  m_PrefabInstance: {fileID: 7733321593715092552}
-  m_PrefabAsset: {fileID: 0}
---- !u!95 &7320715527431826568 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 1065700513455816896, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
   m_PrefabInstance: {fileID: 7733321593715092552}
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &8816552346635782742 stripped

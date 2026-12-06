@@ -1,14 +1,17 @@
-using System.Collections;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Debuffs/Weakened")]
 public class WeakenedDebuff : Debuff
 {
-    public override IEnumerator DebuffCoroutine(float duration, float strength, DebuffManager manager)
+    public override object Apply(float strength, DebuffManager manager)
     {
         int change = Mathf.RoundToInt(manager.HealthScript.Defense * strength);
-        manager.HealthScript.SetDefense(manager.HealthScript.Defense - change);
-        yield return new WaitForSeconds(duration);
-        manager.HealthScript.SetDefense(manager.HealthScript.Defense + change);
+        manager.HealthScript.AddDefenseModifier(-change);
+        return change;
+    }
+
+    public override void Undo(object state, DebuffManager manager)
+    {
+        manager.HealthScript.AddDefenseModifier((int)state);
     }
 }

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5dbe55d176b1764cbb7b84f57f56776, type: 3}
+  m_Name: Warp
+  m_EditorClassIdentifier: Assembly-CSharp::WarpSO
+  itemName: Warp
+  description: Phase into a dimension in which you become invulnerable and invisible,
+    but unable to attack, or regenerate ability cooldowns, mana, and HP. Infinite
+    duration. The first attack you make once you end the effect has its damage increased
+    by 30% and its stagger increased by 70%.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 20
+  cooldown: 10
+  charges: 1
+  combatResource: 2
+  element: 9
+  attackType: 1
+  damageStaggerPairs: []
+  skillObjectPrefab: {fileID: 0}
+  firstClip: WarpCast
+  maxCastTime: 3
+  idleClip: WarpIdle
+  exitClip: WarpExit
+  damageBonus: 1.3
+  staggerBonus: 1.7
+  invisible: {fileID: 11400000, guid: 0fd504fee66f42342bb26725013bc9d8, type: 2}

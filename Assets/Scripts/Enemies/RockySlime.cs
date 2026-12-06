@@ -85,7 +85,7 @@ public class RockySlime : Enemy
     {
         if (colliders.Count(collider => collider.transform == target) == 0) return;
         int damage = Mathf.RoundToInt(attack * 0.8f);
-        DealDamage(target.gameObject, damage, element, projectile.transform.position);
+        DealDamage(target.gameObject, damage, element, projectile.transform.position, ranged: true, attackType: AttackType.Magic);
 
         if (!projectile.gameObject) return;
         Destroy(projectile.gameObject);

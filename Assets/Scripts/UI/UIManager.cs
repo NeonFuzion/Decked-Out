@@ -4,15 +4,29 @@ using UnityEngine.UI;
 
 public class UIManager : MonoBehaviour
 {
+    public static UIManager Instance { get; private set; }
+
     [SerializeField] Button quitButton;
     [SerializeField] GameObject defaultMenu;
+    [SerializeField] Transform bossBarParent;
     [SerializeField] UnityEvent onMenuOpened, onMenuClosed;
 
     GameObject menu;
 
+    public Transform BossBarParent => bossBarParent;
+
     void Awake()
     {
+        if (Instance) return;
+        Instance = this;
+
         EventManager.OnMenuOpened.AddListener(OpenMenu);
+    }
+
+    void OnDestroy()
+    {
+        EventManager.OnMenuOpened.RemoveListener(OpenMenu);
+        if (Instance == this) Instance = null;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created

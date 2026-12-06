@@ -18,6 +18,11 @@ public class PlayerUI : MonoBehaviour
         EventManager.OnInventoryUpdated.AddListener(UpdateHotbar);
     }
 
+    void OnDestroy()
+    {
+        EventManager.OnInventoryUpdated.RemoveListener(UpdateHotbar);
+    }
+
     void Start()
     {
         
@@ -66,6 +71,19 @@ public class PlayerUI : MonoBehaviour
     public void TriggerSkillCooldown(int index)
     {
         skillBarSlots[index].StartCooldown();
+    }
+
+    /// <summary>Starts a skill slot's cooldown timer with its real length (for variable cooldowns).</summary>
+    public void TriggerSkillCooldown(int index, float seconds)
+    {
+        if (index < 0 || index >= skillBarSlots.Length) return;
+        skillBarSlots[index].StartCooldown(seconds);
+    }
+
+    /// <summary>Removes a share of every skill slot's remaining cooldown (Recycle, Defibrillate).</summary>
+    public void ReduceSkillCooldowns(float share)
+    {
+        foreach (SkillSlot slot in skillBarSlots) slot.ReduceCooldown(share);
     }
 
     Sprite GetElementIcon(Element element)

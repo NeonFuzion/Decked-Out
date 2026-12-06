@@ -4,22 +4,39 @@ public abstract class Enemy : Being
 {
     [SerializeField] protected int attack, detectDistance, knockback;
     [SerializeField] float staggerDefenseMultiplier = 0.5f;
-    [SerializeField] protected Transform healthBarTarget;
-    [SerializeField] protected Animator animator;
+    [Tooltip("Bosses resist Infect (blinded and weakened instead) and Reroute keeps more of their damage.")]
+    [SerializeField] bool isBoss;
+    [Tooltip("Share of the detection range kept while Blinded.")]
+    [SerializeField] float blindedDetectionMultiplier = 0.3f;
+    [SerializeField] Transform barTarget;
 
     protected Transform target;
     protected Health health;
     protected Stagger stagger;
     protected DebuffManager debuffManager;
     protected Movement movementScript;
+    protected Animator animator;
 
     protected abstract int IdleAnim { get; }
 
-    public bool IsStaggered { get; private set; }
+    bool staggered;
+
+    /// <summary>True while staggered or stunned: subclasses skip their behaviour while this is true.</summary>
+    public bool IsStaggered => staggered || IsStunned;
+    public bool IsBoss => isBoss;
+    /// <summary>
+    /// True while winding up an attack (Ionize deals bonus damage). Set by subclasses with SetChargingAttack
+    /// around their windups; false by default.
+    /// </summary>
+    public bool IsChargingAttack { get; private set; }
+    protected void SetChargingAttack(bool charging) => IsChargingAttack = charging;
+    public bool IsStunned => debuffManager && debuffManager.IsStunned;
+    /// <summary>Infected enemies fight for the player: they target other enemies and the player's skills skip them.</summary>
+    public bool IsInfected => debuffManager && debuffManager.Has(ControlEffect.Infected);
 
     int oldDefense;
 
-    HealthBar healthBar;
+    StatusBar statusBar;
 
     // Start is called before the first frame update
     protected void Start()
@@ -30,8 +47,33 @@ public abstract class Enemy : Being
         debuffManager = GetComponent<DebuffManager>();
         health = GetComponent<Health>();
         movementScript = GetComponent<Movement>();
+        animator = GetComponent<Animator>();
 
-        healthBar = HealthBarObjectPool.Instance.RetrieveHealthBar(healthBarTarget, health, true, stagger, debuffManager);
+        statusBar = StatusBarObjectPool.Instance.RetrieveEnemyStatusBar(barTarget, health, stagger, debuffManager, StatusBarMode.Moving);
+        if (debuffManager) debuffManager.ControlChanged += OnControlChanged;
+    }
+
+    protected void OnDestroy()
+    {
+        if (debuffManager) debuffManager.ControlChanged -= OnControlChanged;
+    }
+
+    void OnControlChanged(ControlEffect effect, bool active)
+    {
+        switch (effect)
+        {
+            case ControlEffect.Stunned:
+                if (active)
+                {
+                    StopAllCoroutines();
+                    if (animator) animator.CrossFade(IdleAnim, 0, 0);
+                }
+                break;
+            case ControlEffect.Infected:
+                BeingType = active ? BeingType.Friendly : BeingType.Hostile;
+                target = null;   // pick a new side's target
+                break;
+        }
     }
 
     // Update is called once per frame
@@ -40,22 +82,49 @@ public abstract class Enemy : Being
 
     }
 
+    /// <summary>
+    /// Finds this enemy's target within radius: the player, unless the player is Invisible.
+    /// An Infected enemy targets the closest other enemy that isn't infected.
+    /// </summary>
     protected Transform FindPlayer(Vector2 detectPoint, int radius)
     {
-        foreach (Collider2D col in Physics2D.OverlapCircleAll(detectPoint, radius))
-        {
-            Player script = col.GetComponent<Player>();
+        float range = radius * DetectionMultiplier;
+        Transform best = null;
+        float bestDistance = float.MaxValue;
 
-            if (!script) continue;
-            return col.transform;
+        foreach (Collider2D col in Physics2D.OverlapCircleAll(detectPoint, range))
+        {
+            if (!IsValidTarget(col.transform)) continue;
+            if (!IsInfected) return col.transform;
+
+            float distance = ((Vector2)col.transform.position - detectPoint).sqrMagnitude;
+            if (distance >= bestDistance) continue;
+            bestDistance = distance;
+            best = col.transform;
         }
-        return null;
+        return best;
     }
 
     protected void SearchTarget(Vector2 detectPoint, int radius)
     {
-        if (target && Vector2.Distance(target.position, transform.position) <= detectDistance) return;
+        if (target && IsValidTarget(target) && Vector2.Distance(target.position, transform.position) <= detectDistance * DetectionMultiplier) return;
         target = FindPlayer(detectPoint, radius);
+    }
+
+    float DetectionMultiplier => debuffManager && debuffManager.Has(ControlEffect.Blinded) ? blindedDetectionMultiplier : 1;
+
+    bool IsValidTarget(Transform candidate)
+    {
+        if (!candidate || candidate == transform) return false;
+
+        if (IsInfected)
+        {
+            Enemy other = candidate.GetComponent<Enemy>();
+            return other && !other.IsInfected;
+        }
+
+        if (!candidate.TryGetComponent(out Player player)) return false;
+        return !(candidate.TryGetComponent(out DebuffManager playerDebuffs) && playerDebuffs.Has(ControlEffect.Invisible));
     }
 
     protected void MovementToTarget()
@@ -81,15 +150,24 @@ public abstract class Enemy : Being
         stagger.SetInvincibility(isInvincible);
     }
 
-    protected void DealDamage(GameObject collision, int damage, Element element, Vector2 damageOrigin, int knockback = 1)
+    /// <param name="ranged">True for projectiles, beams and lasers. Melee hits miss a Flying player and can be Parried.</param>
+    /// <param name="attackType">Magic hits are reduced by Magic Protection and absorbed by Reroute.</param>
+    protected void DealDamage(GameObject collision, int damage, Element element, Vector2 damageOrigin, int knockback = 1, bool ranged = false, AttackType attackType = AttackType.Physical)
     {
-        collision.GetComponent<Health>()?.TakeDamage(damage, element, damageOrigin);
-        collision.GetComponent<Movement>()?.ApplyKnockback(damageOrigin, knockback);
+        if (!collision) return;
+        if (debuffManager && debuffManager.IsDisarmed) return;
+        if (debuffManager) damage = Mathf.RoundToInt(damage * debuffManager.DamageDealtMultiplier);
+
+        // Same entry point as the player's hits, so dash invincibility, kill detection and
+        // on-hit effects (Reroute, Refract, Parry) see enemy attacks too.
+        AttackData hit = new (element, damageOrigin, damage, 0, knockback, default, gameObject, attackType, isRanged: ranged);
+        HitReceiver receiver = HitReceiver.Of(collision.transform);
+        if (receiver) receiver.ReceiveHit(hit);
     }
 
     public virtual void OnStagger()
     {
-        IsStaggered = true;
+        staggered = true;
         StopAllCoroutines();
         animator.CrossFade(IdleAnim, 0, 0);
         movementScript.SetImmobile();
@@ -100,14 +178,14 @@ public abstract class Enemy : Being
 
     public virtual void OnStaggerEnd()
     {
-        IsStaggered = false;
+        staggered = false;
         movementScript.SetMobile();
         health.SetDefense(oldDefense);
     }
 
     public void OnDeath()
     {
-        HealthBarObjectPool.Instance.ReturnHealthBar(healthBar, health, stagger);
+        StatusBarObjectPool.Instance.ReturnEnemyStatusBar(statusBar);
         Destroy(gameObject);
     }
 }

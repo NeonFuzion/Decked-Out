@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2ac9efa947d4974390851f1347c29fe, type: 3}
+  m_Name: Steamjet
+  m_EditorClassIdentifier: Assembly-CSharp::SteamjetSO
+  itemName: Steamjet
+  description: A long ranged cone shaped blast of highly pressurized steam which
+    blasts you back from the recoil once used. Can inflict burn on targets hit.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 30
+  cooldown: 10
+  charges: 1
+  combatResource: 1
+  element: 3
+  attackType: 1
+  damageStaggerPairs:
+  - damage: 15
+    stagger: 30
+    knockback: 0
+    debuffData:
+      duration: 0
+      strength: 0
+      debuff: {fileID: 0}
+  skillObjectPrefab: {fileID: 0}
+  firstClip: SteamjetCast
+  maxCastTime: 3
+  steamEffect: {fileID: 0}
+  range: 7
+  coneAngle: 45
+  recoilForce: 12
+  burn:
+    duration: 5
+    strength: 3
+    debuff: {fileID: 11400000, guid: a8e644de62a909640966a7a634f0d3c2, type: 2}
+  burnChance: 0.35

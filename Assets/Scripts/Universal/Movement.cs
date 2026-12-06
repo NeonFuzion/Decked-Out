@@ -9,11 +9,16 @@ public class Movement : MonoBehaviour
     [SerializeField] UnityEvent onKnockbackStarted, onKnockbackEnded;
     
     bool isActive;
+    int immobileLocks;
+    float speedMultiplier = 1;
 
     Rigidbody2D rigidbody;
     Vector2 movementInput, currentVelocity;
 
     public float MovementSpeed => movementSpeed;
+    /// <summary>True while a stun, root or skill holds this in place (separate from knockback).</summary>
+    public bool IsLocked => immobileLocks > 0;
+    public float SpeedMultiplier => speedMultiplier;
     public float AccelerationRate => accelerationRate;
     public float DecelerationRate => decelerationRate;
 
@@ -32,11 +37,18 @@ public class Movement : MonoBehaviour
     void FixedUpdate()
     {
         if (!isActive) return;
+        if (immobileLocks > 0)
+        {
+            currentVelocity = Vector2.zero;
+            rigidbody.linearVelocity = Vector2.zero;
+            return;
+        }
+        Vector2 target = movementInput * speedMultiplier;
         float xAcceleration = (movementInput.x == 0 ? decelerationRate : accelerationRate) * Time.fixedDeltaTime;
         float yAcceleration = (movementInput.y == 0 ? decelerationRate : accelerationRate) * Time.fixedDeltaTime;
 
-        currentVelocity.x = Mathf.MoveTowards(currentVelocity.x, movementInput.x, xAcceleration);
-        currentVelocity.y = Mathf.MoveTowards(currentVelocity.y, movementInput.y, yAcceleration);
+        currentVelocity.x = Mathf.MoveTowards(currentVelocity.x, target.x, xAcceleration);
+        currentVelocity.y = Mathf.MoveTowards(currentVelocity.y, target.y, yAcceleration);
 
         rigidbody.linearVelocity = currentVelocity;
     }
@@ -79,6 +91,20 @@ public class Movement : MonoBehaviour
     public void SetMovement(Vector2 movement)
     {
         movementInput = movement;
+    }
+
+    /// <summary>
+    /// Holds this in place until a matching RemoveLock. Locks stack (a stun and a root can overlap),
+    /// and knockback ending doesn't clear them, unlike SetMobile.
+    /// </summary>
+    public void AddLock() => immobileLocks++;
+
+    public void RemoveLock() => immobileLocks = Mathf.Max(immobileLocks - 1, 0);
+
+    /// <summary>Scales movement speed without touching the base value (move speed buffs). 1 = normal.</summary>
+    public void SetSpeedMultiplier(float multiplier)
+    {
+        speedMultiplier = Mathf.Max(multiplier, 0);
     }
 
     public void SetSpeed(float movementSpeed)

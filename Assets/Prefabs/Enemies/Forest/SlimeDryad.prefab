@@ -10090,13 +10090,25 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 368623149862603282, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
+      propertyPath: knockbackResistance
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 1065700513455816896, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: 33728fc1f1745dc4f971ec801e332d1b, type: 2}
+    - target: {fileID: 4402656590818373220, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
+      propertyPath: maxStaggerPoints
+      value: 200
+      objectReference: {fileID: 0}
     - target: {fileID: 5109368311923587848, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
       propertyPath: m_Name
       value: SlimeDryad
+      objectReference: {fileID: 0}
+    - target: {fileID: 5754510934464056380, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
+      propertyPath: hp
+      value: 350
       objectReference: {fileID: 0}
     - target: {fileID: 6845683363559863354, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
       propertyPath: m_LocalPosition.x
@@ -10187,12 +10199,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c8c1938d43a5c6469b7a7daa5272f88, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SlimeDryad
-  attack: 0
-  detectDistance: 0
-  knockback: 0
+  attack: 40
+  detectDistance: 20
+  knockback: 15
   staggerDefenseMultiplier: 0.5
-  healthBarTarget: {fileID: 0}
-  animator: {fileID: 0}
+  rightHand: {fileID: 883548287633579804}
+  leftHand: {fileID: 4825789898158023763}
   poundRange: 2.5
   leapDuration: 0.6
   leapLandingDistance: 1.75
@@ -10204,5 +10216,5 @@ MonoBehaviour:
   leechHealDuration: 3
   leechHealTickRate: 0.5
   leechHealPerTick: 5
-  slamParticles: {fileID: 0}
+  slamParticles: {fileID: 1392892430590636302}
   leechingParticles: {fileID: 7386124077128531702}

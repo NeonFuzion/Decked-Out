@@ -71,6 +71,21 @@ public class HotbarSlot : MonoBehaviour
         cooldownText.SetText(GetRoundedCooldown(cooldown));
     }
 
+    /// <summary>Starts a cooldown of this length; the fill bar runs over the whole length.</summary>
+    public void StartCooldown(float seconds)
+    {
+        if (seconds <= 0) return;
+        cooldown = seconds;
+        StartCooldown();
+    }
+
+    /// <summary>Removes a share (0 to 1) of the remaining cooldown.</summary>
+    public void ReduceCooldown(float share)
+    {
+        if (currentCooldown <= 0) return;
+        currentCooldown *= 1 - Mathf.Clamp01(share);
+    }
+
     public void IncrementAmount()
     {
         if (--amount > 0) amountText.SetText(amount + "");

@@ -498,11 +498,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 365e86e98fba499489005801011a7d09, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LootDrops
---- !u!95 &1405033025395047805 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 1065700513455816896, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
-  m_PrefabInstance: {fileID: 2140774358608608701}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &4806834283277191559 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6845683363559863354, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
@@ -528,8 +523,10 @@ MonoBehaviour:
   attack: 28
   detectDistance: 11
   knockback: 10
-  healthBarTarget: {fileID: 4870107874623189515}
-  animator: {fileID: 1405033025395047805}
+  staggerDefenseMultiplier: 0.5
+  isBoss: 0
+  blindedDetectionMultiplier: 0.3
+  barTarget: {fileID: 4870107874623189515}
   projectileCount: 5
   jumpTime: 1.5
   attackCooldown: 2

@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fb1a9f2eadb4144a9df07e9b90967f7, type: 3}
+  m_Name: Infect
+  m_EditorClassIdentifier: Assembly-CSharp::InfectSO
+  itemName: Infect
+  description: Produce spores that move toward the target. If they land, the target
+    becomes infected and will fight for you. Against bosses, inflict blindness and
+    damage reduction for a short time.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 30
+  cooldown: 6
+  charges: 1
+  combatResource: 1
+  element: 6
+  attackType: 0
+  damageStaggerPairs: []
+  skillObjectPrefab: {fileID: 0}
+  firstClip: InfectCast
+  maxCastTime: 3
+  spores: {fileID: 0}
+  speed: 6
+  range: 12
+  homing: 240
+  radius: 0.6
+  infected:
+    duration: 12
+    strength: 0
+    debuff: {fileID: 11400000, guid: c316a187f187c164bb7e60730189e70a, type: 2}
+  bossBlind:
+    duration: 4
+    strength: 0
+    debuff: {fileID: 11400000, guid: f4648af2c02570345828c6a3649f07cc, type: 2}
+  bossDamageDown:
+    duration: 5
+    strength: 0.3
+    debuff: {fileID: 11400000, guid: 3b0792b6c94cb0241865e585a7e690df, type: 2}

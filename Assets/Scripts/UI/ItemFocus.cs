@@ -15,7 +15,18 @@ public class ItemFocus : MonoBehaviour
         rectTransform.GetComponent<Image>().raycastTarget = false;
 
         EventManager.OnFocusItem.AddListener(DisplayItemStats);
-        EventManager.OnUnfocusItem.AddListener(() => rectTransform.gameObject.SetActive(false));
+        EventManager.OnUnfocusItem.AddListener(HideFocus);
+    }
+
+    void OnDestroy()
+    {
+        EventManager.OnFocusItem.RemoveListener(DisplayItemStats);
+        EventManager.OnUnfocusItem.RemoveListener(HideFocus);
+    }
+
+    void HideFocus()
+    {
+        rectTransform.gameObject.SetActive(false);
     }
 
     // Update is called once per frame
@@ -48,20 +59,6 @@ public class ItemFocus : MonoBehaviour
         }
 
         rectTransform.sizeDelta = new (rectTransform.rect.width, height);
-    }
-
-    void ProcessWeapon(WeaponSO weapon)
-    {
-        if (!weapon) return;
-        int maxDamage = weapon.AttackComboData.Max(animation => animation.Damage);
-        int minDamage = weapon.AttackComboData.Min(animation => animation.Damage);
-        string text = maxDamage == minDamage ? maxDamage + "" : $"{minDamage} ~ {maxDamage}";
-
-        focusType.SetText("Weapon");
-        focusMainStats.gameObject.SetActive(true);
-        focusMainStats.SetText($"Damage: {text}");
-
-        focusAbility.SetText("");
     }
 
     void ProcessArmor(ArmorSO armor)
@@ -126,7 +123,6 @@ public class ItemFocus : MonoBehaviour
         focusSubStats.gameObject.SetActive(false);
         focusAbility.gameObject.SetActive(false);
 
-        ProcessWeapon(item as WeaponSO);
         ProcessArmor(item as ArmorSO);
         ProcessSkillTome(item as SkillTomeSO);
         ProcessConsumable(item as ConsumablesSO);

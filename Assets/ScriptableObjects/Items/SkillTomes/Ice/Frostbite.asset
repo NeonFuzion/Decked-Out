@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be376a5a225490746a2a1059bbc8a262, type: 3}
+  m_Name: Frostbite
+  m_EditorClassIdentifier: Assembly-CSharp::FrostbiteSO
+  itemName: Frostbite
+  description: Strike an enemy with frost. Any defense-down debuffs on it are converted
+    into a burn of the same strength.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 20
+  cooldown: 6
+  charges: 1
+  combatResource: 1
+  element: 7
+  attackType: 1
+  damageStaggerPairs:
+  - damage: 8
+    stagger: 10
+    knockback: 0
+    debuffData:
+      duration: 0
+      strength: 0
+      debuff: {fileID: 0}
+  skillObjectPrefab: {fileID: 0}
+  firstClip: FrostbiteCast
+  maxCastTime: 3
+  defenseDownDebuffs:
+  - {fileID: 11400000, guid: 2471cec95cf9ea44e9a4a47677a7e032, type: 2}
+  - {fileID: 11400000, guid: d436b181009d66f47b100f9e27830ca0, type: 2}
+  burned: {fileID: 11400000, guid: a8e644de62a909640966a7a634f0d3c2, type: 2}
+  burnDamagePerStrength: 20
+  minimumBurnDuration: 2
+  frostEffect: {fileID: 0}

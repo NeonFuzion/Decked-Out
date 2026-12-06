@@ -25,6 +25,11 @@ public class TreasureChest : RoomObject
 
     }
 
+    void OnDestroy()
+    {
+        EventManager.OnCombatEnded.RemoveListener(SpawnChest);
+    }
+
     void OpenChest()
     {
         onOpen?.Invoke();

@@ -19,6 +19,11 @@ public class DialogueManager : MonoBehaviour
         EventManager.OnDialogueStarted.AddListener(StartDialogue);
     }
 
+    void OnDestroy()
+    {
+        EventManager.OnDialogueStarted.RemoveListener(StartDialogue);
+    }
+
     // Update is called once per frame
     void Update()
     {

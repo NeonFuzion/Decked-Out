@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88215f864dcc793459efa56d36048616, type: 3}
+  m_Name: Curse
+  m_EditorClassIdentifier: Assembly-CSharp::CurseSO
+  itemName: Curse
+  description: When activated, rapidly drain your mana and HP in exchange for a 50%
+    damage increase. The ability will end when either your HP or Mana reaches 25%.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 20
+  cooldown: 10
+  charges: 1
+  combatResource: 2
+  element: 9
+  attackType: 1
+  damageStaggerPairs: []
+  skillObjectPrefab: {fileID: 0}
+  firstClip: CurseCast
+  maxCastTime: 3
+  curseAura: {fileID: 0}
+  damageBonus: 0.5
+  tickInterval: 0.5
+  manaPerTick: 4
+  hpPerTick: 3
+  stopAtShare: 0.25
+  timerTicks: 1

@@ -36,12 +36,19 @@ public class ItemObject : MonoBehaviour
         chase = false;
     }
 
+    void DestroyOnRoomChange() => Destroy(gameObject);
+
+    void OnDestroy()
+    {
+        EventManager.OnRoomChanged.RemoveListener(DestroyOnRoomChange);
+    }
+
     public void Instantiate(ItemSO item)
     {
         this.item = item;
 
         GetComponent<SpriteRenderer>().sprite = item.Sprite;
-        EventManager.OnRoomChanged.AddListener(() => Destroy(gameObject));
+        EventManager.OnRoomChanged.AddListener(DestroyOnRoomChange);
         playerLayer = LayerMask.GetMask("Player");
         chase = true;
     }

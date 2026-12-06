@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Events;
 
 [RequireComponent(typeof(Health))]
 public class Stagger : MonoBehaviour
@@ -7,7 +8,7 @@ public class Stagger : MonoBehaviour
     [SerializeField] int maxStaggerPoints = 100, staggerDamage = 10;
     [SerializeField] float stunDuration = 2f, staggerMultiplier = 1;
     [SerializeField] Animator animator;
-    [SerializeField] StaggerBar staggerBar;
+    [SerializeField] UnityEvent<float> onStaggerDamageTaken, onStaggered;
 
     int currentStaggerPoints;
     bool isStaggered, isInvincible;
@@ -37,7 +38,7 @@ public class Stagger : MonoBehaviour
             StartCoroutine(ApplyStagger(attackOrigin));
         }
 
-        if (staggerBar) staggerBar.SetFill((float)currentStaggerPoints / maxStaggerPoints);
+        onStaggerDamageTaken?.Invoke((float)currentStaggerPoints / maxStaggerPoints);
     }
 
     IEnumerator ApplyStagger(Vector2 attackOrigin)
@@ -49,38 +50,33 @@ public class Stagger : MonoBehaviour
 
         if (health) health.TakeDamage(staggerDamage, Element.Physical, attackOrigin);
 
-        if (staggerBar) staggerBar.SetRefilling(true);
+        onStaggered?.Invoke(stunDuration);
 
         animator.CrossFade("StaggerEffect", 0, 0);
-        float elapsed = 0f;
-        while (elapsed < stunDuration)
-        {
-            elapsed += Time.deltaTime;
-            currentStaggerPoints = Mathf.RoundToInt(Mathf.Lerp(0, maxStaggerPoints, elapsed / stunDuration));
-            if (staggerBar) staggerBar.SetFill((float)currentStaggerPoints / maxStaggerPoints);
-            yield return null;
-        }
+        yield return new WaitForSeconds(stunDuration);
 
         currentStaggerPoints = maxStaggerPoints;
-        if (staggerBar)
-        {
-            staggerBar.SetFill(1f);
-            staggerBar.SetRefilling(false);
-        }
         isStaggered = false;
         enemy.OnStaggerEnd();
 
         animator.CrossFade("HideEffect", 0, 0);
     }
 
+    public void Initialize(UnityAction<float> onStaggerDamageTakenListener, UnityAction<float> onStaggeredListener)
+    {
+        onStaggerDamageTaken?.AddListener(onStaggerDamageTakenListener);
+        onStaggered?.AddListener(onStaggeredListener);
+    }
+
+    public void Uninitialize()
+    {
+        onStaggerDamageTaken?.RemoveAllListeners();
+        onStaggered?.RemoveAllListeners();
+    }
+
     public void SetInvincibility(bool isInvincible)
     {
         this.isInvincible = isInvincible;
-    }
-
-    public void SetStaggerBar(StaggerBar staggerBar)
-    {
-        this.staggerBar = staggerBar;
     }
 
     public void SetStaggerMultiplier(float staggerMultiplier)

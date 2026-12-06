@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8af2ef0e32dae504f9c7c2c9e91caef2, type: 3}
+  m_Name: Cripple
+  m_EditorClassIdentifier: Assembly-CSharp::CrippleSO
+  itemName: Cripple
+  description: A blindingly fast kick aimed at a target's vitals. Landing this attack
+    removes the target's ability to heal for 45 seconds.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 20
+  cooldown: 10
+  charges: 1
+  combatResource: 3
+  element: 8
+  attackType: 0
+  damageStaggerPairs:
+  - damage: 23
+    stagger: 30
+    knockback: 0
+    debuffData:
+      duration: 45
+      strength: 1
+      debuff: {fileID: 11400000, guid: ab8b56622af15e649afbec8a6f1aa072, type: 2}
+  skillObjectPrefab: {fileID: 0}
+  firstClip: CrippleCast
+  maxCastTime: 3
+  range: 2

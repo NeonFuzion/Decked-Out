@@ -20,10 +20,20 @@ public class InventoryInterface : MonoBehaviour
     {
         EventManager.OnInventoryUpdated.AddListener(UpdateInventory);
         EventManager.OnPickupItem.AddListener(PickupItem);
-        EventManager.OnDropItem.AddListener((int index, SlotType slotType) => {
-            DropItem(index, slotType);
-            EventManager.OnInventoryUpdated.Invoke();
-            });
+        EventManager.OnDropItem.AddListener(DropItemAndRefresh);
+    }
+
+    void OnDestroy()
+    {
+        EventManager.OnInventoryUpdated.RemoveListener(UpdateInventory);
+        EventManager.OnPickupItem.RemoveListener(PickupItem);
+        EventManager.OnDropItem.RemoveListener(DropItemAndRefresh);
+    }
+
+    void DropItemAndRefresh(int index, SlotType slotType)
+    {
+        DropItem(index, slotType);
+        EventManager.OnInventoryUpdated.Invoke();
     }
 
     void Start()

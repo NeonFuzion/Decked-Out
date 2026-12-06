@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8817414bcd8ddf14f8962ae40308c968, type: 3}
+  m_Name: Defibrillate
+  m_EditorClassIdentifier: Assembly-CSharp::DefibrillateSO
+  itemName: Defibrillate
+  description: Upon activation during a stunlock, instantly end the stun animation,
+    lose 10% of your remaining health, and gain increased movement speed for a few
+    seconds. If used outside of a stunlock, remove all debuffs and remove 30% off
+    the cooldown of all your abilities, losing 10% of your remaining health.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 20
+  cooldown: 10
+  charges: 1
+  combatResource: 1
+  element: 5
+  attackType: 1
+  damageStaggerPairs: []
+  skillObjectPrefab: {fileID: 0}
+  firstClip: DefibrillateCast
+  maxCastTime: 3
+  shockEffect: {fileID: 0}
+  healthCost: 0.1
+  moveSpeedBonus: 0.4
+  moveSpeedDuration: 3
+  cooldownReduction: 0.3

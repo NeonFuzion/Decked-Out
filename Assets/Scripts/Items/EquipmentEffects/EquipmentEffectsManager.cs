@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,6 +17,15 @@ public class EquipmentEffectsManager : MonoBehaviour
     public UnityEvent OnDash { get => onDash; }
     public UnityEvent OnKill { get => onKill; }
 
+    /// <summary>Kill hook with the killing hit, for effects that need the target or attacker.</summary>
+    public event Action<AttackData> KillLanded;
+    /// <summary>The player's hit landed: the hit (element, type) and what it did (targets, damage dealt). Lifesteal, Shrapnel.</summary>
+    public event Action<AttackData, HitResult> DamageDealtDetailed;
+    /// <summary>The player took a hit: the hit (attacker, element, type) and the damage taken. Reroute, Refract, Fortify.</summary>
+    public event Action<AttackData, HitResult> DamageTakenDetailed;
+    /// <summary>The player dashed. Vanish.</summary>
+    public event Action Dashed;
+
     private void Awake()
     {
         timePairs = new List<TimerPair>();
@@ -24,10 +34,9 @@ public class EquipmentEffectsManager : MonoBehaviour
         EventManager.OnKill.AddListener(InvokeOnKill);
     }
 
-    // Start is called before the first frame update
-    void Start()
+    void OnDestroy()
     {
-        
+        EventManager.OnKill.RemoveListener(InvokeOnKill);
     }
 
     // Update is called once per frame
@@ -38,7 +47,7 @@ public class EquipmentEffectsManager : MonoBehaviour
             TimerPair pair = timePairs[i];
             pair.IncrementTime(Time.deltaTime);
 
-            if (pair.Time > 0) return;
+            if (pair.Time > 0) continue;
             timePairs.Remove(pair);
             i--;
             pair.OnFinish?.Invoke();
@@ -73,11 +82,33 @@ public class EquipmentEffectsManager : MonoBehaviour
 
     public void InvokeOnDamageDealt() => onDamageDealt?.Invoke();
 
+    public void InvokeOnDamageDealt(AttackData hit, HitResult result)
+    {
+        onDamageDealt?.Invoke();
+        DamageDealtDetailed?.Invoke(hit, result);
+    }
+
     public void InvokeOnDamageTaken() => onDamageTaken?.Invoke();
 
-    public void InvokeOnDash() => onDash?.Invoke();
+    public void InvokeOnDamageTaken(AttackData hit, HitResult result)
+    {
+        onDamageTaken?.Invoke();
+        DamageTakenDetailed?.Invoke(hit, result);
+    }
+
+    public void InvokeOnDash()
+    {
+        onDash?.Invoke();
+        Dashed?.Invoke();
+    }
 
     public void InvokeOnKill() => onKill?.Invoke();
+
+    public void InvokeOnKill(AttackData killingHit)
+    {
+        onKill?.Invoke();
+        KillLanded?.Invoke(killingHit);
+    }
 }
 
 public class TimerPair

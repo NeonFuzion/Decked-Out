@@ -18,7 +18,10 @@ public enum PlayerStat
     ReactionAffinity, StaggerMultiplier, DefensePenetration,
     PhysicalDamageBonus, FireDamageBonus, WaterDamageBonus,
     WindDamageBonus, EarthDamageBonus, LightningDamageBonus,
-    NatureDamageBonus, IceDamageBonus
+    NatureDamageBonus, IceDamageBonus,
+    // Added for skills. Keep new stats at the end: assets store stats as numbers.
+    // All of these are percentages: 0.2 = +20%.
+    MoveSpeed, AttackSpeed, DamageBonus, PhysicalProtection, MagicProtection, TurnTime
 }
 
 [System.Serializable]

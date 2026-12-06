@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 721672c41dc8ef34a8537a817a0485d2, type: 3}
+  m_Name: Refract
+  m_EditorClassIdentifier: Assembly-CSharp::RefractSO
+  itemName: Refract
+  description: Form protective ice armor around you that is very resistant to magic
+    damage, but will quickly break if receiving physical damage.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 20
+  cooldown: 10
+  charges: 1
+  combatResource: 1
+  element: 7
+  attackType: 0
+  damageStaggerPairs: []
+  skillObjectPrefab: {fileID: 0}
+  firstClip: RefractCast
+  maxCastTime: 3
+  iceArmor: {fileID: 0}
+  breakClip: RefractBreak
+  armorDuration: 12
+  magicProtection: 0.6
+  physicalProtection: 0.1
+  durability: 3
+  durabilityLossPerPhysicalHit: 1

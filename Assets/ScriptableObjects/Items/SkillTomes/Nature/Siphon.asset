@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f782d2ffdcbe6e949a8bf56421d52e18, type: 3}
+  m_Name: Siphon
+  m_EditorClassIdentifier: Assembly-CSharp::SiphonSO
+  itemName: Siphon
+  description: Attach several vines to the target with the highest HP or amount of
+    Buffs, dealing damage as lifesteal and removing their buffs.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 20
+  cooldown: 6
+  charges: 1
+  combatResource: 1
+  element: 6
+  attackType: 0
+  damageStaggerPairs:
+  - damage: 8
+    stagger: 10
+    knockback: 0
+    debuffData:
+      duration: 0
+      strength: 0
+      debuff: {fileID: 0}
+  skillObjectPrefab: {fileID: 0}
+  firstClip: SiphonCast
+  maxCastTime: 3
+  loopClip: SiphonLoop
+  endClip: SiphonEnd
+  vines: {fileID: 0}
+  range: 7
+  duration: 3
+  lifesteal: 0.5

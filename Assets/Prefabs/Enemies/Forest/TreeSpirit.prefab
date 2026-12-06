@@ -10474,11 +10474,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1490180051899424924, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
   m_PrefabInstance: {fileID: 1295434566711586387}
   m_PrefabAsset: {fileID: 0}
---- !u!95 &2247417330120748691 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 1065700513455816896, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
-  m_PrefabInstance: {fileID: 1295434566711586387}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &5691017622965082729 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6845683363559863354, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
@@ -10504,8 +10499,10 @@ MonoBehaviour:
   attack: 25
   detectDistance: 10
   knockback: 10
-  healthBarTarget: {fileID: 384037435816644303}
-  animator: {fileID: 2247417330120748691}
+  staggerDefenseMultiplier: 0.5
+  isBoss: 0
+  blindedDetectionMultiplier: 0.3
+  barTarget: {fileID: 384037435816644303}
   attackCooldown: 5
   meleeRange: 2.5
   slamRadius: 2.5

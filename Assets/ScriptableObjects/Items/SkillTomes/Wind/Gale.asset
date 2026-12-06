@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3289e8c09c1dbf64caa2e2ba6a48ef7d, type: 3}
+  m_Name: Gale
+  m_EditorClassIdentifier: Assembly-CSharp::GaleSO
+  itemName: Gale
+  description: Send a wide wall of wind forward that pushes enemies back and destroys
+    enemy projectiles it passes through.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 20
+  cooldown: 6
+  charges: 1
+  combatResource: 1
+  element: 3
+  attackType: 1
+  damageStaggerPairs:
+  - damage: 8
+    stagger: 10
+    knockback: 7
+    debuffData:
+      duration: 0
+      strength: 0
+      debuff: {fileID: 0}
+  skillObjectPrefab: {fileID: 0}
+  firstClip: GaleCast
+  maxCastTime: 3
+  windWall: {fileID: 0}
+  width: 5
+  depth: 1
+  speed: 12
+  range: 10

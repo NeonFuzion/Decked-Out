@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,6 +9,7 @@ public class StaggerBar : MonoBehaviour
     [SerializeField] Color normalColor = Color.white, refillingColor = Color.yellow;
 
     float targetFill;
+    bool isStaggered;
 
     void Start()
     {
@@ -16,8 +18,24 @@ public class StaggerBar : MonoBehaviour
 
     void Update()
     {
+        if (isStaggered) return;
         if (Mathf.Abs(fill.fillAmount - targetFill) < 0.01f) return;
         fill.fillAmount = Mathf.Lerp(fill.fillAmount, targetFill, lerpSpeed * Time.deltaTime);
+    }
+
+    IEnumerator StaggerCoroutine(float stunDuration)
+    {
+        float elapsed = 0;
+        isStaggered = true;
+        fill.color = refillingColor;
+        while (elapsed < stunDuration)
+        {
+            elapsed += Time.deltaTime;
+            targetFill = Mathf.Lerp(0, 1, elapsed / stunDuration);
+            yield return null;
+        }
+        isStaggered = false;
+        fill.color = normalColor;
     }
 
     public void Initialize()
@@ -32,8 +50,8 @@ public class StaggerBar : MonoBehaviour
         targetFill = Mathf.Clamp01(percentage);
     }
 
-    public void SetRefilling(bool refilling)
+    public void SetRefilling(float duration)
     {
-        fill.color = refilling ? refillingColor : normalColor;
+        StartCoroutine(StaggerCoroutine(duration));
     }
 }

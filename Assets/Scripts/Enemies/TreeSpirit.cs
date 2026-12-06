@@ -138,7 +138,7 @@ public class TreeSpirit : Enemy
         foreach (Collider2D col in colliders)
         {
             if (!col.GetComponent<Player>()) continue;
-            DealDamage(col.gameObject, attack, Element.Nature, projectile.transform.position);
+            DealDamage(col.gameObject, attack, Element.Nature, projectile.transform.position, ranged: true, attackType: AttackType.Magic);
             Destroy(projectile.gameObject);
             return;
         }

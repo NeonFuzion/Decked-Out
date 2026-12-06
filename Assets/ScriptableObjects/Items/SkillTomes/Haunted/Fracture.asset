@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb9b7bbd962c8a945991023601cb168b, type: 3}
+  m_Name: Fracture
+  m_EditorClassIdentifier: Assembly-CSharp::FractureSO
+  itemName: Fracture
+  description: Form a randomly branching line over a long distance that deals rapid
+    tick damage to enemies hit. Every hit decreases enemy magic defense by a small
+    amount.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 30
+  cooldown: 6
+  charges: 1
+  combatResource: 2
+  element: 9
+  attackType: 1
+  damageStaggerPairs:
+  - damage: 15
+    stagger: 30
+    knockback: 0
+    debuffData:
+      duration: 0
+      strength: 0
+      debuff: {fileID: 0}
+  skillObjectPrefab: {fileID: 0}
+  firstClip: FractureCast
+  maxCastTime: 3
+  fractureLine: {fileID: 0}
+  length: 10
+  width: 0.8
+  duration: 2
+  tickInterval: 0.2
+  lifesteal: 0.2
+  branches: 3
+  branchAngle: 40
+  branchLengthShare: 0.5
+  magicDefenseDown:
+    duration: 5
+    strength: 0.05
+    debuff: {fileID: 11400000, guid: d436b181009d66f47b100f9e27830ca0, type: 2}
+  timerTicks: 1

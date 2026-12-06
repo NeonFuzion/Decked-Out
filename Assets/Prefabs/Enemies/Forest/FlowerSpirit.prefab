@@ -5898,11 +5898,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1490180051899424924, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
   m_PrefabInstance: {fileID: 1316188566763233060}
   m_PrefabAsset: {fileID: 0}
---- !u!95 &2057628806149447652 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 1065700513455816896, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
-  m_PrefabInstance: {fileID: 1316188566763233060}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &5567797385005050654 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6845683363559863354, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
@@ -5928,8 +5923,10 @@ MonoBehaviour:
   attack: 21
   detectDistance: 8
   knockback: 0
-  healthBarTarget: {fileID: 498250684446867384}
-  animator: {fileID: 2057628806149447652}
+  staggerDefenseMultiplier: 0.5
+  isBoss: 0
+  blindedDetectionMultiplier: 0.3
+  barTarget: {fileID: 498250684446867384}
   rootDistance: 8
   retreatDistance: 5
   retreatDistanceFloor: 2

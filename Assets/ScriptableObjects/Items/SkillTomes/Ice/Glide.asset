@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 183ca084cedd11d4dacb7a1da43ea885, type: 3}
+  m_Name: Glide
+  m_EditorClassIdentifier: Assembly-CSharp::GlideSO
+  itemName: Glide
+  description: Create ice around you for a few seconds that boosts your own movement
+    speed while slowing down enemies, but increases turning time. Can be cancelled
+    early.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 20
+  cooldown: 6
+  charges: 1
+  combatResource: 1
+  element: 7
+  attackType: 1
+  damageStaggerPairs:
+  - damage: 8
+    stagger: 0
+    knockback: 0
+    debuffData:
+      duration: 0
+      strength: 0
+      debuff: {fileID: 0}
+  skillObjectPrefab: {fileID: 0}
+  firstClip: GlideCast
+  maxCastTime: 3
+  loopClip: GlideLoop
+  endClip: GlideEnd
+  duration: 4
+  moveSpeedBonus: 0.8
+  turnTimeIncrease: 0.5
+  turnSpeed: 180
+  manaPerTick: 2
+  slowRadius: 2.5
+  tickRadius: 1.5
+  slow:
+    duration: 5
+    strength: 0.4
+    debuff: {fileID: 11400000, guid: c6ff8d664da7f7b4dadf1f46b1051f1e, type: 2}
+  upgradeA: 0

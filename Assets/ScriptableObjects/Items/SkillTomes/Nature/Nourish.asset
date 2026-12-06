@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc491ea0fdc7d4b4e9c47dea1b5aacd8, type: 3}
+  m_Name: Nourish
+  m_EditorClassIdentifier: Assembly-CSharp::NourishSO
+  itemName: Nourish
+  description: Gain 3 charges, each with a short cooldown. Using this ability consumes
+    one charge and instantly heals you for a small amount of HP, while buffing your
+    movement speed for a few seconds. Any excess healing is used to heal allies or
+    gain shields.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 20
+  cooldown: 3
+  charges: 3
+  combatResource: 1
+  element: 6
+  attackType: 1
+  damageStaggerPairs: []
+  skillObjectPrefab: {fileID: 0}
+  firstClip: NourishCast
+  maxCastTime: 3
+  bloomEffect: {fileID: 0}
+  healAmount: 10
+  moveSpeedBonus: 0.25
+  moveSpeedDuration: 3
+  shieldDuration: 6

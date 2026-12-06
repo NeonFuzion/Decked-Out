@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61f5dc064c470d542b8030a8867fe9c1, type: 3}
+  m_Name: Parry
+  m_EditorClassIdentifier: Assembly-CSharp::ParrySO
+  itemName: Parry
+  description: Brace for a short window. If a melee attack hits you during it, negate
+    the damage, heavily stagger the attacker with a riposte and gain Adrenaline.
+  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  ingredients: []
+  resourceCost: 10
+  cooldown: 6
+  charges: 1
+  combatResource: 3
+  element: 8
+  attackType: 0
+  damageStaggerPairs:
+  - damage: 8
+    stagger: 45
+    knockback: 0
+    debuffData:
+      duration: 0
+      strength: 0
+      debuff: {fileID: 0}
+  skillObjectPrefab: {fileID: 0}
+  firstClip: ParryBrace
+  maxCastTime: 3
+  holdClip: ParryHold
+  riposteClip: ParryRiposte
+  endClip: ParryEnd
+  window: 0.5
+  adrenalineGain: 20

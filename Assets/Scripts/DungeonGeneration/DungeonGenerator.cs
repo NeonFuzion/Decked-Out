@@ -47,6 +47,11 @@ public class DungeonGenerator : MonoBehaviour
 
         currentRoom = roomList[0];
         LoadRoom(Direction.None);
+        
+        foreach (DungeonRoomLayout roomLayout in singleSpawnLayouts)
+        {
+            roomList[Random.Range(1, roomList.Count)].DungeonRoomLayout = roomLayout;
+        }
     }
 
     // Update is called once per frame
@@ -112,11 +117,6 @@ public class DungeonGenerator : MonoBehaviour
         if (currentPathLength >= pathLength) return;
         for (int i = 0; i < Random.Range(1, 3); i++)
             GeneratePath(newRoom, direction, currentPathLength + 1, pathLength);
-
-        foreach (DungeonRoomLayout roomLayout in singleSpawnLayouts)
-        {
-            roomList[Random.Range(1, roomList.Count)].DungeonRoomLayout = roomLayout;
-        }
     }
 
     public DungeonRoom FindRoomAtPosition(Vector2 position)

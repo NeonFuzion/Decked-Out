@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1527870489749674031}
   - component: {fileID: 1133431109082019450}
   - component: {fileID: 6485231754529718497}
+  - component: {fileID: 2438603113466032439}
   - component: {fileID: 2758543270223209409}
   m_Layer: 5
   m_Name: HealthBar
@@ -95,6 +96,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DebuffBar
   debuffBarParent: {fileID: 4822832063914050016}
   debuffIconPrefab: {fileID: 8507605211881283916, guid: 7dd4ae13da6be134db6f204babd893a2, type: 3}
+--- !u!114 &2438603113466032439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1396529334982160351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24cc2ecf2bf1e54488b3b63fac23ad06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StatusBar
 --- !u!114 &2758543270223209409
 MonoBehaviour:
   m_ObjectHideFlags: 0

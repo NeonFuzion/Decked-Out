@@ -40,6 +40,7 @@ public class SlimeDryad : Enemy
     SlimeDryadState state;
     SlimeDryadAbility pendingAbility;
     Vector2 leapTargetPos;
+    bool isAiming;
     float leapTimer, leechCooldownTimer;
 
     new void Start()
@@ -61,9 +62,6 @@ public class SlimeDryad : Enemy
             case SlimeDryadState.Leaping:
                 UpdateLeap();
                 break;
-            case SlimeDryadState.WindingUp:
-                UpdateWindup();
-                break;
         }
     }
 
@@ -83,6 +81,7 @@ public class SlimeDryad : Enemy
 
         if (leechCooldownTimer <= 0 && distToPlayer <= leechRange)
         {
+            isAiming = true;
             BeginWindUp(SlimeDryadAbility.Leech);
         }
         else if (distToPlayer > poundRange)
@@ -172,14 +171,9 @@ public class SlimeDryad : Enemy
         StartCoroutine(LeechHealChannel());
     }
 
-    void StartLeechWindup()
-    {
-        
-    }
-
     void EndLeechWindup()
     {
-        
+        isAiming = false;
     }
 
     IEnumerator LeechHealChannel()

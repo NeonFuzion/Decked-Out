@@ -20,6 +20,11 @@ public class EnemySpawner : RoomObject
         
     }
 
+    void OnDestroy()
+    {
+        EventManager.OnCombatStarted.RemoveListener(SpawnEnemy);
+    }
+
     void EndAnimation()
     {
         GameObject enemy = Instantiate(prefabEnemy, transform.position, Quaternion.identity);

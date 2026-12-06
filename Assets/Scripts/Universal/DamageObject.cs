@@ -8,6 +8,7 @@ public class DamageObject : MonoBehaviour
 {
     [SerializeField] int criticalHitFontSize, speed, criticalHitSpeed, lifeTime;
     [SerializeField] Color physicalDamageColor, fireDamageColor, waterDamageColor, windDamageColor, earthDamageColor, electricDamageColor, natureDamageColor, iceDamageColor, healingColor;
+    [SerializeField] Color chainedDamageColor = new (0.85f, 0.25f, 0.2f), hauntedDamageColor = new (0.6f, 0.4f, 0.9f);
 
     float currentLifetime;
 
@@ -21,12 +22,6 @@ public class DamageObject : MonoBehaviour
         rectTransform = GetComponent<RectTransform>();
     }
 
-    // Start is called before the first frame update
-    void Start()
-    {
-
-    }
-
     // Update is called once per frame
     void Update()
     {
@@ -35,7 +30,7 @@ public class DamageObject : MonoBehaviour
         transform.position -= (Vector3)direction.normalized * Time.deltaTime * speed * lifeTime;
         if (currentLifetime > 0) return;
 
-        Destroy(gameObject);
+        PrefabPool.Release(gameObject);
     }
 
     public void Instantiate(int amount, bool isHeal, Vector2 direction, Element element)
@@ -54,6 +49,9 @@ public class DamageObject : MonoBehaviour
             case Element.Earth: color = earthDamageColor; break;
             case Element.Electric: color = electricDamageColor; break;
             case Element.Nature: color = natureDamageColor; break;
+            case Element.Ice: color = iceDamageColor; break;
+            case Element.Chained: color = chainedDamageColor; break;
+            case Element.Haunted: color = hauntedDamageColor; break;
         }
         tmp.color = isHeal ? healingColor : color;
     }
