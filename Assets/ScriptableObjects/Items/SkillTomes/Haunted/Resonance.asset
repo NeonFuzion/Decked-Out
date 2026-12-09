@@ -31,12 +31,13 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: ResonanceCast
   maxCastTime: 3
+  castEffect: {fileID: 9038424715138153450, guid: 19828a0e46bcf3043bf7de37a18098bb, type: 3}
+  hitEffect: {fileID: 3844222468697941901, guid: 2aa4b52c9447b09458cad0b51b5694ff, type: 3}
   loopClip: ResonanceLoop
   endClip: ResonanceEnd
-  beamEffect: {fileID: 0}
+  beamEffect: {fileID: 7525967159443065492, guid: bba24c44d543dff4c85d191cf0e29a53, type: 3}
   maxChannel: 8
   growthPerSecond: 0.5
   maxMultiplier: 4

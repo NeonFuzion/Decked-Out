@@ -24,10 +24,11 @@ MonoBehaviour:
   element: 9
   attackType: 1
   damageStaggerPairs: []
-  skillObjectPrefab: {fileID: 0}
   firstClip: CurseCast
   maxCastTime: 3
-  curseAura: {fileID: 0}
+  castEffect: {fileID: 9038424715138153450, guid: 19828a0e46bcf3043bf7de37a18098bb, type: 3}
+  hitEffect: {fileID: 3844222468697941901, guid: 2aa4b52c9447b09458cad0b51b5694ff, type: 3}
+  curseAura: {fileID: 4848457511140866109, guid: 1c5b5c9bab4ab6048a053a907e754dd1, type: 3}
   damageBonus: 0.5
   tickInterval: 0.5
   manaPerTick: 4

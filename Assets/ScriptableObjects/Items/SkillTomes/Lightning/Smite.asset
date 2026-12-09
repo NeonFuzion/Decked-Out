@@ -31,7 +31,8 @@ MonoBehaviour:
       duration: 5
       strength: 5
       debuff: {fileID: 11400000, guid: f6f502a443c5ad94789edff7b56bd541, type: 2}
-  skillObjectPrefab: {fileID: 0}
   firstClip: SmiteCast
   maxCastTime: 3
-  boltEffect: {fileID: 0}
+  castEffect: {fileID: 7140339473240207978, guid: dca4a6944e9d47242a48fa122cd1eecd, type: 3}
+  hitEffect: {fileID: 3150499579687620103, guid: 01f61c1590b3aaa43977bd71d1626ba7, type: 3}
+  boltEffect: {fileID: 8594581934069873882, guid: 372565c89bae475488bf814ae9af4ddd, type: 3}

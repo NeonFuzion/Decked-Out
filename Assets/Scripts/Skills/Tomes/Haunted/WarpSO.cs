@@ -18,6 +18,9 @@ public class WarpSO : SkillTomeSO
     /// <summary>No time limit: Warp lasts until recast.</summary>
     public override float MaxCastTime => 0;
 
+    /// <summary>You move freely while phased out.</summary>
+    public override bool AllowsMovement => true;
+
     public override void HandleEvent(SkillManager sm, string eventName)
     {
         switch (eventName)

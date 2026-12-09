@@ -31,10 +31,11 @@ MonoBehaviour:
       duration: 6
       strength: 0.3
       debuff: {fileID: 11400000, guid: 2471cec95cf9ea44e9a4a47677a7e032, type: 2}
-  skillObjectPrefab: {fileID: 0}
   firstClip: ErosionCast
   maxCastTime: 3
-  sandStream: {fileID: 0}
+  castEffect: {fileID: 4132998971614294693, guid: 40719409c4c3b5f45b544f9b9a7321a8, type: 3}
+  hitEffect: {fileID: 678043080921392487, guid: 4063f2b00a804c744ad05b50cd82adfb, type: 3}
+  sandStream: {fileID: 1530655798170020471, guid: e4a3935e6134a094996545cbd48ff3df, type: 3}
   width: 4
   depth: 2
   speed: 2

@@ -38,10 +38,11 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: IcicannonCast
   maxCastTime: 3
-  icicle: {fileID: 0}
+  castEffect: {fileID: 2301348530703414208, guid: 42d958e9e6b806747b43cc6df7770d14, type: 3}
+  hitEffect: {fileID: 6041875080704486380, guid: 1a05f7428382e0142b0d0868564ddfde, type: 3}
+  icicle: {fileID: 6492182147795576598, guid: f47974261036aea439adaab37b1805da, type: 3}
   speed: 16
   range: 12
   radius: 0.6

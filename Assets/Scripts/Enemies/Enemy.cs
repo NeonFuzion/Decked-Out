@@ -4,6 +4,8 @@ public abstract class Enemy : Being
 {
     [SerializeField] protected int attack, detectDistance, knockback;
     [SerializeField] float staggerDefenseMultiplier = 0.5f;
+    [Tooltip("Seconds between HP reaching 0 and the enemy being removed, so its health bar is seen to empty first.")]
+    [SerializeField] float deathDelay = 0.3f;
     [Tooltip("Bosses resist Infect (blinded and weakened instead) and Reroute keeps more of their damage.")]
     [SerializeField] bool isBoss;
     [Tooltip("Share of the detection range kept while Blinded.")]
@@ -22,7 +24,9 @@ public abstract class Enemy : Being
     bool staggered;
 
     /// <summary>True while staggered or stunned: subclasses skip their behaviour while this is true.</summary>
-    public bool IsStaggered => staggered || IsStunned;
+    public bool IsStaggered => staggered || IsStunned || IsDying;
+    /// <summary>HP hit 0: frozen while the health bar drains, then removed (Health.DeathDelay).</summary>
+    public bool IsDying { get; private set; }
     public bool IsBoss => isBoss;
     /// <summary>
     /// True while winding up an attack (Ionize deals bonus damage). Set by subclasses with SetChargingAttack
@@ -49,13 +53,32 @@ public abstract class Enemy : Being
         movementScript = GetComponent<Movement>();
         animator = GetComponent<Animator>();
 
+        if (!barTarget) barTarget = transform;   // prefabs without a bar anchor get the bar on themselves
         statusBar = StatusBarObjectPool.Instance.RetrieveEnemyStatusBar(barTarget, health, stagger, debuffManager, StatusBarMode.Moving);
+        health.DeathDelay = deathDelay;
+        health.Dying += OnDying;
         if (debuffManager) debuffManager.ControlChanged += OnControlChanged;
     }
 
     protected void OnDestroy()
     {
         if (debuffManager) debuffManager.ControlChanged -= OnControlChanged;
+        if (health) health.Dying -= OnDying;
+    }
+
+    /// <summary>The killing hit: stop acting and moving, and stop being a target, while the health bar empties.</summary>
+    void OnDying()
+    {
+        IsDying = true;
+        StopAllCoroutines();
+        if (animator) animator.CrossFade(IdleAnim, 0, 0);
+        if (movementScript)
+        {
+            movementScript.SetMovement(Vector2.zero);
+            movementScript.AddLock();
+        }
+        foreach (Collider2D col in GetComponentsInChildren<Collider2D>()) col.enabled = false;
+        enabled = false;   // the enemy's own Update (its AI) stops here
     }
 
     void OnControlChanged(ControlEffect effect, bool active)
@@ -68,6 +91,7 @@ public abstract class Enemy : Being
                     StopAllCoroutines();
                     if (animator) animator.CrossFade(IdleAnim, 0, 0);
                 }
+                OnStunChanged(active);
                 break;
             case ControlEffect.Infected:
                 BeingType = active ? BeingType.Friendly : BeingType.Hostile;
@@ -154,7 +178,7 @@ public abstract class Enemy : Being
     /// <param name="attackType">Magic hits are reduced by Magic Protection and absorbed by Reroute.</param>
     protected void DealDamage(GameObject collision, int damage, Element element, Vector2 damageOrigin, int knockback = 1, bool ranged = false, AttackType attackType = AttackType.Physical)
     {
-        if (!collision) return;
+        if (!collision || IsDying) return;
         if (debuffManager && debuffManager.IsDisarmed) return;
         if (debuffManager) damage = Mathf.RoundToInt(damage * debuffManager.DamageDealtMultiplier);
 
@@ -165,12 +189,20 @@ public abstract class Enemy : Being
         if (receiver) receiver.ReceiveHit(hit);
     }
 
+    /// <summary>
+    /// Called when a Stunned debuff starts or ends (after coroutines are stopped and Idle is played on start).
+    /// Enemies with an attack state machine reset it here, like they do in OnStaggerEnd.
+    /// </summary>
+    protected virtual void OnStunChanged(bool stunned) { }
+
     public virtual void OnStagger()
     {
         staggered = true;
         StopAllCoroutines();
         animator.CrossFade(IdleAnim, 0, 0);
-        movementScript.SetImmobile();
+        // A lock, not SetImmobile: knockback ending calls SetMobile, which would free a staggered enemy early.
+        movementScript.SetMovement(Vector2.zero);
+        movementScript.AddLock();
         oldDefense = health.Defense;
         health.SetInvincibility(false);
         health.SetDefense(Mathf.RoundToInt(oldDefense * staggerDefenseMultiplier));
@@ -179,7 +211,7 @@ public abstract class Enemy : Being
     public virtual void OnStaggerEnd()
     {
         staggered = false;
-        movementScript.SetMobile();
+        movementScript.RemoveLock();
         health.SetDefense(oldDefense);
     }
 

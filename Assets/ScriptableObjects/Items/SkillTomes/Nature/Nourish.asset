@@ -26,10 +26,11 @@ MonoBehaviour:
   element: 6
   attackType: 1
   damageStaggerPairs: []
-  skillObjectPrefab: {fileID: 0}
   firstClip: NourishCast
   maxCastTime: 3
-  bloomEffect: {fileID: 0}
+  castEffect: {fileID: 7640344063455891833, guid: 04ee4416d3d85fc4ba136c6690543b9f, type: 3}
+  hitEffect: {fileID: 3993727778007392643, guid: 369ab5a1b1fe94148975b0914bd71780, type: 3}
+  bloomEffect: {fileID: 7233910118553712750, guid: 5f5f8feefb00cbb41a966d63b1dea7eb, type: 3}
   healAmount: 10
   moveSpeedBonus: 0.25
   moveSpeedDuration: 3

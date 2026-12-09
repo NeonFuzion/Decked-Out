@@ -5,6 +5,8 @@ public class HealthBar : MonoBehaviour
 {
     [SerializeField] Image fill;
     [SerializeField] float lerpSpeed = 10f;
+    [Tooltip("Slowest the bar moves, in full bars per second, so a drain to empty always finishes quickly (4 = 0.25 s).")]
+    [SerializeField] float minSpeed = 4f;
 
     float targetFill;
     Transform followTarget;
@@ -19,8 +21,9 @@ public class HealthBar : MonoBehaviour
     {
         if (followTarget) transform.position = followTarget.position;
 
-        if (Mathf.Abs(fill.fillAmount - targetFill) < 0.01f) return;
-        fill.fillAmount = Mathf.Lerp(fill.fillAmount, targetFill, lerpSpeed * Time.deltaTime);
+        if (fill.fillAmount == targetFill) return;
+        float step = Mathf.Max(Mathf.Abs(targetFill - fill.fillAmount) * lerpSpeed, minSpeed) * Time.deltaTime;
+        fill.fillAmount = Mathf.MoveTowards(fill.fillAmount, targetFill, step);
     }
 
     public void Initialize(Transform followTarget = null, int currentHealth = 1)

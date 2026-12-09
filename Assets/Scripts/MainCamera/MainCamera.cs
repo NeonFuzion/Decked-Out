@@ -18,11 +18,6 @@ public class MainCamera : MonoBehaviour
     void Start()
     {
         EventManager.OnRoomChanged.AddListener(MoveCameraNonlinear);
-    }
-
-    void OnDestroy()
-    {
-        EventManager.OnRoomChanged.RemoveListener(MoveCameraNonlinear);
 
         velocity = Vector3.zero;
     }
@@ -60,8 +55,12 @@ public class MainCamera : MonoBehaviour
         return Mouse.current.position.ReadValue();
     }
 
+    /// <summary>When set, MouseWorldPosition returns this instead of the real cursor (tests aim skills with it).</summary>
+    public static Vector2? AimOverride { get; set; }
+
     public static Vector2 MouseWorldPosition()
     {
+        if (AimOverride.HasValue) return AimOverride.Value;
         return Camera.main.ScreenToWorldPoint(MousePixelPosition());
     }
 }

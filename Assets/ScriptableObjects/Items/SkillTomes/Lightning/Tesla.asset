@@ -31,11 +31,12 @@ MonoBehaviour:
       duration: 5
       strength: 5
       debuff: {fileID: 11400000, guid: f6f502a443c5ad94789edff7b56bd541, type: 2}
-  skillObjectPrefab: {fileID: 0}
   firstClip: TeslaCoilCast
   maxCastTime: 3
-  teslaCoil: {fileID: 0}
-  zapEffect: {fileID: 0}
+  castEffect: {fileID: 7140339473240207978, guid: dca4a6944e9d47242a48fa122cd1eecd, type: 3}
+  hitEffect: {fileID: 3150499579687620103, guid: 01f61c1590b3aaa43977bd71d1626ba7, type: 3}
+  teslaCoil: {fileID: 2290751161876956649, guid: 8d9bbaf644cacf14bac607a401f7185c, type: 3}
+  zapEffect: {fileID: 716887353299161813, guid: 01ee4de564ce2f54fba02fb7f7605875, type: 3}
   duration: 6
   zapInterval: 0.8
   zapRange: 4.5

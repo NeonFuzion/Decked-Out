@@ -31,10 +31,11 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: TsunamiCast
   maxCastTime: 3
-  largeWave: {fileID: 0}
+  castEffect: {fileID: 3996320451255616670, guid: 4fbf04182c99c5f4abdb66147f225fc3, type: 3}
+  hitEffect: {fileID: 3963015151271722536, guid: 8c639586a0767a44ea5d2c5a7c5259af, type: 3}
+  largeWave: {fileID: 2386076939071275946, guid: 382218199190d2042a3b56f647a65b3c, type: 3}
   width: 4
   depth: 1.5
   speed: 6

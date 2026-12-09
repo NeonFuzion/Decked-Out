@@ -32,10 +32,11 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: FractureCast
   maxCastTime: 3
-  fractureLine: {fileID: 0}
+  castEffect: {fileID: 9038424715138153450, guid: 19828a0e46bcf3043bf7de37a18098bb, type: 3}
+  hitEffect: {fileID: 3844222468697941901, guid: 2aa4b52c9447b09458cad0b51b5694ff, type: 3}
+  fractureLine: {fileID: 3862257515260851721, guid: 842ec11f471b35844b112eff5009b228, type: 3}
   length: 10
   width: 0.8
   duration: 2

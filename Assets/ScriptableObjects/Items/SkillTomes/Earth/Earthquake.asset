@@ -30,10 +30,11 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: EarthquakeCast
   maxCastTime: 3
-  fissure: {fileID: 0}
+  castEffect: {fileID: 4132998971614294693, guid: 40719409c4c3b5f45b544f9b9a7321a8, type: 3}
+  hitEffect: {fileID: 678043080921392487, guid: 4063f2b00a804c744ad05b50cd82adfb, type: 3}
+  fissure: {fileID: 3109452973515162553, guid: b6ae72983913e684ea3621a56f86c6ec, type: 3}
   length: 6
   width: 1.5
   fissureLifetime: 1.5

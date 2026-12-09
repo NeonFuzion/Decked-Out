@@ -31,10 +31,11 @@ MonoBehaviour:
       duration: 6
       strength: 3
       debuff: {fileID: 11400000, guid: 9554e8dd235984d4e9b78ed83188c429, type: 2}
-  skillObjectPrefab: {fileID: 0}
   firstClip: AcidifyCast
   maxCastTime: 3
-  burstEffect: {fileID: 0}
+  castEffect: {fileID: 3996320451255616670, guid: 4fbf04182c99c5f4abdb66147f225fc3, type: 3}
+  hitEffect: {fileID: 3963015151271722536, guid: 8c639586a0767a44ea5d2c5a7c5259af, type: 3}
+  burstEffect: {fileID: 8793280143060857673, guid: d152cac07556a4e4d9ea33c0d83ce857, type: 3}
   radius: 2.5
   weakened:
     duration: 6

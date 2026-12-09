@@ -31,10 +31,11 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: SteamjetCast
   maxCastTime: 3
-  steamEffect: {fileID: 0}
+  castEffect: {fileID: 2165612847246591823, guid: e816a234a9857f14c97956c3343a8bbf, type: 3}
+  hitEffect: {fileID: 589896983873995549, guid: 208e1bddb2788bd49b02c1646a825ae6, type: 3}
+  steamEffect: {fileID: 2237689287251449824, guid: 250cda43b8c446445b3cd557b8056595, type: 3}
   range: 7
   coneAngle: 45
   recoilForce: 12

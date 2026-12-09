@@ -31,12 +31,13 @@ MonoBehaviour:
       duration: 5
       strength: 0.4
       debuff: {fileID: 11400000, guid: c6ff8d664da7f7b4dadf1f46b1051f1e, type: 2}
-  skillObjectPrefab: {fileID: 0}
   firstClip: AeroslashCast
   maxCastTime: 3
+  castEffect: {fileID: 2165612847246591823, guid: e816a234a9857f14c97956c3343a8bbf, type: 3}
+  hitEffect: {fileID: 589896983873995549, guid: 208e1bddb2788bd49b02c1646a825ae6, type: 3}
   range: 2
   coneAngle: 90
-  slashEffect: {fileID: 0}
+  slashEffect: {fileID: 5513180622799065424, guid: 83e6128d16d537645b2efae8c23ed0de, type: 3}
   upgradeA: 0
   blindRadius: 3
   blind:

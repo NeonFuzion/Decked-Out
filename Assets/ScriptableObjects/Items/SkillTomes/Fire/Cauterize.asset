@@ -32,9 +32,10 @@ MonoBehaviour:
       duration: 5
       strength: 3
       debuff: {fileID: 11400000, guid: a8e644de62a909640966a7a634f0d3c2, type: 2}
-  skillObjectPrefab: {fileID: 0}
   firstClip: CauterizeCast
   maxCastTime: 3
+  castEffect: {fileID: 5428335092819686228, guid: e6488e5282a5cc84a85a96bea51733b1, type: 3}
+  hitEffect: {fileID: 4490463505549083208, guid: a8b4ebaa7696c404481c4c1b78e104b2, type: 3}
   targetCount: 3
   range: 2.5
   fullManaMultiplier: 3

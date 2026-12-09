@@ -39,9 +39,10 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: RushCast
   maxCastTime: 3
+  castEffect: {fileID: 6587813960803175591, guid: 4e222dec5150c0546907ee399d841a17, type: 3}
+  hitEffect: {fileID: 3945028653165545224, guid: 84bdd44645a516844a647c947d465baf, type: 3}
   maxRange: 12
   dashTime: 0.25
   stopDistance: 0.8

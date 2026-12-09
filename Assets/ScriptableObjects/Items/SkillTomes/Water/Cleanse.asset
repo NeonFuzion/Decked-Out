@@ -24,10 +24,11 @@ MonoBehaviour:
   element: 2
   attackType: 1
   damageStaggerPairs: []
-  skillObjectPrefab: {fileID: 0}
   firstClip: CleanseCast
   maxCastTime: 3
-  rainCloud: {fileID: 0}
+  castEffect: {fileID: 3996320451255616670, guid: 4fbf04182c99c5f4abdb66147f225fc3, type: 3}
+  hitEffect: {fileID: 3963015151271722536, guid: 8c639586a0767a44ea5d2c5a7c5259af, type: 3}
+  rainCloud: {fileID: 4215286121218582172, guid: 119b82a8784fafa488b4b731a45cc0ea, type: 3}
   duration: 8
   radius: 3
   tickInterval: 1

@@ -32,9 +32,10 @@ MonoBehaviour:
       duration: 5
       strength: 3
       debuff: {fileID: 11400000, guid: a8e644de62a909640966a7a634f0d3c2, type: 2}
-  skillObjectPrefab: {fileID: 0}
   firstClip: CometCast
   maxCastTime: 3
+  castEffect: {fileID: 7049977361121671079, guid: ec0b886f3a489954ab82de68d97a8912, type: 3}
+  hitEffect: {fileID: 4490463505549083208, guid: a8b4ebaa7696c404481c4c1b78e104b2, type: 3}
   dashClip: CometDash
   endClip: CometEnd
   jumps: 4

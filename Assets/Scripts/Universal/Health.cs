@@ -12,10 +12,10 @@ public class Health : MonoBehaviour
     [Tooltip("Invincibility set by skills, effects and enemy behaviour (SetInvincibility). Separate from the dash.")]
     [SerializeField] bool invincible;
     [SerializeField] GameObject prefabDmgObj, prefabHitEffect;
-    [SerializeField] UnityEvent onDeath, onHit;
-    [SerializeField] UnityEvent<float> onHealthChanged;
+    [SerializeField] UnityEvent onDeath = new (), onHit = new ();
+    [SerializeField] UnityEvent<float> onHealthChanged = new ();
     [Tooltip("Optional: total shield as a share of max HP, for a shield bar.")]
-    [SerializeField] UnityEvent<float> onShieldChanged;
+    [SerializeField] UnityEvent<float> onShieldChanged = new ();
 
     public int HP { get => hp; }
     public int MaxHP { get => maxHp; }
@@ -31,10 +31,19 @@ public class Health : MonoBehaviour
     public bool IsInvincible { get => invincible || dashInvincible; }
     public bool IsDashInvincible => dashInvincible;
     public UnityEvent OnDeath { get => onDeath; }
+    /// <summary>True from the hit that brought HP to 0; further hits and heals are ignored.</summary>
+    public bool IsDead => dead;
+    /// <summary>
+    /// Seconds between HP reaching 0 and onDeath, so the health bar is seen to empty first (Enemy sets this).
+    /// 0 = onDeath on the killing hit.
+    /// </summary>
+    public float DeathDelay { get; set; }
+    /// <summary>Raised on the killing hit, before DeathDelay (Enemy freezes here).</summary>
+    public event System.Action Dying;
     public UnityEvent<float> OnHealthChanged => onHealthChanged;
 
     int maxHp, defenseModifier, healingBlocks;
-    bool dashInvincible;
+    bool dashInvincible, dead;
 
     class ShieldLayer { public int amount; public float expiresAt; }
     readonly List<ShieldLayer> shields = new ();
@@ -97,7 +106,8 @@ public class Health : MonoBehaviour
     /// </summary>
     public int TakeDamage(int amount, Element element, Vector2 attackOrigin, float defensePenetration = 0)
     {
-        onHit.Invoke();
+        if (dead) return 0;
+        onHit?.Invoke();
         if (IsInvincible) return 0;
         float effectiveDefense = EffectiveDefense * (1 - Mathf.Clamp01(defensePenetration));
         int finalDamage = Mathf.RoundToInt(amount * defenseConstant / (defenseConstant + effectiveDefense));
@@ -109,16 +119,30 @@ public class Health : MonoBehaviour
 
         if (amount < 0) return finalDamage;
         if (hp > 0) return finalDamage;
-        onDeath?.Invoke();
 
-        if (healthBarCanvas) Destroy(healthBarCanvas.gameObject);
+        dead = true;
+        Dying?.Invoke();
+        if (DeathDelay > 0 && isActiveAndEnabled) StartCoroutine(DieAfterDelay());
+        else Die();
         return finalDamage;
+    }
+
+    IEnumerator DieAfterDelay()
+    {
+        yield return new WaitForSeconds(DeathDelay);
+        Die();
+    }
+
+    void Die()
+    {
+        onDeath?.Invoke();
+        if (healthBarCanvas) Destroy(healthBarCanvas.gameObject);
     }
 
     /// <summary>Loses HP directly, ignoring defense, shields and invincibility (a skill's own HP cost). Never kills.</summary>
     public void LoseHealth(int amount)
     {
-        if (amount <= 0) return;
+        if (amount <= 0 || dead) return;
         hp = Mathf.Max(hp - amount, 1);
         onHealthChanged?.Invoke((float)hp / maxHp);
     }
@@ -135,7 +159,7 @@ public class Health : MonoBehaviour
 
     public void Heal(int amount)
     {
-        if (HealingBlocked) return;
+        if (HealingBlocked || dead) return;
         hp = Mathf.Min(hp + Mathf.RoundToInt(amount * healingMultiplier), maxHp);
         onHealthChanged?.Invoke((float)hp / maxHp);
         if (prefabDmgObj) SpawnDamageNumber(Vector2.down, Element.Physical, amount, true);
@@ -161,6 +185,7 @@ public class Health : MonoBehaviour
         this.def = def;
         this.maxHp = maxHp;
         hp = maxHp;
+        dead = false;
     }
 
     void SpawnDamageNumber(Vector2 incomingAttack, Element element, int amount, bool isHeal)

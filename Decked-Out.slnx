@@ -1,4 +1,6 @@
 ﻿<Solution>
-  <Project Path="Assembly-CSharp.csproj" />
-  <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="DeckedOut.csproj" />
+  <Project Path="DeckedOut.Tests.EditMode.csproj" />
+  <Project Path="DeckedOut.Editor.csproj" />
+  <Project Path="DeckedOut.Tests.PlayMode.csproj" />
 </Solution>

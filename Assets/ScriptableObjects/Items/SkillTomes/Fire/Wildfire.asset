@@ -32,11 +32,12 @@ MonoBehaviour:
       duration: 5
       strength: 3
       debuff: {fileID: 11400000, guid: a8e644de62a909640966a7a634f0d3c2, type: 2}
-  skillObjectPrefab: {fileID: 0}
   firstClip: WildfireCast
   maxCastTime: 3
-  fireball: {fileID: 0}
-  burningArea: {fileID: 0}
+  castEffect: {fileID: 4670052592809854407, guid: b019baafdf668244396af71aac4b94db, type: 3}
+  hitEffect: {fileID: 4490463505549083208, guid: a8b4ebaa7696c404481c4c1b78e104b2, type: 3}
+  fireball: {fileID: 2926428809640022988, guid: b680dd9a281d36a409766ceba77fa7b7, type: 3}
+  burningArea: {fileID: 6238975227210498443, guid: 5b0de83f5278308488dce2d66e8d4aff, type: 3}
   speed: 10
   range: 8
   areaRadius: 1.8

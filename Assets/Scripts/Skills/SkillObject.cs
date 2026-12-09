@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -22,6 +23,7 @@ public class SkillObject : MonoBehaviour
     readonly HashSet<GameObject> alreadyHit = new ();
 
     Animator animator;
+    ParticleSystem[] particles;
     float expiresAt, distanceTravelled, maxDistance, repeatInterval, nextRepeatAt;
     string repeatEvent;
     int pierceLeft, bouncesLeft;
@@ -64,6 +66,7 @@ public class SkillObject : MonoBehaviour
     void Awake()
     {
         animator = GetComponent<Animator>();
+        particles = GetComponentsInChildren<ParticleSystem>(true);
     }
 
     /// <summary>Called by SkillTomeSO.SpawnObject right after the pool hands this out.</summary>
@@ -273,14 +276,38 @@ public class SkillObject : MonoBehaviour
 
     public bool IsReleased => released;
 
-    /// <summary>Removes this object and returns it to the pool.</summary>
+    /// <summary>
+    /// Removes this object and returns it to the pool. Particle systems stop emitting, and the object goes back
+    /// to the pool only once their last particles have died, so effects fade out instead of popping.
+    /// </summary>
     public void Release()
     {
         if (released) return;
         released = true;
         Released?.Invoke(this);
         Released = null;
+
+        if (particles.Length == 0 || !gameObject.activeInHierarchy)
+        {
+            PrefabPool.Release(gameObject);
+            return;
+        }
+        foreach (ParticleSystem ps in particles)
+            if (ps) ps.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+        StartCoroutine(ReleaseWhenParticlesDie());
+    }
+
+    IEnumerator ReleaseWhenParticlesDie()
+    {
+        while (AnyParticlesAlive()) yield return null;
         PrefabPool.Release(gameObject);
+    }
+
+    bool AnyParticlesAlive()
+    {
+        foreach (ParticleSystem ps in particles)
+            if (ps && ps.IsAlive(false)) return true;
+        return false;
     }
 
     // ---- Per-object data (written <object>.<name> in the specs) ----

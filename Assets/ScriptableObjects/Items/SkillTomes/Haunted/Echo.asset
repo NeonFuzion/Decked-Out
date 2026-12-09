@@ -32,10 +32,11 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: EchoCast
   maxCastTime: 3
-  sphere: {fileID: 0}
+  castEffect: {fileID: 9038424715138153450, guid: 19828a0e46bcf3043bf7de37a18098bb, type: 3}
+  hitEffect: {fileID: 3844222468697941901, guid: 2aa4b52c9447b09458cad0b51b5694ff, type: 3}
+  sphere: {fileID: 4456234862180041572, guid: cf4e583b06f477f4494b2a85da1d8861, type: 3}
   speed: 16
   range: 25
   radius: 0.4

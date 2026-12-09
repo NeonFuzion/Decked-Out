@@ -40,10 +40,11 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: BubbleCast
   maxCastTime: 3
-  waterBubble: {fileID: 0}
+  castEffect: {fileID: 3996320451255616670, guid: 4fbf04182c99c5f4abdb66147f225fc3, type: 3}
+  hitEffect: {fileID: 3963015151271722536, guid: 8c639586a0767a44ea5d2c5a7c5259af, type: 3}
+  waterBubble: {fileID: 123453390497893290, guid: ca676758804c01b4089a3027e30d6cd3, type: 3}
   speed: 7
   range: 10
   radius: 0.7

@@ -31,7 +31,8 @@ MonoBehaviour:
       duration: 45
       strength: 1
       debuff: {fileID: 11400000, guid: ab8b56622af15e649afbec8a6f1aa072, type: 2}
-  skillObjectPrefab: {fileID: 0}
   firstClip: CrippleCast
   maxCastTime: 3
+  castEffect: {fileID: 7832047535052848071, guid: 254faba0ae6ca624f92f9542942927fe, type: 3}
+  hitEffect: {fileID: 3945028653165545224, guid: 84bdd44645a516844a647c947d465baf, type: 3}
   range: 2

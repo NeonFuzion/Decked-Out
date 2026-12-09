@@ -31,10 +31,11 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: GaleCast
   maxCastTime: 3
-  windWall: {fileID: 0}
+  castEffect: {fileID: 2165612847246591823, guid: e816a234a9857f14c97956c3343a8bbf, type: 3}
+  hitEffect: {fileID: 589896983873995549, guid: 208e1bddb2788bd49b02c1646a825ae6, type: 3}
+  windWall: {fileID: 6569805327858244484, guid: 97148f042b172c44f856d08b26c24c41, type: 3}
   width: 5
   depth: 1
   speed: 12

@@ -31,11 +31,12 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: ShrapnelCast
   maxCastTime: 3
-  iceWall: {fileID: 0}
-  iceShard: {fileID: 0}
+  castEffect: {fileID: 2301348530703414208, guid: 42d958e9e6b806747b43cc6df7770d14, type: 3}
+  hitEffect: {fileID: 6041875080704486380, guid: 1a05f7428382e0142b0d0868564ddfde, type: 3}
+  iceWall: {fileID: 362955417472160347, guid: 822ab90a7b25f4849a16633f77a9800b, type: 3}
+  iceShard: {fileID: 1344154544670434335, guid: 0bd0a3b6571424649aa88f7cc53d0c4e, type: 3}
   shardCount: 9
   spreadAngle: 100
   shardSpeed: 14

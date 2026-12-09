@@ -32,6 +32,12 @@ public abstract class SkillTomeSO : EquipmentSO
     [Tooltip("Safety net: the cast is ended after this many seconds if no Recovery event arrives. 0 = no limit (looping skills).")]
     [SerializeField] float maxCastTime = 3;
 
+    [Header("Effects")]
+    [Tooltip("Plays on the caster while the skill is being cast (a short puff for instant skills).")]
+    [SerializeField] GameObject castEffect;
+    [Tooltip("Plays on every target this skill hits.")]
+    [SerializeField] GameObject hitEffect;
+
     public int ResourceCost { get => resourceCost; }
     public float Cooldown { get => cooldown; }
     public int Charges => Mathf.Max(charges, 1);
@@ -56,6 +62,12 @@ public abstract class SkillTomeSO : EquipmentSO
 
     /// <summary>True for skills that can be started while Stunned (Defibrillate).</summary>
     public virtual bool UsableWhileStunned => false;
+
+    /// <summary>
+    /// True for skills the player keeps walking through (Barrage, Levitate, Warp). Every other skill roots the
+    /// player's move input for the whole cast; skills that move the player themselves (Rush, Glide) still steer it.
+    /// </summary>
+    public virtual bool AllowsMovement => false;
 
     /// <summary>True for skills with no clip: the hotbar calls SkillManager.CastInstant (Lash).</summary>
     public virtual bool IsInstant => false;
@@ -141,10 +153,38 @@ public abstract class SkillTomeSO : EquipmentSO
     protected HitResult Hit(SkillManager sm, IEnumerable<Collider2D> targets, AttackBaseData hit, Vector2? origin = null)
     {
         if (targets == null) return default;
+        List<Collider2D> list = targets as List<Collider2D> ?? new List<Collider2D>(targets);
         AttackData data = new (element, origin ?? sm.Position, hit.Damage, hit.Stagger, hit.Knockback, hit.DebuffData, sm.gameObject, attackType);
-        HitResult result = sm.Player.DealDamage(targets, data);
+        HitResult result = sm.Player.DealDamage(list, data);
         sm.Set(DamageDealtKey, result.DamageDealt);
+        if (hitEffect && result.Any) SpawnHitEffects(sm, list);
         return result;
+    }
+
+    const int MaxHitEffects = 6;
+
+    void SpawnHitEffects(SkillManager sm, List<Collider2D> targets)
+    {
+        int spawned = 0;
+        foreach (Collider2D target in targets)
+        {
+            if (!target || spawned >= MaxHitEffects) continue;
+            SpawnVisual(sm, hitEffect, target.bounds.center, 0, 0.5f);
+            spawned++;
+        }
+    }
+
+    /// <summary>
+    /// Starts this skill's cast effect on the caster. Clip skills keep it until the cast ends (SkillManager releases
+    /// the returned object); instant skills get a short puff that removes itself, and null is returned.
+    /// </summary>
+    public SkillObject SpawnCastEffect(SkillManager sm, bool instant)
+    {
+        if (!castEffect) return null;
+        SkillObject fx = SpawnObject(sm, castEffect, sm.Position, 0, instant ? 0.6f : 0);
+        fx.IsVisualOnly = true;
+        fx.FollowCaster = true;
+        return instant ? null : fx;
     }
 
     /// <summary>Hits a single target. See <see cref="Hit(SkillManager, IEnumerable{Collider2D}, AttackBaseData, Vector2?)"/>.</summary>

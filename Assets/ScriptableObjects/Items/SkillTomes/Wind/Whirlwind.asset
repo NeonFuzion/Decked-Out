@@ -32,10 +32,11 @@ MonoBehaviour:
       duration: 5
       strength: 0.4
       debuff: {fileID: 11400000, guid: c6ff8d664da7f7b4dadf1f46b1051f1e, type: 2}
-  skillObjectPrefab: {fileID: 0}
   firstClip: WhirlwindCast
   maxCastTime: 3
-  tornado: {fileID: 0}
+  castEffect: {fileID: 2165612847246591823, guid: e816a234a9857f14c97956c3343a8bbf, type: 3}
+  hitEffect: {fileID: 589896983873995549, guid: 208e1bddb2788bd49b02c1646a825ae6, type: 3}
+  tornado: {fileID: 4972222536961869591, guid: b54b333e3805c9a458c8dde75f2719ec, type: 3}
   distance: 3
   radius: 2
   pullRadius: 4.5

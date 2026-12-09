@@ -38,12 +38,13 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: ImpaleCast
   maxCastTime: 3
+  castEffect: {fileID: 2301348530703414208, guid: 42d958e9e6b806747b43cc6df7770d14, type: 3}
+  hitEffect: {fileID: 6041875080704486380, guid: 1a05f7428382e0142b0d0868564ddfde, type: 3}
   range: 4
   ringRadius: 3
   crystalLifetime: 1
-  iceCrystal: {fileID: 0}
+  iceCrystal: {fileID: 1995823981963524208, guid: 097b6f67b9226f945b931cbc91623d34, type: 3}
   upgradeA: 0
   upgradeB: 0

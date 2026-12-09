@@ -31,12 +31,13 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: SiphonCast
   maxCastTime: 3
+  castEffect: {fileID: 7640344063455891833, guid: 04ee4416d3d85fc4ba136c6690543b9f, type: 3}
+  hitEffect: {fileID: 3993727778007392643, guid: 369ab5a1b1fe94148975b0914bd71780, type: 3}
   loopClip: SiphonLoop
   endClip: SiphonEnd
-  vines: {fileID: 0}
+  vines: {fileID: 4129055332297160824, guid: d9d1d8a9d13273849adb2a27eb7ace77, type: 3}
   range: 7
   duration: 3
   lifesteal: 0.5

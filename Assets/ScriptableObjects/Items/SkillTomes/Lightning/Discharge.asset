@@ -32,10 +32,11 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: DischargeCast
   maxCastTime: 3
-  burstEffect: {fileID: 0}
+  castEffect: {fileID: 7140339473240207978, guid: dca4a6944e9d47242a48fa122cd1eecd, type: 3}
+  hitEffect: {fileID: 3150499579687620103, guid: 01f61c1590b3aaa43977bd71d1626ba7, type: 3}
+  burstEffect: {fileID: 1635769008878344279, guid: 0fbe9131a25e4c546aa0738f91ff1e5b, type: 3}
   radius: 3.5
   bonusPerCharged: 0.25
   electrocuted: {fileID: 11400000, guid: f6f502a443c5ad94789edff7b56bd541, type: 2}

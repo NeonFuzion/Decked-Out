@@ -32,9 +32,10 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: LevitateCast
   maxCastTime: 3
+  castEffect: {fileID: 7589547001088489389, guid: 706fde6fc14e6734597fee31d28d6003, type: 3}
+  hitEffect: {fileID: 589896983873995549, guid: 208e1bddb2788bd49b02c1646a825ae6, type: 3}
   loopClip: LevitateLoop
   endClip: LevitateEnd
   maxDuration: 6

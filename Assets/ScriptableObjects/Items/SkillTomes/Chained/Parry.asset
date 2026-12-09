@@ -31,9 +31,10 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: ParryBrace
   maxCastTime: 3
+  castEffect: {fileID: 1264746160781588596, guid: bf2dade39b4db3947862384708d3aa70, type: 3}
+  hitEffect: {fileID: 3945028653165545224, guid: 84bdd44645a516844a647c947d465baf, type: 3}
   holdClip: ParryHold
   riposteClip: ParryRiposte
   endClip: ParryEnd

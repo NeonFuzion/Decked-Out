@@ -16,6 +16,9 @@ public class LevitateSO : SkillTomeSO
 
     public override float MaxCastTime => maxDuration + 3f;
 
+    /// <summary>You fly around while levitating.</summary>
+    public override bool AllowsMovement => true;
+
     public override void HandleEvent(SkillManager sm, string eventName)
     {
         switch (eventName)

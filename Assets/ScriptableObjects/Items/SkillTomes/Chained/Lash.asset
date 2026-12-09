@@ -31,9 +31,10 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: 
   maxCastTime: 3
+  castEffect: {fileID: 1881951438894636839, guid: d00aa8ad50866ab4bbc93ccf774711cf, type: 3}
+  hitEffect: {fileID: 3945028653165545224, guid: 84bdd44645a516844a647c947d465baf, type: 3}
   damageBonus: 1.5
   staggerBonus: 1.2
   attackSpeedBonus: 0.5

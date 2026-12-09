@@ -33,13 +33,14 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: 
   maxCastTime: 3
-  burstEffect: {fileID: 0}
+  castEffect: {fileID: 2165612847246591823, guid: e816a234a9857f14c97956c3343a8bbf, type: 3}
+  hitEffect: {fileID: 589896983873995549, guid: 208e1bddb2788bd49b02c1646a825ae6, type: 3}
+  burstEffect: {fileID: 3703824901423549840, guid: 740ee64477042434f88203e28ebeae76, type: 3}
   radius: 2.5
   vanishTime: 0.4
-  dashStrength: 1
+  dashStrengthMultiplier: 1
   invisible:
     duration: 0.5
     strength: 0

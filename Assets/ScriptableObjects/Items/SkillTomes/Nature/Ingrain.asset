@@ -24,9 +24,10 @@ MonoBehaviour:
   element: 6
   attackType: 0
   damageStaggerPairs: []
-  skillObjectPrefab: {fileID: 0}
   firstClip: IngrainCast
   maxCastTime: 3
+  castEffect: {fileID: 9031170973473946410, guid: 3da89ae493efa474793b6beb374ea39b, type: 3}
+  hitEffect: {fileID: 3993727778007392643, guid: 369ab5a1b1fe94148975b0914bd71780, type: 3}
   loopClip: IngrainLoop
   endClip: IngrainEnd
   duration: 4

@@ -49,6 +49,18 @@ public class TreeSpirit : Enemy
     {
         SearchTarget(transform.position, detectDistance);
 
+        // Stunned or staggered: stand still and don't count down to the next ability.
+        if (IsStaggered)
+        {
+            movementScript.SetMovement(Vector2.zero);
+            if (wasMoving)
+            {
+                animator.CrossFade(IdleAnim, 0, 0);
+                wasMoving = false;
+            }
+            return;
+        }
+
         if (state != TreeSpiritState.Idle) return;
         bool isMoving = target != null && !IsStaggered;
         if (isMoving != wasMoving)
@@ -82,7 +94,7 @@ public class TreeSpirit : Enemy
     void BeginWindUp()
     {
         state = TreeSpiritState.WindingUp;
-            movementScript.SetMovement(Vector2.zero);
+        movementScript.SetMovement(Vector2.zero);
         animator.CrossFade(windUpAnim, 0, 0);
     }
 
@@ -193,6 +205,22 @@ public class TreeSpirit : Enemy
         base.OnStagger();
         slamEffect.Stop();
         healAuraEffect.Stop();
+        wasMoving = false;
+    }
+
+    protected override void OnStunChanged(bool stunned)
+    {
+        if (stunned)
+        {
+            movementScript.SetMovement(Vector2.zero);
+            slamEffect.Stop();
+            healAuraEffect.Stop();
+            wasMoving = false;
+            return;
+        }
+        // A stun mid wind-up cancels the ability (its animation events bail out), so start over from Idle.
+        state = TreeSpiritState.Idle;
+        currentCooldown = attackCooldown * 0.5f;
         wasMoving = false;
     }
 

@@ -32,10 +32,11 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: EruptionCast
   maxCastTime: 3
-  slagWave: {fileID: 0}
+  castEffect: {fileID: 4670052592809854407, guid: b019baafdf668244396af71aac4b94db, type: 3}
+  hitEffect: {fileID: 4490463505549083208, guid: a8b4ebaa7696c404481c4c1b78e104b2, type: 3}
+  slagWave: {fileID: 211783400468888122, guid: 00d5df4e642f5a64db8d34cc4af338c4, type: 3}
   width: 6
   depth: 1.5
   speed: 8

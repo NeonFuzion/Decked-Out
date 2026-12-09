@@ -24,10 +24,11 @@ MonoBehaviour:
   element: 7
   attackType: 0
   damageStaggerPairs: []
-  skillObjectPrefab: {fileID: 0}
   firstClip: RefractCast
   maxCastTime: 3
-  iceArmor: {fileID: 0}
+  castEffect: {fileID: 2301348530703414208, guid: 42d958e9e6b806747b43cc6df7770d14, type: 3}
+  hitEffect: {fileID: 6041875080704486380, guid: 1a05f7428382e0142b0d0868564ddfde, type: 3}
+  iceArmor: {fileID: 1339236999754003089, guid: 43cdff3575d0fc9489076e1a06f15211, type: 3}
   breakClip: RefractBreak
   armorDuration: 12
   magicProtection: 0.6

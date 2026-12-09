@@ -26,10 +26,11 @@ MonoBehaviour:
   element: 5
   attackType: 1
   damageStaggerPairs: []
-  skillObjectPrefab: {fileID: 0}
   firstClip: DefibrillateCast
   maxCastTime: 3
-  shockEffect: {fileID: 0}
+  castEffect: {fileID: 7140339473240207978, guid: dca4a6944e9d47242a48fa122cd1eecd, type: 3}
+  hitEffect: {fileID: 3150499579687620103, guid: 01f61c1590b3aaa43977bd71d1626ba7, type: 3}
+  shockEffect: {fileID: 2366991516011107189, guid: fd79be82be00b884cbff60f98d806a92, type: 3}
   healthCost: 0.1
   moveSpeedBonus: 0.4
   moveSpeedDuration: 3

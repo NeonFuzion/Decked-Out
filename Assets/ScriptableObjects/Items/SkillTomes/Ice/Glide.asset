@@ -32,9 +32,10 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: GlideCast
   maxCastTime: 3
+  castEffect: {fileID: 4321128645706468560, guid: 18fa49afa8525fb45b8b01c967c0b06c, type: 3}
+  hitEffect: {fileID: 6041875080704486380, guid: 1a05f7428382e0142b0d0868564ddfde, type: 3}
   loopClip: GlideLoop
   endClip: GlideEnd
   duration: 4

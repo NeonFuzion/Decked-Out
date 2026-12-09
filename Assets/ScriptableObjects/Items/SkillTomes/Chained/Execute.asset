@@ -32,9 +32,10 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: ExecuteCast
   maxCastTime: 3
+  castEffect: {fileID: 8820217099458252651, guid: 839edd30d8e8e33429e487191df0c201, type: 3}
+  hitEffect: {fileID: 3945028653165545224, guid: 84bdd44645a516844a647c947d465baf, type: 3}
   missingHealthShare: 0.6
   landedCooldownMultiplier: 0.5
   aimRadius: 2.5

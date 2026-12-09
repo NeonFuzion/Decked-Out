@@ -32,12 +32,13 @@ MonoBehaviour:
       duration: 5
       strength: 0.4
       debuff: {fileID: 11400000, guid: 32afd0c64d429aa4695311b1bfc5da85, type: 2}
-  skillObjectPrefab: {fileID: 0}
   firstClip: RiptideCast
   maxCastTime: 3
+  castEffect: {fileID: 3996320451255616670, guid: 4fbf04182c99c5f4abdb66147f225fc3, type: 3}
+  hitEffect: {fileID: 3963015151271722536, guid: 8c639586a0767a44ea5d2c5a7c5259af, type: 3}
   holdClip: RiptideHold
   pullClip: RiptidePull
-  waterTether: {fileID: 0}
+  waterTether: {fileID: 269465442230343670, guid: 65cf564f057acb34c8a8c7feedd52718, type: 3}
   maxTargets: 3
   range: 6
   window: 2.5

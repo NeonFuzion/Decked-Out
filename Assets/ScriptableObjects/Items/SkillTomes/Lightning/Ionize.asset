@@ -31,10 +31,11 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: IonizeCast
   maxCastTime: 3
-  beamEffect: {fileID: 0}
+  castEffect: {fileID: 7140339473240207978, guid: dca4a6944e9d47242a48fa122cd1eecd, type: 3}
+  hitEffect: {fileID: 3150499579687620103, guid: 01f61c1590b3aaa43977bd71d1626ba7, type: 3}
+  beamEffect: {fileID: 1065057356575515517, guid: d32723b892351e24289be2225bf19f9f, type: 3}
   jumps: 3
   jumpRange: 4
   chargingBonus: 1.75

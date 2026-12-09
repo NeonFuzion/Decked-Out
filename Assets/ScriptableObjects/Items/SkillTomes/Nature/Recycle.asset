@@ -24,8 +24,9 @@ MonoBehaviour:
   element: 6
   attackType: 1
   damageStaggerPairs: []
-  skillObjectPrefab: {fileID: 0}
   firstClip: RecycleCast
   maxCastTime: 3
+  castEffect: {fileID: 4574998999835228544, guid: 89008ec790657104f9cb41c29ab36e25, type: 3}
+  hitEffect: {fileID: 3993727778007392643, guid: 369ab5a1b1fe94148975b0914bd71780, type: 3}
   manaShare: 0.5
   cooldownReduction: 0.5

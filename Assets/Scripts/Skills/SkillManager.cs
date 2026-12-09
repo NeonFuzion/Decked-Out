@@ -28,6 +28,7 @@ public class SkillManager : MonoBehaviour, IHitModifier
     readonly Dictionary<string, object> data = new ();
     readonly List<IncomingHitRule> incomingHitRules = new ();
     readonly List<SkillObject> liveObjects = new ();
+    SkillObject castFx;
     float timedInvincibleUntil;
     bool timedInvincible;
     bool invincibleBySkill;
@@ -95,7 +96,10 @@ public class SkillManager : MonoBehaviour, IHitModifier
         AimDirection = toAim.sqrMagnitude > 0.0001f ? toAim.normalized : Vector2.right;
     }
 
-    /// <summary>Starts a cast: checks CanStart, spends the cost, locks other skills and attacks, plays the first clip.</summary>
+    /// <summary>
+    /// Starts a cast: checks CanStart, spends the cost, locks other skills and attacks (and movement, unless
+    /// tome.AllowsMovement), plays the first clip.
+    /// </summary>
     public bool StartSkill(SkillTomeSO tome, int slot)
     {
         if (!tome || IsCasting) return false;
@@ -111,6 +115,8 @@ public class SkillManager : MonoBehaviour, IHitModifier
         CastStartTime = Time.time;
 
         SkillStarted?.Invoke(tome);
+        if (!tome.AllowsMovement) OverrideMovement(true);   // restored by EndSkill
+        castFx = tome.SpawnCastEffect(this, false);
 
         if (string.IsNullOrEmpty(tome.FirstClip))
         {
@@ -141,6 +147,7 @@ public class SkillManager : MonoBehaviour, IHitModifier
         data.Clear();
         CastStartTime = Time.time;
         SkillStarted?.Invoke(tome);
+        tome.SpawnCastEffect(this, true);
         tome.CastInstant(this);
         EndSkill();
         tome.AfterInstantCast(this);
@@ -235,6 +242,11 @@ public class SkillManager : MonoBehaviour, IHitModifier
             if (movement) movement.RemoveLock();
         }
         if (invincibleBySkill) SetInvincible(false);
+        if (castFx)
+        {
+            castFx.Release();
+            castFx = null;
+        }
 
         ActiveSkill = null;
         ActiveSlot = -1;

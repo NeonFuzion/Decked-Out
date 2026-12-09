@@ -26,9 +26,10 @@ MonoBehaviour:
   element: 9
   attackType: 1
   damageStaggerPairs: []
-  skillObjectPrefab: {fileID: 0}
   firstClip: WarpCast
   maxCastTime: 3
+  castEffect: {fileID: 2528481271896209523, guid: c3ba4b843200c704eb963bdbac0ac0bc, type: 3}
+  hitEffect: {fileID: 3844222468697941901, guid: 2aa4b52c9447b09458cad0b51b5694ff, type: 3}
   idleClip: WarpIdle
   exitClip: WarpExit
   damageBonus: 1.3

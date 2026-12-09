@@ -37,10 +37,11 @@ MonoBehaviour:
       duration: 2
       strength: 0
       debuff: {fileID: 11400000, guid: 436e68f92d5778d4d9e246c70cc702cf, type: 2}
-  skillObjectPrefab: {fileID: 0}
   firstClip: QuicksandCast
   maxCastTime: 3
-  quicksand: {fileID: 0}
+  castEffect: {fileID: 4132998971614294693, guid: 40719409c4c3b5f45b544f9b9a7321a8, type: 3}
+  hitEffect: {fileID: 678043080921392487, guid: 4063f2b00a804c744ad05b50cd82adfb, type: 3}
+  quicksand: {fileID: 3149200178739419530, guid: 3b89e96ef1387ad4fb2c0f2f2c94b226, type: 3}
   radius: 3.5
   duration: 5
   tickInterval: 0.5

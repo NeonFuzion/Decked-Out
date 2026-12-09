@@ -80,6 +80,7 @@ public class HitReceiver : MonoBehaviour
 
         if (health)
         {
+            if (health.IsDead) return default;   // dying: its bar is draining, ignore further hits
             bool wasAlive = health.HP > 0;
             // TakeDamage still raises onHit while invincible (the player's perfect dodge relies on it).
             damageDealt = health.TakeDamage(data.Damage, data.Element, data.Origin, data.DefensePenetration);

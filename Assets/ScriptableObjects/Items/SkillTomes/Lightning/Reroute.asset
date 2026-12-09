@@ -33,12 +33,13 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: RerouteCast
   maxCastTime: 3
+  castEffect: {fileID: 7140339473240207978, guid: dca4a6944e9d47242a48fa122cd1eecd, type: 3}
+  hitEffect: {fileID: 3150499579687620103, guid: 01f61c1590b3aaa43977bd71d1626ba7, type: 3}
   loopClip: RerouteLoop
   releaseClip: RerouteRelease
-  shockwaveEffect: {fileID: 0}
+  shockwaveEffect: {fileID: 4181644274318587275, guid: e08acf11a24861d4ab3fd8c74fdf2a0d, type: 3}
   window: 2.5
   radius: 4
   releaseMultiplier: 1.3

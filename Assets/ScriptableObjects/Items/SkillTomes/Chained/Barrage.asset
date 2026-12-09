@@ -31,9 +31,10 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: BarrageCast
   maxCastTime: 3
+  castEffect: {fileID: 1202466967074655488, guid: c61448448dc72254291a7e44c57a4226, type: 3}
+  hitEffect: {fileID: 3945028653165545224, guid: 84bdd44645a516844a647c947d465baf, type: 3}
   loopClip: BarrageLoop
   endClip: BarrageEnd
   duration: 2.5

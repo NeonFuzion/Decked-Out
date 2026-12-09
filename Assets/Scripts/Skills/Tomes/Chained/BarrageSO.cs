@@ -18,6 +18,9 @@ public class BarrageSO : SkillTomeSO
 
     public override float MaxCastTime => duration + 3f;
 
+    /// <summary>Punches are thrown while moving.</summary>
+    public override bool AllowsMovement => true;
+
     public override void HandleEvent(SkillManager sm, string eventName)
     {
         switch (eventName)

@@ -31,10 +31,11 @@ MonoBehaviour:
       duration: 5
       strength: 0.4
       debuff: {fileID: 11400000, guid: c6ff8d664da7f7b4dadf1f46b1051f1e, type: 2}
-  skillObjectPrefab: {fileID: 0}
   firstClip: BelchCast
   maxCastTime: 3
-  sandRockStream: {fileID: 0}
+  castEffect: {fileID: 4132998971614294693, guid: 40719409c4c3b5f45b544f9b9a7321a8, type: 3}
+  hitEffect: {fileID: 678043080921392487, guid: 4063f2b00a804c744ad05b50cd82adfb, type: 3}
+  sandRockStream: {fileID: 7012370855818282930, guid: e2e57ea34e152724594c902497d672c8, type: 3}
   distance: 2.5
   radius: 2.5
   streamLifetime: 1.2

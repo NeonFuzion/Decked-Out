@@ -7,6 +7,8 @@ public class Stagger : MonoBehaviour
 {
     [SerializeField] int maxStaggerPoints = 100, staggerDamage = 10;
     [SerializeField] float stunDuration = 2f, staggerMultiplier = 1;
+    [Tooltip("Seconds between the bar emptying and the stun starting, so the player sees the bar hit 0 first.")]
+    [SerializeField] float breakDelay = 0.3f;
     [SerializeField] Animator animator;
     [SerializeField] UnityEvent<float> onStaggerDamageTaken, onStaggered;
 
@@ -35,17 +37,21 @@ public class Stagger : MonoBehaviour
         if (currentStaggerPoints <= 0)
         {
             currentStaggerPoints = 0;
-            StartCoroutine(ApplyStagger(attackOrigin));
+            isStaggered = true;   // no more stagger damage while the bar drains
         }
 
+        // Bar first: it starts draining now, and the stun waits breakDelay for it to reach 0.
         onStaggerDamageTaken?.Invoke((float)currentStaggerPoints / maxStaggerPoints);
+        if (currentStaggerPoints == 0) StartCoroutine(ApplyStagger(attackOrigin));
     }
 
     IEnumerator ApplyStagger(Vector2 attackOrigin)
     {
         isStaggered = true;
+        if (breakDelay > 0) yield return new WaitForSeconds(breakDelay);
 
         Enemy enemy = GetComponent<Enemy>();
+        if (health && health.IsDead) yield break;   // died while the bar drained
         enemy.OnStagger();
 
         if (health) health.TakeDamage(staggerDamage, Element.Physical, attackOrigin);

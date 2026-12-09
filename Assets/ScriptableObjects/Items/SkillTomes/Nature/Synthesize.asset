@@ -31,10 +31,11 @@ MonoBehaviour:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  skillObjectPrefab: {fileID: 0}
   firstClip: SynthesizeCast
   maxCastTime: 3
-  forestSpirit: {fileID: 0}
+  castEffect: {fileID: 7640344063455891833, guid: 04ee4416d3d85fc4ba136c6690543b9f, type: 3}
+  hitEffect: {fileID: 3993727778007392643, guid: 369ab5a1b1fe94148975b0914bd71780, type: 3}
+  forestSpirit: {fileID: 9067956308910872250, guid: cb2bf148323601f4c8942c4219ced416, type: 3}
   attackClip: SpiritAttack
   healClip: SpiritHeal
   duration: 15
