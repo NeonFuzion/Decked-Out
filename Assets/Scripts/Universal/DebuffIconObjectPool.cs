@@ -52,6 +52,7 @@ public class DebuffIconObjectPool : MonoBehaviour
 
     public void ReturnItem(GameObject item)
     {
+        if (item is null) throw new System.ArgumentNullException(nameof(item));
         item.SetActive(false);
     }
 }

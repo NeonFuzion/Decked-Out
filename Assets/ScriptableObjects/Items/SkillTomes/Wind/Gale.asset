@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: Gale
   m_EditorClassIdentifier: Assembly-CSharp::GaleSO
   itemName: Gale
-  description: Send a wide wall of wind forward that pushes enemies back and destroys
-    enemy projectiles it passes through.
+  description: Send a wide wall of wind forward that pushes enemies back and destroys enemy projectiles it passes through.
   sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
-  resourceCost: 20
+  resourceCost: 30
   cooldown: 6
   charges: 1
   combatResource: 1
   element: 3
+  spriteElement: 3
   attackType: 1
   damageStaggerPairs:
   - damage: 8
@@ -35,6 +35,8 @@ MonoBehaviour:
   maxCastTime: 3
   castEffect: {fileID: 2165612847246591823, guid: e816a234a9857f14c97956c3343a8bbf, type: 3}
   hitEffect: {fileID: 589896983873995549, guid: 208e1bddb2788bd49b02c1646a825ae6, type: 3}
+  chargeEffect: {fileID: 1481771102828984620, guid: 60c01c591fc428d4d82b0fc8733f0be4, type: 3}
+  smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   windWall: {fileID: 6569805327858244484, guid: 97148f042b172c44f856d08b26c24c41, type: 3}
   width: 5
   depth: 1

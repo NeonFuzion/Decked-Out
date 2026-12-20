@@ -9,6 +9,7 @@ public class BurnedDebuff : Debuff
 
     public override IEnumerator DebuffCoroutine(float duration, float strength, DebuffManager manager)
     {
+        if (manager is null) throw new System.ArgumentNullException(nameof(manager));
         float endTime = Time.time + duration;
         while (Time.time < endTime)
         {

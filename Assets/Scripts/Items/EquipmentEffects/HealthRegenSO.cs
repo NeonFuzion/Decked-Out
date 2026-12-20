@@ -25,6 +25,8 @@ public class HealthRegen : PassiveEffect
 
     public HealthRegen(HealthRegenSO healthRegenSO, GameObject player, EquipmentEffectsManager equipmentEffectsManager) : base (player, equipmentEffectsManager)
     {
+        if (player is null) throw new System.ArgumentNullException(nameof(player));
+        if (equipmentEffectsManager is null) throw new System.ArgumentNullException(nameof(equipmentEffectsManager));
         data = healthRegenSO;
         health = player.GetComponent<Health>();
 

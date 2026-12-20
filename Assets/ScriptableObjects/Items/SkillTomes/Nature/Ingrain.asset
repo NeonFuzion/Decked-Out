@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: Ingrain
   m_EditorClassIdentifier: Assembly-CSharp::IngrainSO
   itemName: Ingrain
-  description: Root yourself into the ground, healing rapidly while gaining a large
-    defense buff, but becoming immobile for the ability's duration.
-  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  description: Root yourself into the ground, healing rapidly while gaining a large defense buff, but becoming immobile for the ability's duration.
+  sprite: {fileID: -1933026187, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
-  resourceCost: 30
+  resourceCost: 45
   cooldown: 10
   charges: 1
   combatResource: 1
   element: 6
+  spriteElement: 6
   attackType: 0
   damageStaggerPairs: []
   firstClip: IngrainCast
   maxCastTime: 3
   castEffect: {fileID: 9031170973473946410, guid: 3da89ae493efa474793b6beb374ea39b, type: 3}
   hitEffect: {fileID: 3993727778007392643, guid: 369ab5a1b1fe94148975b0914bd71780, type: 3}
+  chargeEffect: {fileID: 8341693977522415817, guid: 7aa3dbdff39ab7040bf9fb6f73ae32c5, type: 3}
+  smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   loopClip: IngrainLoop
   endClip: IngrainEnd
   duration: 4

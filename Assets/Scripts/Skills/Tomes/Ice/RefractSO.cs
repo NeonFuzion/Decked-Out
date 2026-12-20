@@ -16,6 +16,7 @@ public class RefractSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.ArmorForms:
@@ -34,6 +35,7 @@ public class RefractSO : SkillTomeSO
 
     void SpawnArmor(SkillManager sm)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         SkillObject armor = SpawnObject(sm, iceArmor, sm.Position, 0, armorDuration);
         armor.Kind = "armor";
         armor.FollowCaster = true;
@@ -66,6 +68,7 @@ public class RefractSO : SkillTomeSO
 
     public override void HandleObjectEvent(SkillObject obj, string eventName)
     {
+        if (obj is null) throw new System.ArgumentNullException(nameof(obj));
         if (eventName == SkillEvents.ArmorShatters) obj.Release();
         else base.HandleObjectEvent(obj, eventName);
     }

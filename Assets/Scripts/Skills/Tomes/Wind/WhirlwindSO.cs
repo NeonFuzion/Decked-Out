@@ -16,6 +16,7 @@ public class WhirlwindSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.TornadoForms:
@@ -35,6 +36,7 @@ public class WhirlwindSO : SkillTomeSO
 
     public override void HandleObjectEvent(SkillObject t, string eventName)
     {
+        if (t is null) throw new System.ArgumentNullException(nameof(t));
         if (eventName != SkillEvents.Tick) { base.HandleObjectEvent(t, eventName); return; }
         SkillManager sm = t.Caster;
         if (!sm) return;

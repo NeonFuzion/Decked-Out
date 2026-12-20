@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: Cleanse
   m_EditorClassIdentifier: Assembly-CSharp::CleanseSO
   itemName: Cleanse
-  description: Summon a stationary raincloud that slowly heals you and removes debuffs
-    as long as you are near it.
-  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  description: Summon a stationary raincloud that slowly heals you and removes debuffs as long as you are near it.
+  sprite: {fileID: -1813618675, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
-  resourceCost: 20
+  resourceCost: 30
   cooldown: 6
   charges: 1
   combatResource: 1
   element: 2
+  spriteElement: 2
   attackType: 1
   damageStaggerPairs: []
   firstClip: CleanseCast
   maxCastTime: 3
   castEffect: {fileID: 3996320451255616670, guid: 4fbf04182c99c5f4abdb66147f225fc3, type: 3}
   hitEffect: {fileID: 3963015151271722536, guid: 8c639586a0767a44ea5d2c5a7c5259af, type: 3}
+  chargeEffect: {fileID: 7801845545707380531, guid: 86cd4fe6d96ba0c49b4d8dca465865c7, type: 3}
+  smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   rainCloud: {fileID: 4215286121218582172, guid: 119b82a8784fafa488b4b731a45cc0ea, type: 3}
   duration: 8
   radius: 3

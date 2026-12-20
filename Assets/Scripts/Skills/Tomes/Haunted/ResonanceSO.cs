@@ -19,6 +19,7 @@ public class ResonanceSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.BeamOpens:
@@ -60,5 +61,9 @@ public class ResonanceSO : SkillTomeSO
         }
     }
 
-    public override void OnRelease(SkillManager sm) => sm.Set(ReleasedKey, true);
+    public override void OnRelease(SkillManager sm)
+    {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        sm.Set(ReleasedKey, true);
+    }
 }

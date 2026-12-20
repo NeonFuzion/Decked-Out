@@ -22,6 +22,7 @@ public class QuicksandSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.SandSpreads:
@@ -48,6 +49,7 @@ public class QuicksandSO : SkillTomeSO
 
     public override void HandleObjectEvent(SkillObject zone, string eventName)
     {
+        if (zone is null) throw new System.ArgumentNullException(nameof(zone));
         if (eventName != SkillEvents.Tick) { base.HandleObjectEvent(zone, eventName); return; }
 
         List<Collider2D> inside = upgradeA

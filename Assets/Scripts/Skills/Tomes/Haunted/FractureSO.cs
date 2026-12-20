@@ -21,6 +21,7 @@ public class FractureSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.LineSplitsOut:
@@ -54,6 +55,7 @@ public class FractureSO : SkillTomeSO
 
     public override void HandleObjectEvent(SkillObject line, string eventName)
     {
+        if (line is null) throw new System.ArgumentNullException(nameof(line));
         if (eventName != SkillEvents.Tick) { base.HandleObjectEvent(line, eventName); return; }
         SkillManager sm = line.Caster;
         if (!sm) return;

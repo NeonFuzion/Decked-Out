@@ -36,6 +36,7 @@ public class MapUI : MonoBehaviour
 
     public void OnRoomsCreated(DungeonRoom[] roomList)
     {
+        if (roomList is null) throw new System.ArgumentNullException(nameof(roomList));
         this.roomList = roomList;
         Vector2 offset = new (roomList.Average(room => room.Position.x), roomList.Average(room => room.Position.y));
         

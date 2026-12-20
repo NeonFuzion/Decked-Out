@@ -21,6 +21,7 @@ public class RiptideSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.TethersLatch:
@@ -57,12 +58,17 @@ public class RiptideSO : SkillTomeSO
         }
     }
 
-    public override void OnRecast(SkillManager sm) => sm.Set(RecastKey, true);
+    public override void OnRecast(SkillManager sm)
+    {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        sm.Set(RecastKey, true);
+    }
 
     public override void OnCastEnded(SkillManager sm) => ReleaseTethers(sm);
 
     void ReleaseTethers(SkillManager sm)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         List<SkillObject> tethers = sm.Get<List<SkillObject>>(TethersKey);
         if (tethers == null) return;
         foreach (SkillObject t in tethers) if (t) t.Release();

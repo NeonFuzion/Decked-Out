@@ -20,6 +20,7 @@ public class WildfireSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.Toss:
@@ -55,6 +56,7 @@ public class WildfireSO : SkillTomeSO
 
     public override void HandleObjectEvent(SkillObject area, string eventName)
     {
+        if (area is null) throw new System.ArgumentNullException(nameof(area));
         if (eventName != SkillEvents.Tick) { base.HandleObjectEvent(area, eventName); return; }
         float multiplier = Mathf.Lerp(1, fullManaMultiplier, area.Get(PowerKey, 0f));
         Hit(area, area.TargetsInside(), HitData(0).Scaled(multiplier, multiplier));
@@ -63,6 +65,7 @@ public class WildfireSO : SkillTomeSO
     /// <summary>Each area spreads once to a neighbouring spot as it burns out, until no spreads are left.</summary>
     public override void OnObjectExpired(SkillObject area)
     {
+        if (area is null) throw new System.ArgumentNullException(nameof(area));
         int spreads = area.Get(SpreadsKey, 0);
         if (area.Kind == "area" && spreads > 0 && area.Caster)
         {

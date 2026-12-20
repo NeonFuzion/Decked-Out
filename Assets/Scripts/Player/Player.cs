@@ -7,8 +7,7 @@ using UnityEngine.Events;
 
 public class Player : Being, IHitModifier
 {
-    [SerializeField] float baseResourceRegen, perfectDodgeResourceGain, perfectDodgeTimeScale, perfectDodgeDuration;
-    [SerializeField] AnimationCurve slowCurve;
+    [SerializeField] float baseResourceRegen, perfectDodgeResourceGain, perfectDodgeDuration;
     [SerializeField] Transform sprite, dashCount;
     [Tooltip("The character this player plays as (base stats and look). Found among the children if empty.")]
     [SerializeField] Character character;
@@ -302,7 +301,6 @@ public class Player : Being, IHitModifier
 
         if (perfectDodgeProgress >= 0 && perfectDodgeProgress <= 1)
         {
-            Time.timeScale = 1 - slowCurve.Evaluate(perfectDodgeProgress) * perfectDodgeTimeScale;
             perfectDodgeProgress += Time.deltaTime / perfectDodgeDuration;
             
             if (perfectDodgeProgress > 1)
@@ -401,7 +399,6 @@ public class Player : Being, IHitModifier
         if (!health.IsInvincible) return;
         float manaRegenRate = 1 + CalculateStat(PlayerStat.ManaRegen) / 100;
         IncrementMana(perfectDodgeResourceGain * manaRegenRate);
-        Time.timeScale = perfectDodgeTimeScale;
         perfectDodgeProgress = 0;
     }
 

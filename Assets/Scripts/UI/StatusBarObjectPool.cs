@@ -47,6 +47,7 @@ public class StatusBarObjectPool : MonoBehaviour
 
     public void ReturnEnemyStatusBar(StatusBar statusBar)
     {
+        if (statusBar is null) throw new System.ArgumentNullException(nameof(statusBar));
         statusBar.Uninitialize();
         statusBar.gameObject.SetActive(false);
     }

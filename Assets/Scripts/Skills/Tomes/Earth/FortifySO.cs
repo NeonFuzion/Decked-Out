@@ -22,6 +22,7 @@ public class FortifySO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.ArmorForms:
@@ -40,6 +41,7 @@ public class FortifySO : SkillTomeSO
 
     void SpawnArmor(SkillManager sm)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         SkillObject armor = SpawnObject(sm, earthArmor, sm.Position, 0, duration);
         armor.Kind = "armor";
         armor.FollowCaster = true;
@@ -71,6 +73,7 @@ public class FortifySO : SkillTomeSO
 
     void StartBurst(SkillObject armor)
     {
+        if (armor is null) throw new System.ArgumentNullException(nameof(armor));
         if (armor.Has("bursting")) return;
         armor.Set("bursting", true);
         PlayOrRun(armor, burstClip, SkillEvents.ArmorExplodes);
@@ -78,6 +81,7 @@ public class FortifySO : SkillTomeSO
 
     public override void HandleObjectEvent(SkillObject armor, string eventName)
     {
+        if (armor is null) throw new System.ArgumentNullException(nameof(armor));
         if (eventName != SkillEvents.ArmorExplodes) { base.HandleObjectEvent(armor, eventName); return; }
 
         bool early = armor.Flag("cancelledEarly");

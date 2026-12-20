@@ -14,6 +14,7 @@ public class CleanseSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.CloudForms:
@@ -35,6 +36,7 @@ public class CleanseSO : SkillTomeSO
 
     public override void HandleObjectEvent(SkillObject cloud, string eventName)
     {
+        if (cloud is null) throw new System.ArgumentNullException(nameof(cloud));
         if (eventName != SkillEvents.RainTick) { base.HandleObjectEvent(cloud, eventName); return; }
         SkillManager sm = cloud.Caster;
         if (!sm || Vector2.Distance(sm.Position, cloud.Position) > radius) return;

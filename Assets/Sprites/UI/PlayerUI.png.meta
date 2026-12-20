@@ -62,7 +62,9 @@ TextureImporter:
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
+  spriteTessellationMethod: 0
   spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
   textureType: 8
   textureShape: 1
   singleChannelComponent: 0
@@ -479,7 +481,7 @@ TextureImporter:
         width: 6
         height: 6
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -488,6 +490,28 @@ TextureImporter:
       bones: []
       spriteID: 441faf3c2b878f841b6f3470010850ad
       internalID: 1015081763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HauntedIcon
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 4
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82dcd417dd5b3c04b9f6f37f2b6650a5
+      internalID: -1401307408
       vertices: []
       indices: 
       edges: []
@@ -512,6 +536,7 @@ TextureImporter:
       EarthIcon: 18184437
       ElectricIcon: -337947021
       FireIcon: -1064645450
+      HauntedIcon: -1401307408
       HealthBar: -1199959443329451114
       HealthBarFill: 2484019787223908330
       IceIcon: 1906813410
@@ -528,3 +553,4 @@ TextureImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

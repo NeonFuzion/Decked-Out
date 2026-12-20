@@ -13,16 +13,15 @@ MonoBehaviour:
   m_Name: Execute
   m_EditorClassIdentifier: Assembly-CSharp::ExecuteSO
   itemName: Execute
-  description: Can only be used against a fully stunned target. Deal high base damage
-    plus 60% of their missing health. This ability's cooldown is reduced by 50% if
-    it lands.
-  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  description: Can only be used against a fully stunned target. Deal high base damage plus 60% of their missing health. This ability's cooldown is reduced by 50% if it lands.
+  sprite: {fileID: -2540604967285173851, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
   resourceCost: 30
   cooldown: 10
   charges: 1
   combatResource: 3
   element: 8
+  spriteElement: 8
   attackType: 0
   damageStaggerPairs:
   - damage: 23
@@ -36,6 +35,8 @@ MonoBehaviour:
   maxCastTime: 3
   castEffect: {fileID: 8820217099458252651, guid: 839edd30d8e8e33429e487191df0c201, type: 3}
   hitEffect: {fileID: 3945028653165545224, guid: 84bdd44645a516844a647c947d465baf, type: 3}
+  chargeEffect: {fileID: 7984269964829105470, guid: 3923a48abae1af14ca18536c85ab3f5e, type: 3}
+  smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   missingHealthShare: 0.6
   landedCooldownMultiplier: 0.5
   aimRadius: 2.5

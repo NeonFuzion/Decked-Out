@@ -13,16 +13,15 @@ MonoBehaviour:
   m_Name: Snipe
   m_EditorClassIdentifier: Assembly-CSharp::SnipeSO
   itemName: Snipe
-  description: This ability has 3 charges, with an independent reload time of 6 seconds.
-    Each charge shoots a fast moving water projectile that pierces through up to
-    3 targets.
-  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  description: This ability has 3 charges, with an independent reload time of 6 seconds. Each charge shoots a fast moving water projectile that pierces through up to 3 targets.
+  sprite: {fileID: -1813618675, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
-  resourceCost: 10
+  resourceCost: 15
   cooldown: 6
   charges: 3
   combatResource: 1
   element: 2
+  spriteElement: 2
   attackType: 1
   damageStaggerPairs:
   - damage: 8
@@ -36,6 +35,8 @@ MonoBehaviour:
   maxCastTime: 3
   castEffect: {fileID: 3996320451255616670, guid: 4fbf04182c99c5f4abdb66147f225fc3, type: 3}
   hitEffect: {fileID: 3963015151271722536, guid: 8c639586a0767a44ea5d2c5a7c5259af, type: 3}
+  chargeEffect: {fileID: 7801845545707380531, guid: 86cd4fe6d96ba0c49b4d8dca465865c7, type: 3}
+  smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   waterBolt: {fileID: 3856368804200533320, guid: 5d9f87e5c0d04aa48b1efee50d4264cf, type: 3}
   speed: 22
   range: 14

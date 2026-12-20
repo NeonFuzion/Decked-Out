@@ -48,7 +48,11 @@ public class LevitateSO : SkillTomeSO
         }
     }
 
-    public override void OnRecast(SkillManager sm) => sm.Set(CancelKey, true);
+    public override void OnRecast(SkillManager sm)
+    {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        sm.Set(CancelKey, true);
+    }
 
     public override void OnCastEnded(SkillManager sm) => Land(sm);
 
@@ -62,6 +66,7 @@ public class LevitateSO : SkillTomeSO
     /// <summary>Longer flight = longer cooldown, up to the tome's Cooldown.</summary>
     public override void SetCooldown(SkillManager sm)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         float share = Mathf.Clamp01(sm.Get(FlightTimeKey, 0f) / maxDuration);
         sm.SetCooldown(this, Mathf.Lerp(minimumCooldown, Cooldown, share));
     }

@@ -23,6 +23,7 @@ public class ExecuteSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.FinishingBlow:
@@ -47,6 +48,7 @@ public class ExecuteSO : SkillTomeSO
 
     public override void SetCooldown(SkillManager sm)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         sm.SetCooldown(this, sm.Flag(LandedKey) ? Cooldown * landedCooldownMultiplier : Cooldown);
     }
 }

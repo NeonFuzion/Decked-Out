@@ -16,6 +16,7 @@ public class Knight : Character
 
     public override void SetUpWeapon(WeaponParent weapon)
     {
+        if (weapon is null) throw new System.ArgumentNullException(nameof(weapon));
         if (weapon.DamageOrigin) weapon.DamageOrigin.localPosition = Vector3.right * attackRange;
         if (weapon.Slash)
         {
@@ -26,6 +27,7 @@ public class Knight : Character
 
     public override void PlayAttack(WeaponParent weapon, int index)
     {
+        if (weapon is null) throw new System.ArgumentNullException(nameof(weapon));
         Animator animator = weapon.WeaponAnimator;
         animator.SetFloat("AttackSwingSpeed", AttackSpeed);
         animator.CrossFade(ComboStep(index).Animation, 0, 0);
@@ -41,6 +43,7 @@ public class Knight : Character
 
     public override void AttackHit(WeaponParent weapon, int index, Vector2 mousePosition)
     {
+        if (weapon is null) throw new System.ArgumentNullException(nameof(weapon));
         Transform t = weapon.transform;
         AttackSequenceData step = ComboStep(index);
         Collider2D[] hits = Physics2D.OverlapCircleAll(t.position + t.right * attackRange, attackRange + 0.5f);

@@ -45,6 +45,7 @@ public class ItemObject : MonoBehaviour
 
     public void Instantiate(ItemSO item)
     {
+        if (item is null) throw new System.ArgumentNullException(nameof(item));
         this.item = item;
 
         GetComponent<SpriteRenderer>().sprite = item.Sprite;

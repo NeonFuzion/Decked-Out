@@ -13,23 +13,23 @@ MonoBehaviour:
   m_Name: Nourish
   m_EditorClassIdentifier: Assembly-CSharp::NourishSO
   itemName: Nourish
-  description: Gain 3 charges, each with a short cooldown. Using this ability consumes
-    one charge and instantly heals you for a small amount of HP, while buffing your
-    movement speed for a few seconds. Any excess healing is used to heal allies or
-    gain shields.
-  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  description: Gain 3 charges, each with a short cooldown. Using this ability consumes one charge and instantly heals you for a small amount of HP, while buffing your movement speed for a few seconds. Any excess healing is used to heal allies or gain shields.
+  sprite: {fileID: -1933026187, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
-  resourceCost: 20
+  resourceCost: 30
   cooldown: 3
   charges: 3
   combatResource: 1
   element: 6
+  spriteElement: 6
   attackType: 1
   damageStaggerPairs: []
   firstClip: NourishCast
   maxCastTime: 3
   castEffect: {fileID: 7640344063455891833, guid: 04ee4416d3d85fc4ba136c6690543b9f, type: 3}
   hitEffect: {fileID: 3993727778007392643, guid: 369ab5a1b1fe94148975b0914bd71780, type: 3}
+  chargeEffect: {fileID: 8341693977522415817, guid: 7aa3dbdff39ab7040bf9fb6f73ae32c5, type: 3}
+  smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   bloomEffect: {fileID: 7233910118553712750, guid: 5f5f8feefb00cbb41a966d63b1dea7eb, type: 3}
   healAmount: 10
   moveSpeedBonus: 0.25

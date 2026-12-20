@@ -17,6 +17,7 @@ public class IngrainSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.RootsDigIn:
@@ -45,6 +46,7 @@ public class IngrainSO : SkillTomeSO
 
     void RemoveDefense(SkillManager sm)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         RemoveBuff(sm, sm.Get<StatBoost>(BuffKey));
         sm.Remove(BuffKey);
     }

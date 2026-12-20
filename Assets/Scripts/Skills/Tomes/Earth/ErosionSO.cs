@@ -14,6 +14,7 @@ public class ErosionSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.StreamReleased:
@@ -35,6 +36,7 @@ public class ErosionSO : SkillTomeSO
 
     public override void HandleObjectEvent(SkillObject stream, string eventName)
     {
+        if (stream is null) throw new System.ArgumentNullException(nameof(stream));
         if (eventName == SkillEvents.Tick) Hit(stream, stream.TargetsInside(), HitData(0));
         else base.HandleObjectEvent(stream, eventName);
     }

@@ -10,6 +10,7 @@ public class StatBuffConsumableSO : ConsumablesSO
 
     public override void ActivateEffect(HotbarManager hotbarManager)
     {
+        if (hotbarManager is null) throw new System.ArgumentNullException(nameof(hotbarManager));
         Player player = hotbarManager.GetComponent<Player>();
         player.AddTemporaryBuff(playerStat, amount, duration, boostType);
     }

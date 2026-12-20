@@ -40,12 +40,14 @@ public class EnemySpawner : RoomObject
 
     public override RoomObjectData Initialize(DungeonGenerator dungeonGenerator)
     {
+        if (dungeonGenerator is null) throw new System.ArgumentNullException(nameof(dungeonGenerator));
         prefabEnemy = dungeonGenerator.EnemyPool[Random.Range(0, dungeonGenerator.EnemyPool.Length)];
         return new EnemySpawnerData(true, prefabEnemy);
     }
 
     public override void LoadData(RoomObjectData roomObjectData, DungeonGenerator dungeonGenerator)
     {
+        if (dungeonGenerator is null) throw new System.ArgumentNullException(nameof(dungeonGenerator));
         managerScript = dungeonGenerator;
         animator = GetComponent<Animator>();
 

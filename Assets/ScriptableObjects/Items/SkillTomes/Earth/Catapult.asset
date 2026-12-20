@@ -14,13 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CatapultSO
   itemName: Catapult
   description: Summon a large boulder and throw it in front of you.
-  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  sprite: {fileID: -472735285, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
-  resourceCost: 10
+  resourceCost: 15
   cooldown: 3
   charges: 1
   combatResource: 1
   element: 4
+  spriteElement: 4
   attackType: 0
   damageStaggerPairs:
   - damage: 15
@@ -41,6 +42,8 @@ MonoBehaviour:
   maxCastTime: 3
   castEffect: {fileID: 4132998971614294693, guid: 40719409c4c3b5f45b544f9b9a7321a8, type: 3}
   hitEffect: {fileID: 678043080921392487, guid: 4063f2b00a804c744ad05b50cd82adfb, type: 3}
+  chargeEffect: {fileID: 3912032073658783550, guid: 3ca57b6deaeb9484e9f06f35ecbbca6d, type: 3}
+  smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   boulderVisual: {fileID: 5009138698597646938, guid: 54e6285823a07c2499fcf3ebbc3bcdf9, type: 3}
   boulderProjectile: {fileID: 1569853641521149865, guid: fbed5340ed3e50d458fc395ed6a53c53, type: 3}
   speed: 11

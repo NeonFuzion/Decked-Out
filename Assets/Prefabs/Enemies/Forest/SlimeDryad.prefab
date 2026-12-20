@@ -10203,6 +10203,7 @@ MonoBehaviour:
   detectDistance: 20
   knockback: 15
   staggerDefenseMultiplier: 0.5
+  isBoss: 1
   rightHand: {fileID: 883548287633579804}
   leftHand: {fileID: 4825789898158023763}
   poundRange: 2.5

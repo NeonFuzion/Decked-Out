@@ -19,6 +19,7 @@ public class ShrapnelSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.WallRises:
@@ -54,6 +55,7 @@ public class ShrapnelSO : SkillTomeSO
     /// <summary>While the wall stands, hits coming from in front of the player are blocked.</summary>
     public override bool ModifyIncoming(SkillManager sm, ref AttackData hit)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         SkillObject wall = sm.Get<SkillObject>(WallKey);
         if (!wall || wall.IsReleased) return true;
         Vector2 toAttack = hit.Origin - sm.Position;
@@ -65,6 +67,7 @@ public class ShrapnelSO : SkillTomeSO
 
     public override void OnObjectHit(SkillObject obj, Collider2D enemy)
     {
+        if (obj is null) throw new System.ArgumentNullException(nameof(obj));
         if (obj.Kind == "shard") Hit(obj, enemy, obj.Get(ShardHitKey, HitData(0)));
     }
 
@@ -72,6 +75,7 @@ public class ShrapnelSO : SkillTomeSO
 
     void BreakWall(SkillManager sm)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         SkillObject wall = sm.Get<SkillObject>(WallKey);
         if (wall) wall.Release();
         sm.Remove(WallKey);

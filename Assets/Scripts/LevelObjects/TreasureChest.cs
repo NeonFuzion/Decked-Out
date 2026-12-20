@@ -52,6 +52,7 @@ public class TreasureChest : RoomObject
 
     public override RoomObjectData Initialize(DungeonGenerator dungeonGenerator)
     {
+        if (dungeonGenerator is null) throw new System.ArgumentNullException(nameof(dungeonGenerator));
         return new TreasureChestData(false, new(), new(), dungeonGenerator.LootPool.ToList());
     }
 

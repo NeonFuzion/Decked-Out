@@ -3,4 +3,6 @@
   <Project Path="DeckedOut.Tests.EditMode.csproj" />
   <Project Path="DeckedOut.Editor.csproj" />
   <Project Path="DeckedOut.Tests.PlayMode.csproj" />
+  <Project Path="DeckedOut.Player.csproj" />
+  <Project Path="DeckedOut.Tests.PlayMode.Player.csproj" />
 </Solution>

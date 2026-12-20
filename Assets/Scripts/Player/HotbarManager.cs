@@ -84,6 +84,7 @@ public class HotbarManager : MonoBehaviour
     void UpdateHotbar()
     {
         Inventory inventory = Inventory.Instance;
+        var previous = (SkillTomeSO[])skillBar.Clone();
         for (int i = 0; i < 4; i++)
         {
             Equipment equipInst = inventory.GetEquipmentAtIndex(i + 4);
@@ -102,6 +103,10 @@ public class HotbarManager : MonoBehaviour
                 chargeTimers[i].Clear();
             }
         }
+        // Skill effects are pooled per tome and only destroyed once the tome is off the hotbar entirely.
+        if (!skillManager) skillManager = GetComponent<SkillManager>();
+        foreach (SkillTomeSO removed in previous.Distinct())
+            if (removed && Array.IndexOf(skillBar, removed) < 0 && skillManager) skillManager.DestroyEffects(removed);
         for (int i = 0; i < 4; i++)
         {
             ItemStack itemStack = inventory.GetHotbarItemAtIndex(i);

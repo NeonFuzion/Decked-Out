@@ -17,6 +17,7 @@ public class QuotaSlot : Slot
 
     public void Initialize(ItemStack itemStack, int amount)
     {
+        if (itemStack is null) throw new System.ArgumentNullException(nameof(itemStack));
         quota = itemStack.Amount;
         this.itemStack = itemStack;
         

@@ -7,7 +7,7 @@ using UnityEngine;
 /// <summary>
 /// Tools > Decked-Out > Create Skill Effects
 /// Builds a particle/sprite prefab (a variant of Prefabs/Skills/SkillObject) for every skill visual and wires it into
-/// the tome assets: each tome's own visual fields, plus a cast effect and a hit effect on every tome.
+/// the tome assets: each tome's own visual fields, plus a cast, hit and charge effect on every tome.
 /// - Sprites in Sprites/Effects/Skills get pixel-art import settings; one material per particle texture is made in
 ///   Materials/Skills from BubbleParticle.mat.
 /// - Prefabs go to Prefabs/Skills/Effects and are rebuilt on every run (same GUIDs, so links stay).
@@ -64,6 +64,7 @@ public static class SkillEffectCreator
         public bool world, randomRot, fadeIn, alignLocal;
         public SizeCurve sizeCurve;
         public int order = 5;
+        public bool release, swell;
 
         public L Burst(int n, float t = 0) { burst = n; burstTime = t; return this; }
         public L Rate(float r) { rate = r; loop = true; return this; }
@@ -94,6 +95,10 @@ public static class SkillEffectCreator
         public L Align() { alignLocal = true; return this; }
         public L A(float a) { alpha = a; return this; }
         public L Palette(params Color[] colors) { palette = colors; return this; }
+        /// <summary>Charge effects: fired once when the charge is released (Burst sets how many), not while charging.</summary>
+        public L OnRelease() { release = true; return this; }
+        /// <summary>Charge effects: this layer grows as the charge fills (the glow in the middle).</summary>
+        public L Swell() { swell = true; return this; }
     }
 
     class Body
@@ -111,10 +116,15 @@ public static class SkillEffectCreator
         public SkillVisual.FitMode fit;
         public Body body;
         public List<L> layers = new ();
+        public bool charge;
     }
 
     static L P(string tex, Color c1, Color? c2 = null) => new () { tex = tex, c1 = c1, c2 = c2 ?? c1 };
-    static Fx Make(string name, SkillVisual.FitMode fit, Body body, params L[] layers) => new () { name = name, fit = fit, body = body, layers = layers.ToList() };
+    static Fx Make(string name, SkillVisual.FitMode fit, Body body, params L[] layers)
+    {
+        if (layers is null) throw new System.ArgumentNullException(nameof(layers));
+        return new () { name = name, fit = fit, body = body, layers = layers.ToList() };
+    }
     static Fx Make(string name, params L[] layers) => Make(name, SkillVisual.FitMode.None, null, layers);
     static Body B(string sprite, float worldWidth) => new () { sprite = sprite, worldWidth = worldWidth };
 
@@ -223,6 +233,7 @@ public static class SkillEffectCreator
                 string element = ElementOf(t);
                 if (!customCast.Contains(t.name) && built.TryGetValue("Cast" + element, out GameObject cast)) Assign(t, "castEffect", cast, log);
                 if (built.TryGetValue("Hit" + element, out GameObject hit)) Assign(t, "hitEffect", hit, log);
+                if (built.TryGetValue("Charge" + element, out GameObject charge)) Assign(t, "chargeEffect", charge, log);
             }
         }
         finally
@@ -334,6 +345,20 @@ public static class SkillEffectCreator
             Add(null, null, Make("Cast" + el,
                 P(rise.tex, rise.c1, rise.c2).Burst(6).Circle(0.5f, 0).Vel(0, 1.4f).Life(0.4f, 0.6f).Size(rise.size1, rise.size2).Shrink(),
                 rise));
+
+            // Charge-up over a cast's wind-up (0.1-0.6 s): motes pulled in fast from a ring and swirling, a shrinking ring,
+            // a glow that grows with the charge; on release a ring and a burst of the element's particles.
+            Fx charge = Make("Charge" + el,
+                P(rise.tex, rise.c1, rise.c2).Rate(42).Circle(2.1f, 0).Radial(-6.5f).Orbit(2f).Life(0.28f, 0.34f)
+                    .Size(rise.size1 * 1.6f, rise.size2 * 1.6f).Rot().FadeIn().Order(6),
+                P("Dot", rise.c2, White).Rate(26).Circle(1.8f, 0).Radial(-5.8f).Orbit(2.6f).Life(0.26f, 0.32f).Size(0.12f, 0.2f).FadeIn().Order(6),
+                P("Ring", rise.c1, rise.c2).A(0.5f).Rate(5).Life(0.3f).Size(4f).Shrink().Order(4),
+                P("Soft", rise.c1, rise.c2).A(0.5f).Rate(18).Life(0.2f, 0.3f).Size(1.5f, 2f).FadeIn().Order(5).Swell(),
+                P("Ring", rise.c2, White).Burst(1).Life(0.3f).Size(4.4f).Grow().Order(7).OnRelease(),
+                P(rise.tex, rise.c1, rise.c2).Burst(22).Circle(0.35f).Speed(5f, 9f).Drag(3).Life(0.3f, 0.45f)
+                    .Size(rise.size1 * 1.9f, rise.size2 * 1.9f).Rot().Shrink().Order(7).OnRelease());
+            charge.charge = true;
+            Add(null, null, charge);
         }
         L Sparks(string tex, Color a, Color b) => P(tex, a, b).Burst(7).Circle(0.15f).Speed(2.5f, 4.5f).Drag(4).Life(0.2f, 0.35f).Size(0.2f, 0.35f).Rot().Shrink().Order(6);
         L Rise(string tex, Color a, Color b, float s1 = 0.15f, float s2 = 0.3f) => P(tex, a, b).Rate(10).Circle(0.6f, 0).Vel(0, 1.2f).Life(0.5f, 0.7f).Size(s1, s2).Rot().Shrink();
@@ -350,6 +375,14 @@ public static class SkillEffectCreator
         ElementFx("Haunted", Sparks("Wisp", Ghost1, Ghost2), Rise("Wisp", Ghost1, Ghost2, 0.2f, 0.35f).Noise(0.3f));
 
         // ---- skill-specific cast effects (skills with no visual of their own)
+        // Shared smoke puff for any skill that fizzles (SkillTomeSO.SpawnSmoke). Every tome gets it; a hand-picked
+        // prefab in a tome's Smoke Effect slot is kept.
+        Add("*", "smokeEffect", Make("Smoke",
+            P("Dust", C(117, 117, 117), C(176, 176, 176)).A(0.75f).Burst(14).Circle(0.45f).Speed(0.3f, 1f).Vel(0, 1.1f).Drag(1)
+                .Life(0.9f, 1.4f).Size(0.7f, 1.2f).Rot().Grow().Order(6),
+            P("Dust", C(66, 66, 66), C(110, 110, 110)).A(0.6f).Burst(8).Circle(0.3f).Speed(0.2f, 0.6f).Vel(0, 0.7f)
+                .Life(0.7f, 1.1f).Size(0.45f, 0.8f).Rot().Grow().Order(5),
+            P("Soft", C(150, 150, 150)).A(0.35f).Burst(1).Life(0.5f).Size(1.4f).Grow().Order(4)));
         Add("Rush", "castEffect", Make("RushCast",
             P("Dot", Grey, White).Rate(70).World().Circle(0.35f).Life(0.25f).Size(0.25f, 0.45f).Shrink(),
             P("Spark", White).Burst(8).Circle(0.4f).Speed(2, 3).Life(0.2f).Stretch().Shrink()));
@@ -376,6 +409,22 @@ public static class SkillEffectCreator
         Add("Cauterize", "castEffect", Make("CauterizeCast",
             P("Flame", Fire1, Fire2).Rate(22).Circle(0.6f).Vel(0, 1.5f).Life(0.4f, 0.6f).Size(0.3f, 0.5f).Shrink(),
             P("Plus", C(255, 183, 77), C(255, 236, 179)).Rate(4).Circle(0.5f).Vel(0, 1).Life(0.6f).Size(0.25f).FadeIn()));
+        // Cauterize: a big blade of fire along the aim (Edge layers from 0.5 to 4.3 in front of the player; the
+        // tome's stopDistance matches its reach), and the explosion where it stabs, sized to the skill's range.
+        Add("Cauterize", "fireSword", Make("CauterizeSword",
+            P("Flame", Fire1, Fire2).Burst(40).Edge(1.9f).At(2.4f, 0).Speed(2, 5).Life(0.15f, 0.3f).Size(0.6f, 0.95f).Rot().Shrink().Order(7),
+            P("Flame", Fire1, Fire2).Rate(300).Edge(1.9f).At(2.4f, 0).Speed(0.4f, 1.4f).Life(0.14f, 0.24f).Size(0.6f, 1f).Rot().Shrink().Order(7),
+            P("Dot", Ember, White).Rate(220).Edge(1.8f).At(2.35f, 0).Life(0.08f, 0.14f).Size(0.3f, 0.42f).Order(8),
+            P("Spark", Fire2, White).Rate(60).At(4.4f, 0).Speed(1, 3).Life(0.12f, 0.22f).Size(0.3f, 0.5f).Stretch().Order(8),
+            P("Soft", Fire1, Fire2).A(0.5f).Rate(18).At(0.6f, 0).Life(0.15f, 0.22f).Size(1.4f, 1.8f).Order(6),
+            P("Soft", Fire1, Fire2).A(0.3f).Rate(24).Edge(1.8f).At(2.4f, 0).Life(0.15f, 0.25f).Size(1.2f, 1.6f).Order(5)));
+        float cauterizeRange = F("Cauterize", "range", 2.5f);
+        Add("Cauterize", "explosionEffect", Make("CauterizeExplosion",
+            P("Soft", Fire1, Fire2).A(0.6f).Burst(1).Life(0.25f).Size(cauterizeRange * 1.1f).Pop().Order(5),
+            P("Explosion", White).Burst(6).Circle(0.3f).Speed(0.5f, 1.5f).Life(0.25f, 0.4f).Size(0.9f, 1.4f).Rot().Pop().Order(8),
+            P("Flame", Fire1, Fire2).Burst(36).Circle(0.25f).Speed(cauterizeRange * 1.6f, cauterizeRange * 3.6f).Drag(4).Life(0.3f, 0.55f).Size(0.35f, 0.6f).Rot().Shrink().Order(7),
+            P("Ring", Fire2, White).Burst(1).Life(0.3f).Size(cauterizeRange * 1.5f).Grow().Order(7),
+            P("Dot", Ember, Fire2).Burst(20).Circle(0.4f).Speed(1.5f, 4f).Grav(-0.8f).Drag(1.5f).Life(0.6f, 1f).Size(0.08f, 0.14f).FadeIn().Order(8)));
         Add("Recycle", "castEffect", Make("RecycleCast",
             P("Leaf", White, Nat2).Rate(16).Circle(0.9f, 0).Orbit(3).Radial(-0.6f).Life(0.6f, 0.9f).Size(0.25f, 0.35f).Spin(200),
             P("Heal", White).Rate(6).Circle(0.5f).Vel(0, 1).Life(0.5f).Size(0.12f, 0.2f)));
@@ -607,11 +656,34 @@ public static class SkillEffectCreator
             var fitRoot = new GameObject("Fit").transform;
             fitRoot.SetParent(root.transform, false);
 
+            var chargeLayers = new List<ParticleSystem>();
+            var swellLayers = new List<Transform>();
+            var releaseLayers = new List<ParticleSystem>();
+            var releaseCounts = new List<int>();
             for (int i = 0; i < fx.layers.Count; i++)
             {
-                var go = new GameObject($"Layer{i} {fx.layers[i].tex}");
+                L l = fx.layers[i];
+                var go = new GameObject($"Layer{i} {l.tex}{(l.release ? " (release)" : "")}");
                 go.transform.SetParent(fitRoot, false);
-                Configure(go.AddComponent<ParticleSystem>(), fx.layers[i], baseMat);
+                ParticleSystem ps = go.AddComponent<ParticleSystem>();
+                Configure(ps, l, baseMat);
+                if (!fx.charge) continue;
+                if (l.release)
+                {
+                    // Fired by SkillCharge.Finish with Emit, so it emits nothing by itself.
+                    ParticleSystem.MainModule main = ps.main;
+                    main.playOnAwake = false;
+                    main.loop = false;
+                    ParticleSystem.EmissionModule emission = ps.emission;
+                    emission.enabled = false;
+                    releaseLayers.Add(ps);
+                    releaseCounts.Add(Mathf.Max(1, l.burst));
+                }
+                else
+                {
+                    chargeLayers.Add(ps);
+                    if (l.swell) swellLayers.Add(go.transform);
+                }
             }
 
             Transform body = null;
@@ -629,6 +701,7 @@ public static class SkillEffectCreator
                     SpriteRenderer sr = body.gameObject.AddComponent<SpriteRenderer>();
                     sr.sprite = sprite;
                     sr.sortingOrder = fx.body.order;
+                    sr.sortingLayerName = SortingLayers.Effects;
                 }
             }
 
@@ -641,6 +714,13 @@ public static class SkillEffectCreator
             visual.Bob = fx.body?.bob ?? 0;
             visual.KeepUpright = fx.body?.upright ?? false;
 
+            if (fx.charge)
+            {
+                SkillCharge charge = root.GetComponent<SkillCharge>();
+                if (!charge) charge = root.AddComponent<SkillCharge>();
+                charge.Setup(chargeLayers.ToArray(), swellLayers.ToArray(), releaseLayers.ToArray(), releaseCounts.ToArray(), fitRoot);
+            }
+
             return PrefabUtility.SaveAsPrefabAsset(root, path);
         }
         finally
@@ -651,6 +731,7 @@ public static class SkillEffectCreator
 
     static void ResetModules(ParticleSystem ps)
     {
+        if (ps is null) throw new System.ArgumentNullException(nameof(ps));
         var a = ps.velocityOverLifetime; a.enabled = false;
         var b = ps.limitVelocityOverLifetime; b.enabled = false;
         var c = ps.colorOverLifetime; c.enabled = false;
@@ -674,6 +755,7 @@ public static class SkillEffectCreator
 
     static void Configure(ParticleSystem ps, L l, Material baseMat)
     {
+        if (ps is null) throw new System.ArgumentNullException(nameof(ps));
         ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         ResetModules(ps);
 
@@ -808,6 +890,7 @@ public static class SkillEffectCreator
         renderer.enabled = true;
         renderer.sharedMaterial = MaterialFor(l.tex, baseMat);
         renderer.sortingOrder = l.order;
+        renderer.sortingLayerName = SortingLayers.Effects;
         renderer.alignment = l.alignLocal ? ParticleSystemRenderSpace.Local : ParticleSystemRenderSpace.View;
         if (l.stretch > 0)
         {

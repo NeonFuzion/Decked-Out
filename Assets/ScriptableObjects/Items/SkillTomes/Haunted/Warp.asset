@@ -13,23 +13,23 @@ MonoBehaviour:
   m_Name: Warp
   m_EditorClassIdentifier: Assembly-CSharp::WarpSO
   itemName: Warp
-  description: Phase into a dimension in which you become invulnerable and invisible,
-    but unable to attack, or regenerate ability cooldowns, mana, and HP. Infinite
-    duration. The first attack you make once you end the effect has its damage increased
-    by 30% and its stagger increased by 70%.
-  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  description: Phase into a dimension in which you become invulnerable and invisible, but unable to attack, or regenerate ability cooldowns, mana, and HP. Infinite duration. The first attack you make once you end the effect has its damage increased by 30% and its stagger increased by 70%.
+  sprite: {fileID: 1741927087, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
   resourceCost: 20
   cooldown: 10
   charges: 1
   combatResource: 2
   element: 9
+  spriteElement: 9
   attackType: 1
   damageStaggerPairs: []
   firstClip: WarpCast
   maxCastTime: 3
   castEffect: {fileID: 2528481271896209523, guid: c3ba4b843200c704eb963bdbac0ac0bc, type: 3}
   hitEffect: {fileID: 3844222468697941901, guid: 2aa4b52c9447b09458cad0b51b5694ff, type: 3}
+  chargeEffect: {fileID: 9012734251485405554, guid: bddf6f71f3a594549ab8c3b620223afd, type: 3}
+  smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   idleClip: WarpIdle
   exitClip: WarpExit
   damageBonus: 1.3

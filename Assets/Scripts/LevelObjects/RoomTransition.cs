@@ -39,6 +39,7 @@ public class RoomTransition : MonoBehaviour
 
     public void SpawnPlayer(GameObject player)
     {
+        if (player is null) throw new System.ArgumentNullException(nameof(player));
         player.transform.position = playerSpawn.position;
         ResetBarrier();
         onEnter?.Invoke();

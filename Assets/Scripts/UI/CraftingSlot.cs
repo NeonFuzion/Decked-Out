@@ -29,6 +29,7 @@ public class CraftingSlot : Slot, IPointerClickHandler
 
     public void Initialize(CraftingData craftingData, UnityAction<CraftingData> unityAction)
     {
+        if (craftingData is null) throw new System.ArgumentNullException(nameof(craftingData));
         this.craftingData = craftingData;
 
         backgroundImage.color = craftingData.IsCraftable ? baseColor : uncraftableColor;

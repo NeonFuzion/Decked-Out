@@ -14,7 +14,8 @@ using UnityEngine;
 /// - An optional lifetime ends in tome.OnObjectExpired (default: Release).
 /// - Every frame: tome.UpdateObject (summons that move, auras).
 ///
-/// Spawn it with SkillTomeSO.SpawnObject or Fire. It comes from PrefabPool, so state is reset on every spawn.
+/// Spawn it with SkillTomeSO.SpawnObject or Fire. It comes from its tome's pool in PrefabPool, so state is reset on
+/// every spawn. Release deactivates it for reuse; it's only destroyed when its tome is unequipped.
 /// No collider is needed: contact uses physics overlap queries.
 /// </summary>
 public class SkillObject : MonoBehaviour
@@ -67,6 +68,7 @@ public class SkillObject : MonoBehaviour
     {
         animator = GetComponent<Animator>();
         particles = GetComponentsInChildren<ParticleSystem>(true);
+        SortingLayers.MoveToEffects(gameObject);   // skill visuals draw over enemies and the player
     }
 
     /// <summary>Called by SkillTomeSO.SpawnObject right after the pool hands this out.</summary>

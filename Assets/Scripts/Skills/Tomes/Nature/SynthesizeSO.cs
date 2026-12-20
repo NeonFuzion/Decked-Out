@@ -20,6 +20,7 @@ public class SynthesizeSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.SpiritSummoned:
@@ -70,6 +71,7 @@ public class SynthesizeSO : SkillTomeSO
 
     public override void HandleObjectEvent(SkillObject spirit, string eventName)
     {
+        if (spirit is null) throw new System.ArgumentNullException(nameof(spirit));
         switch (eventName)
         {
             case SkillEvents.SpiritStrikes:

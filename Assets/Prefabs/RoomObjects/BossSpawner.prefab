@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1416093725811502901
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4785516230781226511}
+  - component: {fileID: 6150926437302812203}
+  m_Layer: 0
+  m_Name: BossSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4785516230781226511
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1416093725811502901}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6150926437302812203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1416093725811502901}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08c02a93dd604b9baed3f5a9c7b213e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bossPrefab: {fileID: 1665255770414642375, guid: 35f50399ca33df3419135be38a5f57be, type: 3}
+  bossName: Slime Dryad
+  bossTitle: 
+  startDelay: 0.4
+  panToBossDuration: 1.2
+  holdBeforeActivate: 0.35
+  holdAfterHealthBar: 0.7
+  panBackDuration: 0.9
+  dropHeight: 7
+  dropDuration: 0.5
+  landShake: 0.45
+  landShakeDuration: 0.45
+  settleDuration: 0.45
+  shockwaveRadius: 4
+  shockwaveColor: {r: 1, g: 0.95, b: 0.8, a: 0.9}
+  activationEffect: {fileID: 0}
+  effectLifetime: 3
+  onIntroStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  onBossActivated:
+    m_PersistentCalls:
+      m_Calls: []
+  onIntroFinished:
+    m_PersistentCalls:
+      m_Calls: []

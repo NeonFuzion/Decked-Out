@@ -44,6 +44,7 @@ public class UIManager : MonoBehaviour
 
     public void OpenMenu(GameObject menu)
     {
+        if (menu is null) throw new System.ArgumentNullException(nameof(menu));
         if (this.menu) CloseMenu();
         this.menu = menu;
         menu.SetActive(true);

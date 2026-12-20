@@ -31,6 +31,9 @@ public class StatusBar : MonoBehaviour
     public void Initialize(Health healthScript, Stagger staggerScript, DebuffManager debuffManagerScript,
         Transform target, StatusBarMode statusBarMode)
     {
+        if (healthScript is null) throw new System.ArgumentNullException(nameof(healthScript));
+        if (staggerScript is null) throw new System.ArgumentNullException(nameof(staggerScript));
+        if (target is null) throw new System.ArgumentNullException(nameof(target));
         this.healthScript = healthScript;
         this.staggerScript = staggerScript;
         this.debuffManagerScript = debuffManagerScript;

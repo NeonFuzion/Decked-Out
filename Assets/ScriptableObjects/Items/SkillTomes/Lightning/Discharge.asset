@@ -13,16 +13,15 @@ MonoBehaviour:
   m_Name: Discharge
   m_EditorClassIdentifier: Assembly-CSharp::DischargeSO
   itemName: Discharge
-  description: Release stored static in a burst around you. Deals bonus damage for
-    each Electrocuted enemy nearby, and briefly stuns Electrocuted enemies hit, consuming
-    the effect.
-  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  description: Release stored static in a burst around you. Deals bonus damage for each Electrocuted enemy nearby, and briefly stuns Electrocuted enemies hit, consuming the effect.
+  sprite: {fileID: 977117697, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
-  resourceCost: 20
+  resourceCost: 30
   cooldown: 6
   charges: 1
   combatResource: 1
   element: 5
+  spriteElement: 5
   attackType: 1
   damageStaggerPairs:
   - damage: 15
@@ -36,6 +35,8 @@ MonoBehaviour:
   maxCastTime: 3
   castEffect: {fileID: 7140339473240207978, guid: dca4a6944e9d47242a48fa122cd1eecd, type: 3}
   hitEffect: {fileID: 3150499579687620103, guid: 01f61c1590b3aaa43977bd71d1626ba7, type: 3}
+  chargeEffect: {fileID: 6717313901179909640, guid: 7f9dfaabf04791b4f92d9053b113a256, type: 3}
+  smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   burstEffect: {fileID: 1635769008878344279, guid: 0fbe9131a25e4c546aa0738f91ff1e5b, type: 3}
   radius: 3.5
   bonusPerCharged: 0.25

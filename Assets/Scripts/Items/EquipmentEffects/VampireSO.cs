@@ -21,6 +21,8 @@ public class Vampire : PassiveEffect
 
     public Vampire(VampireSO vampireSO, GameObject player, EquipmentEffectsManager equipmentEffectsManager) : base (player, equipmentEffectsManager)
     {
+        if (player is null) throw new System.ArgumentNullException(nameof(player));
+        if (equipmentEffectsManager is null) throw new System.ArgumentNullException(nameof(equipmentEffectsManager));
         data = vampireSO;
 
         health = player.GetComponent<Health>();

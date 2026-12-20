@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: Fireworks
   m_EditorClassIdentifier: Assembly-CSharp::FireworksSO
   itemName: Fireworks
-  description: Create multiple tiny explosions focused on a medium area, dealing
-    knockback and stagger.
-  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  description: Create multiple tiny explosions focused on a medium area, dealing knockback and stagger.
+  sprite: {fileID: -137059578, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
-  resourceCost: 30
+  resourceCost: 45
   cooldown: 6
   charges: 1
   combatResource: 1
   element: 1
+  spriteElement: 1
   attackType: 1
   damageStaggerPairs:
   - damage: 8
@@ -35,6 +35,8 @@ MonoBehaviour:
   maxCastTime: 3
   castEffect: {fileID: 4670052592809854407, guid: b019baafdf668244396af71aac4b94db, type: 3}
   hitEffect: {fileID: 4490463505549083208, guid: a8b4ebaa7696c404481c4c1b78e104b2, type: 3}
+  chargeEffect: {fileID: 901252707198207594, guid: 597968e8070bb75419c534f627e0dd96, type: 3}
+  smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   explosionEffect: {fileID: 2841380926058750672, guid: 00e964030daacef4fbd342438211ff64, type: 3}
   areaRadius: 3
   explosionRadius: 1.2

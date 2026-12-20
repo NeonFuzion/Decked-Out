@@ -9,6 +9,8 @@ public class DungeonGenerator : MonoBehaviour
 {
     [SerializeField] int roomLength;
     [SerializeField] float chestSpawnChance, specialRoomChance;
+    [Tooltip("Rooms after the first are randomly mirrored left-right and/or up-down, so each layout shows up in up to four orientations.")]
+    [SerializeField] bool mirrorRooms = true;
     [SerializeField] Tilemap wallTilemap, floorTilemap;
     [SerializeField] GameObject player, roomObjectParent, dungeonCreator;
     [SerializeField] GameObject[] enemies;
@@ -38,6 +40,13 @@ public class DungeonGenerator : MonoBehaviour
 
         GeneratePath(oldRoom, Vector2.zero, 0, roomLength);
 
+        // Before the map and the first room load, and with fresh room-object data for the new layout
+        // (the old layout's chests and spawners would otherwise be loaded into the boss room).
+        foreach (DungeonRoomLayout roomLayout in singleSpawnLayouts)
+        {
+            roomList[Random.Range(1, roomList.Count)].SetLayout(roomLayout, this);
+        }
+
         while (roomObjectParent.transform.childCount > 0)
         {
             DestroyImmediate(roomObjectParent.transform.GetChild(0).gameObject);
@@ -47,11 +56,6 @@ public class DungeonGenerator : MonoBehaviour
 
         currentRoom = roomList[0];
         LoadRoom(Direction.None);
-        
-        foreach (DungeonRoomLayout roomLayout in singleSpawnLayouts)
-        {
-            roomList[Random.Range(1, roomList.Count)].DungeonRoomLayout = roomLayout;
-        }
     }
 
     // Update is called once per frame
@@ -85,13 +89,16 @@ public class DungeonGenerator : MonoBehaviour
         return vector;
     }
 
-    void PlaceTiles(List<TileInfo> tiles, Tilemap tilemap)
+    void PlaceTiles(List<TileInfo> tiles, Tilemap tilemap, DungeonRoom room)
     {
-        tilemap.SetTiles(tiles.Select(t => t.Position).ToArray(), tiles.Select(t => t.Tile).ToArray());
+        if (tiles is null) throw new System.ArgumentNullException(nameof(tiles));
+        if (tilemap is null) throw new System.ArgumentNullException(nameof(tilemap));
+        tilemap.SetTiles(tiles.Select(t => room.Flip(t.Position)).ToArray(), tiles.Select(t => t.Tile).ToArray());
     }
 
     void GeneratePath(DungeonRoom oldRoom, Vector2 lastDirection, int currentPathLength, int pathLength)
     {
+        if (oldRoom is null) throw new System.ArgumentNullException(nameof(oldRoom));
         List<Vector2> availableDirections = new() { Vector2.up, Vector2.right, Vector2.down, Vector2.left };
         if (availableDirections.Contains(-lastDirection)) availableDirections.Remove(-lastDirection);
         Vector2 direction = availableDirections[Random.Range(0, 3)];
@@ -110,6 +117,11 @@ public class DungeonGenerator : MonoBehaviour
             float roomRandom = Random.Range(0, 100);
             DungeonRoomLayout layout = roomRandom < specialRoomChance ? specialLayouts[Random.Range(1, specialLayouts.Length)] : layouts[Random.Range(0, layouts.Length)];
             newRoom = new (newPostion, new() { newExit }, layout, this);
+            if (mirrorRooms)
+            {
+                newRoom.FlipX = Random.value < 0.5f;
+                newRoom.FlipY = Random.value < 0.5f;
+            }
             roomList.Add(newRoom);
         }
         oldRoom.AddExit(VectorToDirection(direction));
@@ -135,25 +147,27 @@ public class DungeonGenerator : MonoBehaviour
         List<Direction> exits = currentRoom.Exits;
         DungeonRoomLayout roomLayout = currentRoom.DungeonRoomLayout;
 
+        // Transitions and exits are in world directions; a mirrored room takes them from the opposite side of its layout.
         List<Vector2> transitionPositions = roomLayout.RoomTransitionPositions;
         RoomTransition transition;
-        for (int i = 0; i < transitionPositions.Count; i++)
+        for (int i = 0; i < transitionPositions.Count && i < roomTransitions.Length; i++)
         {
             transition = roomTransitions[i];
-            transition.transform.position = transitionPositions[i];
+            transition.transform.position = currentRoom.Flip(transitionPositions[(int)currentRoom.LayoutDirection((Direction)i)]);
             transition.ResetBarrier();
         }
 
         wallTilemap.ClearAllTiles();
         floorTilemap.ClearAllTiles();
-        PlaceTiles(roomLayout.FloorTiles, floorTilemap);
+        PlaceTiles(roomLayout.FloorTiles, floorTilemap, currentRoom);
 
         List<TileInfo> wallTiles = new(roomLayout.WallTiles);
-        if (!exits.Contains(Direction.North)) wallTiles.AddRange(roomLayout.NorthExitTiles);
-        if (!exits.Contains(Direction.East)) wallTiles.AddRange(roomLayout.EastExitTiles);
-        if (!exits.Contains(Direction.South)) wallTiles.AddRange(roomLayout.SouthExitTiles);
-        if (!exits.Contains(Direction.West)) wallTiles.AddRange(roomLayout.WestExitTiles);
-        PlaceTiles(wallTiles, wallTilemap);
+        for (int i = 0; i < 4; i++)
+        {
+            var world = (Direction)i;
+            if (!exits.Contains(world)) wallTiles.AddRange(ExitTiles(roomLayout, currentRoom.LayoutDirection(world)));
+        }
+        PlaceTiles(wallTiles, wallTilemap, currentRoom);
 
         switch (direction)
         {
@@ -180,7 +194,7 @@ public class DungeonGenerator : MonoBehaviour
         for (int i = 0; i < dataPairs.Count; i++)
         {
             GameObject roomObject = Instantiate(dataPairs[i].Prefab, roomObjectParent.transform);
-            roomObject.transform.position = dataPairs[i].Position;
+            roomObject.transform.position = currentRoom.Flip(dataPairs[i].Position);
             RoomObject script = roomObject.GetComponent<RoomObject>();
             script.LoadData(currentRoom.RoomObjects[i], this);
         }
@@ -194,6 +208,14 @@ public class DungeonGenerator : MonoBehaviour
         if (currentRoom.IsSafe) return;
         EventManager.OnCombatStarted.Invoke();
     }
+
+    static List<TileInfo> ExitTiles(DungeonRoomLayout layout, Direction direction) => direction switch
+    {
+        Direction.North => layout.NorthExitTiles,
+        Direction.East => layout.EastExitTiles,
+        Direction.South => layout.SouthExitTiles,
+        _ => layout.WestExitTiles,
+    };
 
     public void IncrementCurrentEnemyQuota()
     {
@@ -229,10 +251,40 @@ public class DungeonRoom
     public List<Direction> Exits { get => exits; }
     public List<RoomObjectData> RoomObjects { get => roomObjects; }
 
-    public DungeonRoomLayout DungeonRoomLayout { get => layout; set => layout = value; }
+    public DungeonRoomLayout DungeonRoomLayout => layout;
+
+    /// <summary>Gives the room a different layout, with new room-object data to match.</summary>
+    public void SetLayout(DungeonRoomLayout layout, DungeonGenerator dungeonGenerator)
+    {
+        if (layout is null) throw new System.ArgumentNullException(nameof(layout));
+        this.layout = layout;
+        roomObjects = layout.RoomObjectPositions.Select(x => x.Prefab.GetComponent<RoomObject>().Initialize(dungeonGenerator)).ToList();
+    }
+
+    /// <summary>Mirror this room's layout left-right (swaps its East and West sides).</summary>
+    public bool FlipX { get; set; }
+    /// <summary>Mirror this room's layout up-down (swaps its North and South sides).</summary>
+    public bool FlipY { get; set; }
+
+    /// <summary>A layout tile cell as placed in this room (cell x covers x..x+1, so it mirrors to -x-1).</summary>
+    public Vector3Int Flip(Vector3Int cell) => new (FlipX ? -cell.x - 1 : cell.x, FlipY ? -cell.y - 1 : cell.y, cell.z);
+
+    /// <summary>A layout position as placed in this room.</summary>
+    public Vector2 Flip(Vector2 position) => new (FlipX ? -position.x : position.x, FlipY ? -position.y : position.y);
+
+    /// <summary>Which side of the layout faces the given world direction in this room.</summary>
+    public Direction LayoutDirection(Direction world)
+    {
+        if (FlipX && world == Direction.East) return Direction.West;
+        if (FlipX && world == Direction.West) return Direction.East;
+        if (FlipY && world == Direction.North) return Direction.South;
+        if (FlipY && world == Direction.South) return Direction.North;
+        return world;
+    }
 
     public DungeonRoom(Vector2 position, List<Direction> exits, DungeonRoomLayout layout, DungeonGenerator dungeonGenerator)
     {
+        if (layout is null) throw new System.ArgumentNullException(nameof(layout));
         this.position = position;
         this.exits = exits;
         this.layout = layout;

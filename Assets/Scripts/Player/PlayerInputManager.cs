@@ -10,6 +10,37 @@ public class PlayerInputManager : MonoBehaviour, PlayerInputConfig.ICombatAction
     [SerializeField] UnityEvent<Vector2> onMovement, onMouse;
 
     PlayerInputConfig config;
+    int inputLocks;
+    bool[] mapsBeforeLock;
+
+    /// <summary>True while a cutscene holds the controls (LockInput).</summary>
+    public bool IsInputLocked => inputLocks > 0;
+
+    /// <summary>
+    /// Takes every control away from the player (cutscenes): all action maps are turned off, which also
+    /// releases held keys, and the player stops moving. Locks stack; UnlockInput gives back what was on before.
+    /// </summary>
+    public void LockInput()
+    {
+        if (inputLocks++ > 0) return;
+        mapsBeforeLock = new[] { config.Player.enabled, config.Combat.enabled, config.Menu.enabled, config.Dialogue.enabled };
+        config.Player.Disable();
+        config.Combat.Disable();
+        config.Menu.Disable();
+        config.Dialogue.Disable();
+        onMovement?.Invoke(Vector2.zero);
+    }
+
+    public void UnlockInput()
+    {
+        if (inputLocks == 0 || --inputLocks > 0) return;
+        if (mapsBeforeLock[0]) config.Player.Enable();
+        if (mapsBeforeLock[1]) config.Combat.Enable();
+        if (mapsBeforeLock[2]) config.Menu.Enable();
+        if (mapsBeforeLock[3]) config.Dialogue.Enable();
+    }
+
+    void OnDestroy() => config?.Dispose();
 
     void Awake()
     {

@@ -12,6 +12,6 @@ public class ItemSO : ScriptableObject
 
     public string ItemName { get => itemName; }
     public string Description { get => description; }
-    public Sprite Sprite { get => sprite; }
+    public Sprite Sprite { get => sprite; protected set => sprite = value; }
     public ItemStack[] Ingredients { get => ingredients; }
 }

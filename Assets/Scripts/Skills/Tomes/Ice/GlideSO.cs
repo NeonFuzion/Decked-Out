@@ -70,12 +70,17 @@ public class GlideSO : SkillTomeSO
         sm.Movement.SetMovementDirection(heading);
     }
 
-    public override void OnRecast(SkillManager sm) => sm.Set(CancelKey, true);
+    public override void OnRecast(SkillManager sm)
+    {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        sm.Set(CancelKey, true);
+    }
 
     public override void OnCastEnded(SkillManager sm) => RemoveBuffs(sm);
 
     void RemoveBuffs(SkillManager sm)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         RemoveBuff(sm, sm.Get<StatBoost>(SpeedBuffKey));
         RemoveBuff(sm, sm.Get<StatBoost>(TurnBuffKey));
         sm.Remove(SpeedBuffKey);

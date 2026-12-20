@@ -29,6 +29,11 @@ public class SkillManager : MonoBehaviour, IHitModifier
     readonly List<IncomingHitRule> incomingHitRules = new ();
     readonly List<SkillObject> liveObjects = new ();
     SkillObject castFx;
+    bool windingUp;
+    readonly Dictionary<string, float> firstEventTimes = new ();
+
+    // The charge-up runs over the first clip's wind-up (up to its first event), if it's long enough to read.
+    const float MinWindup = 0.1f, MaxWindup = 0.6f;
     float timedInvincibleUntil;
     bool timedInvincible;
     bool invincibleBySkill;
@@ -126,6 +131,8 @@ public class SkillManager : MonoBehaviour, IHitModifier
         }
 
         Play(tome.FirstClip);
+        float windup = FirstEventTime(tome.FirstClip);
+        windingUp = windup >= MinWindup && tome.StartCharge(this, Mathf.Min(windup, MaxWindup));
         return true;
     }
 
@@ -196,7 +203,32 @@ public class SkillManager : MonoBehaviour, IHitModifier
     public void OnSkillAnimEvent(string eventName)
     {
         if (!IsCasting) return;   // a clip still fading out after the cast ended
+        if (windingUp)
+        {
+            // The wind-up is over: the charge bursts as the skill acts (it just fades if the cast is cancelled).
+            windingUp = false;
+            ActiveSkill.EndCharge(this, eventName != SkillEvents.Recovery);
+        }
         ActiveSkill.HandleEvent(this, eventName);
+    }
+
+    /// <summary>Seconds from the start of a clip to its first skill event, or 0 if there's none (cached per clip).</summary>
+    float FirstEventTime(string clipName)
+    {
+        if (string.IsNullOrEmpty(clipName) || !animator || !animator.runtimeAnimatorController) return 0;
+        if (firstEventTimes.TryGetValue(clipName, out float cached)) return cached;
+        float first = 0;
+        foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+        {
+            if (!clip || clip.name != clipName) continue;
+            float earliest = float.MaxValue;
+            foreach (AnimationEvent e in clip.events)
+                if (e.functionName == nameof(OnSkillAnimEvent)) earliest = Mathf.Min(earliest, e.time);
+            if (earliest < float.MaxValue) first = earliest;
+            break;
+        }
+        firstEventTimes[clipName] = first;
+        return first;
     }
 
     /// <summary>Plays an Animator state on the player's base layer.</summary>
@@ -242,6 +274,8 @@ public class SkillManager : MonoBehaviour, IHitModifier
             if (movement) movement.RemoveLock();
         }
         if (invincibleBySkill) SetInvincible(false);
+        windingUp = false;
+        tome.EndCharge(this, false);   // a charge cut short (stun, cast limit) just fades
         if (castFx)
         {
             castFx.Release();
@@ -291,6 +325,20 @@ public class SkillManager : MonoBehaviour, IHitModifier
         if (!obj || liveObjects.Contains(obj)) return;
         liveObjects.Add(obj);
         obj.Released += o => liveObjects.Remove(o);
+    }
+
+    /// <summary>
+    /// A tome left the hotbar: ends its cast if it's casting, releases its live objects (so their cleanup runs:
+    /// armor rules removed, etc.), then destroys every instance of its effects, active or pooled.
+    /// </summary>
+    public void DestroyEffects(SkillTomeSO tome)
+    {
+        if (tome is null) throw new ArgumentNullException(nameof(tome));
+        if (IsCasting && ActiveSkill == tome) EndSkill();
+        foreach (SkillObject obj in new List<SkillObject>(liveObjects))
+            if (obj && obj.Tome == tome && !obj.IsReleased) obj.Release();
+        liveObjects.RemoveAll(o => !o || o.Tome == tome);
+        PrefabPool.DestroyOwned(tome);
     }
 
     /// <summary>A live spawned object of a tome with this kind, or null.</summary>

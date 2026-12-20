@@ -13,21 +13,23 @@ MonoBehaviour:
   m_Name: Curse
   m_EditorClassIdentifier: Assembly-CSharp::CurseSO
   itemName: Curse
-  description: When activated, rapidly drain your mana and HP in exchange for a 50%
-    damage increase. The ability will end when either your HP or Mana reaches 25%.
-  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  description: When activated, rapidly drain your mana and HP in exchange for a 50% damage increase. The ability will end when either your HP or Mana reaches 25%.
+  sprite: {fileID: 1741927087, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
   resourceCost: 20
   cooldown: 10
   charges: 1
   combatResource: 2
   element: 9
+  spriteElement: 9
   attackType: 1
   damageStaggerPairs: []
   firstClip: CurseCast
   maxCastTime: 3
   castEffect: {fileID: 9038424715138153450, guid: 19828a0e46bcf3043bf7de37a18098bb, type: 3}
   hitEffect: {fileID: 3844222468697941901, guid: 2aa4b52c9447b09458cad0b51b5694ff, type: 3}
+  chargeEffect: {fileID: 9012734251485405554, guid: bddf6f71f3a594549ab8c3b620223afd, type: 3}
+  smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   curseAura: {fileID: 4848457511140866109, guid: 1c5b5c9bab4ab6048a053a907e754dd1, type: 3}
   damageBonus: 0.5
   tickInterval: 0.5

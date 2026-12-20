@@ -34,6 +34,7 @@ public class DungeonCreator : MonoBehaviour
 
     List<TileInfo> FindTiles(Tilemap tilemap)
     {
+        if (tilemap is null) throw new System.ArgumentNullException(nameof(tilemap));
         List<TileInfo> tileInfo = new List<TileInfo>();
         for (int x = tilemap.cellBounds.xMin; x < tilemap.cellBounds.xMax; x++)
         {
@@ -51,6 +52,7 @@ public class DungeonCreator : MonoBehaviour
 
     void PlaceTiles(List<TileInfo> tiles, Tilemap tilemap)
     {
+        if (tilemap is null) throw new System.ArgumentNullException(nameof(tilemap));
         tilemap.ClearAllTiles();
         if (tiles == null) return;
         foreach (TileInfo tile in tiles)

@@ -13,16 +13,15 @@ MonoBehaviour:
   m_Name: Cauterize
   m_EditorClassIdentifier: Assembly-CSharp::CauterizeSO
   itemName: Cauterize
-  description: Stab the closest enemies with a concentrated blade of fire. Deals
-    more damage the more mana you currently have, and causes them to take self damage
-    for 30 seconds.
-  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  description: Stab the closest enemies with a concentrated blade of fire. Deals more damage the more mana you currently have, and causes them to take self damage for 30 seconds.
+  sprite: {fileID: -137059578, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
-  resourceCost: 20
+  resourceCost: 30
   cooldown: 6
   charges: 1
   combatResource: 1
   element: 1
+  spriteElement: 1
   attackType: 0
   damageStaggerPairs:
   - damage: 8
@@ -36,6 +35,15 @@ MonoBehaviour:
   maxCastTime: 3
   castEffect: {fileID: 5428335092819686228, guid: e6488e5282a5cc84a85a96bea51733b1, type: 3}
   hitEffect: {fileID: 4490463505549083208, guid: a8b4ebaa7696c404481c4c1b78e104b2, type: 3}
+  chargeEffect: {fileID: 901252707198207594, guid: 597968e8070bb75419c534f627e0dd96, type: 3}
+  smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   targetCount: 3
   range: 2.5
   fullManaMultiplier: 3
+  lungeRange: 6
+  lungeTime: 0.12
+  stopDistance: 1.2
+  fireSword: {fileID: 1201080675123395529, guid: 8238ed03d7275cf40bc39855ef0f0d3f, type: 3}
+  explosionEffect: {fileID: 8638282487140752850, guid: 56ee3712f450cc142948df7ec9815e17, type: 3}
+  smokeOffset: 0.8
+  swordLinger: 0.3

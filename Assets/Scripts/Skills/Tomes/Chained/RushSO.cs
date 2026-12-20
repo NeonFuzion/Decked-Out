@@ -17,6 +17,7 @@ public class RushSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         Collider2D target = sm.Get<Collider2D>(TargetKey);
         switch (eventName)
         {
@@ -55,6 +56,7 @@ public class RushSO : SkillTomeSO
 
     void RemoveDefense(SkillManager sm)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         RemoveBuff(sm, sm.Get<StatBoost>(BuffKey));
         sm.Remove(BuffKey);
     }

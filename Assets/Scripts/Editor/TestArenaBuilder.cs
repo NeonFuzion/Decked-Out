@@ -70,6 +70,8 @@ public static class TestArenaBuilder
 
     static void Fill(SerializedProperty list, Object[] items)
     {
+        if (list is null) throw new System.ArgumentNullException(nameof(list));
+        if (items is null) throw new System.ArgumentNullException(nameof(items));
         list.arraySize = items.Length;
         for (int i = 0; i < items.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
     }

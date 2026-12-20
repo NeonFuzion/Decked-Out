@@ -16,6 +16,7 @@ public class CurseSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.CurseTakesHold:
@@ -39,6 +40,7 @@ public class CurseSO : SkillTomeSO
 
     public override void HandleObjectEvent(SkillObject aura, string eventName)
     {
+        if (aura is null) throw new System.ArgumentNullException(nameof(aura));
         if (eventName != SkillEvents.DrainTick) { base.HandleObjectEvent(aura, eventName); return; }
         SkillManager sm = aura.Caster;
         if (!sm) { aura.Release(); return; }

@@ -94,6 +94,8 @@ public class DebuffManager : MonoBehaviour, IHitModifier
 
     IEnumerator DebuffCoroutine(Debuff debuff, float duration, float strength, RunningDebuff entry)
     {
+        if (debuff is null) throw new System.ArgumentNullException(nameof(debuff));
+        if (entry is null) throw new System.ArgumentNullException(nameof(entry));
         // The stack was already counted in InflictDebuff; just report it.
         onDebuffsUpdated?.Invoke(debuff, stackCounts[debuff]);
         entry.state = debuff.Apply(strength, this);

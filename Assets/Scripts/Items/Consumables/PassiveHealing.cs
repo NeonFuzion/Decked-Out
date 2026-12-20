@@ -13,6 +13,7 @@ public class PassiveHealing : ConsumablesSO
 
     public override void ActivateEffect(HotbarManager hotbarManager)
     {
+        if (hotbarManager is null) throw new System.ArgumentNullException(nameof(hotbarManager));
         this.hotbarManager = hotbarManager;
 
         healthScript = hotbarManager.GetComponent<Health>();

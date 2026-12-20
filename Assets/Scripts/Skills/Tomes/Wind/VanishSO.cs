@@ -39,6 +39,7 @@ public class VanishSO : SkillTomeSO
 
     public override void OnUnequipped(HotbarManager hotbar, int slot)
     {
+        if (hotbar is null) throw new System.ArgumentNullException(nameof(hotbar));
         if (!listeners.TryGetValue(hotbar, out Action onDash)) return;
         if (hotbar.Player) hotbar.Player.Dashed -= onDash;
         listeners.Remove(hotbar);
@@ -46,6 +47,7 @@ public class VanishSO : SkillTomeSO
 
     public override void CastInstant(SkillManager sm)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         SpawnVisual(sm, burstEffect, sm.Position, 0, 0.6f);
         float dashStrength = DashStrength(sm);
         Hit(sm, Targets.Circle(sm.Position, radius, sm.transform), HitData(0).Scaled(dashStrength, dashStrength));
@@ -55,8 +57,13 @@ public class VanishSO : SkillTomeSO
 
     public override void SetCooldown(SkillManager sm)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         sm.SetCooldown(this, Cooldown / Mathf.Max(DashStrength(sm), 0.1f));
     }
 
-    float DashStrength(SkillManager sm) => sm.Player.DashStrength * dashStrengthMultiplier;
+    float DashStrength(SkillManager sm)
+    {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        return sm.Player.DashStrength * dashStrengthMultiplier;
+    }
 }

@@ -14,6 +14,7 @@ public class TeslaCoilSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.CoilPlanted:
@@ -33,6 +34,7 @@ public class TeslaCoilSO : SkillTomeSO
 
     public override void HandleObjectEvent(SkillObject coil, string eventName)
     {
+        if (coil is null) throw new System.ArgumentNullException(nameof(coil));
         if (eventName != SkillEvents.Zap) { base.HandleObjectEvent(coil, eventName); return; }
         var nearest = Targets.Nearest(coil.Position, 1, zapRange, coil.Caster ? coil.Caster.transform : null);
         if (nearest.Count == 0) return;

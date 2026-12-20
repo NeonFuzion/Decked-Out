@@ -14,13 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EarthquakeSO
   itemName: Earthquake
   description: Create a fissure in front of you, damaging enemies in a line.
-  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  sprite: {fileID: -472735285, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
-  resourceCost: 20
+  resourceCost: 30
   cooldown: 6
   charges: 1
   combatResource: 1
   element: 4
+  spriteElement: 4
   attackType: 1
   damageStaggerPairs:
   - damage: 15
@@ -34,6 +35,8 @@ MonoBehaviour:
   maxCastTime: 3
   castEffect: {fileID: 4132998971614294693, guid: 40719409c4c3b5f45b544f9b9a7321a8, type: 3}
   hitEffect: {fileID: 678043080921392487, guid: 4063f2b00a804c744ad05b50cd82adfb, type: 3}
+  chargeEffect: {fileID: 3912032073658783550, guid: 3ca57b6deaeb9484e9f06f35ecbbca6d, type: 3}
+  smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   fissure: {fileID: 3109452973515162553, guid: b6ae72983913e684ea3621a56f86c6ec, type: 3}
   length: 6
   width: 1.5

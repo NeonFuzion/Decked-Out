@@ -20,6 +20,7 @@ public class RerouteSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.ChargeUp:
@@ -48,6 +49,7 @@ public class RerouteSO : SkillTomeSO
 
     public override bool ModifyIncoming(SkillManager sm, ref AttackData hit)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         if (hit.AttackType != AttackType.Magic || Time.time >= sm.Get(UntilKey, 0f)) return true;
         bool boss = hit.Attacker && hit.Attacker.TryGetComponent(out Enemy enemy) && enemy.IsBoss;
         sm.Set(AbsorbedKey, sm.Get(AbsorbedKey, 0) + hit.Damage);
@@ -55,5 +57,9 @@ public class RerouteSO : SkillTomeSO
         return true;
     }
 
-    public override void OnRecast(SkillManager sm) => sm.Set(RecastKey, true);
+    public override void OnRecast(SkillManager sm)
+    {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        sm.Set(RecastKey, true);
+    }
 }

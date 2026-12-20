@@ -18,6 +18,7 @@ public class IcicannonSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.IcicleLaunches:
@@ -34,6 +35,7 @@ public class IcicannonSO : SkillTomeSO
 
     public override void OnObjectHit(SkillObject obj, Collider2D enemy)
     {
+        if (obj is null) throw new System.ArgumentNullException(nameof(obj));
         int count = obj.Get(HitCountKey, 0);
         obj.Set(HitCountKey, count + 1);
         Hit(obj, enemy, HitData(count == 0 ? 0 : 1));

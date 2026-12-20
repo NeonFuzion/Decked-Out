@@ -32,6 +32,7 @@ public class CraftingMenu : MonoBehaviour
 
     void SelectCraftingRecipe(CraftingData craftingData)
     {
+        if (craftingData is null) throw new System.ArgumentNullException(nameof(craftingData));
         currentCraftingData = craftingData;
         ItemSO currentRecipe = craftingData.ItemSO;
         selectedCraftableSlot.UpdateItem(currentRecipe.Sprite, 0);

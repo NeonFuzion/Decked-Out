@@ -23,6 +23,7 @@ public class WarpSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.PhaseOut:
@@ -53,6 +54,7 @@ public class WarpSO : SkillTomeSO
 
     void PhaseOut(SkillManager sm)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         sm.Set(WarpedKey, true);
         sm.SetInvincible(true);
         if (invisible && sm.Player.DebuffManager) sm.Player.DebuffManager.InflictDebuff(invisible, float.MaxValue, 0);

@@ -20,6 +20,7 @@ public class CometSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         List<Collider2D> targets = sm.Get<List<Collider2D>>(TargetsKey);
         int index = sm.Get(IndexKey, 0);
 

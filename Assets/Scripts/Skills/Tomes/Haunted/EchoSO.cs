@@ -15,6 +15,7 @@ public class EchoSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.SphereReleased:
@@ -34,6 +35,7 @@ public class EchoSO : SkillTomeSO
     /// <summary>After each bounce, redirect toward the nearest target in front of the new direction.</summary>
     public override void HandleObjectEvent(SkillObject s, string eventName)
     {
+        if (s is null) throw new System.ArgumentNullException(nameof(s));
         if (eventName != SkillEvents.Bounce) { base.HandleObjectEvent(s, eventName); return; }
         foreach (Collider2D c in Targets.Nearest(s.Position, 5, retargetRange, s.Caster ? s.Caster.transform : null))
         {

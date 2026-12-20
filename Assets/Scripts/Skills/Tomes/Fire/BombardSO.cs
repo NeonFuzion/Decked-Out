@@ -13,6 +13,7 @@ public class BombardSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.MeteorCalled:
@@ -33,6 +34,7 @@ public class BombardSO : SkillTomeSO
     /// <summary>The meteor lands when its fall time runs out.</summary>
     public override void OnObjectExpired(SkillObject m)
     {
+        if (m is null) throw new System.ArgumentNullException(nameof(m));
         Hit(m, Targets.Circle(m.Position, impactRadius, m.Caster ? m.Caster.transform : null), HitData(0));
         m.Release();
     }

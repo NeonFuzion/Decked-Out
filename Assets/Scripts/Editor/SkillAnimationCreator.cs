@@ -179,6 +179,7 @@ public static class SkillAnimationCreator
 
     static AnimationClip BuildClip(Clip spec)
     {
+        if (spec is null) throw new System.ArgumentNullException(nameof(spec));
         AnimationClip clip = new () { name = spec.name, frameRate = 60 };
 
         // A clip with no curves has zero length and fires no events, so give it a constant curve that changes nothing:

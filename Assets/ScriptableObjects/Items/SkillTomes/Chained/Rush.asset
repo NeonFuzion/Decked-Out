@@ -13,16 +13,15 @@ MonoBehaviour:
   m_Name: Rush
   m_EditorClassIdentifier: Assembly-CSharp::RushSO
   itemName: Rush
-  description: Dash towards a target from up to a long distance, hitting every enemy
-    you pass through, and follow up with a quick melee attack. Gain I-frames and
-    a large defense buff while using this ability.
-  sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
+  description: Dash towards a target from up to a long distance, hitting every enemy you pass through, and follow up with a quick melee attack. Gain I-frames and a large defense buff while using this ability.
+  sprite: {fileID: -2540604967285173851, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
   resourceCost: 20
   cooldown: 6
   charges: 1
   combatResource: 3
   element: 8
+  spriteElement: 8
   attackType: 0
   damageStaggerPairs:
   - damage: 8
@@ -43,6 +42,8 @@ MonoBehaviour:
   maxCastTime: 3
   castEffect: {fileID: 6587813960803175591, guid: 4e222dec5150c0546907ee399d841a17, type: 3}
   hitEffect: {fileID: 3945028653165545224, guid: 84bdd44645a516844a647c947d465baf, type: 3}
+  chargeEffect: {fileID: 7984269964829105470, guid: 3923a48abae1af14ca18536c85ab3f5e, type: 3}
+  smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   maxRange: 12
   dashTime: 0.25
   stopDistance: 0.8

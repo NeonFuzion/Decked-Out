@@ -5,6 +5,7 @@ public class CrippledDebuff : Debuff
 {
     public override object Apply(float strength, DebuffManager manager)
     {
+        if (manager is null) throw new System.ArgumentNullException(nameof(manager));
         float change = manager.HealthScript.HealingMultiplier * strength;
         manager.HealthScript.SetHealingMultiplier(manager.HealthScript.HealingMultiplier - change);
         return change;
@@ -12,6 +13,7 @@ public class CrippledDebuff : Debuff
 
     public override void Undo(object state, DebuffManager manager)
     {
+        if (manager is null) throw new System.ArgumentNullException(nameof(manager));
         manager.HealthScript.SetHealingMultiplier(manager.HealthScript.HealingMultiplier + (float)state);
     }
 }

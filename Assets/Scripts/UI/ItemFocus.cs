@@ -84,15 +84,18 @@ public class ItemFocus : MonoBehaviour
     void ProcessSkillTome(SkillTomeSO skillTome)
     {
         if (!skillTome) return;
-        int maxDamage = skillTome.DamageStaggerPairs.Max(pair => pair.Damage);
-        int minDamage = skillTome.DamageStaggerPairs.Min(pair => pair.Damage);
-        string text = maxDamage == minDamage ? maxDamage + "" : $"{minDamage} ~ {maxDamage}";
+        if (skillTome.DamageStaggerPairs.Length > 0)
+        {
+            int maxDamage = skillTome.DamageStaggerPairs.Max(pair => pair.Damage);
+            int minDamage = skillTome.DamageStaggerPairs.Min(pair => pair.Damage);
+            string text = maxDamage == minDamage ? maxDamage + "" : $"{minDamage} ~ {maxDamage}";
+            focusMainStats.SetText($"Damage: {text}");
+        }
 
         focusMainStats.gameObject.SetActive(true);
         focusSubStats.gameObject.SetActive(true);
 
         focusType.SetText("Skill Tome");
-        focusMainStats.SetText($"Damage: {text}");
         focusSubStats.SetText($"Cost: {skillTome.ResourceCost} {skillTome.CombatResource}<br>Cooldown: {skillTome.Cooldown} sec.");
     }
 
@@ -107,6 +110,7 @@ public class ItemFocus : MonoBehaviour
 
     public void DisplayItemStats(ItemStack itemInstance)
     {
+        if (itemInstance is null) throw new System.ArgumentNullException(nameof(itemInstance));
         int amount = itemInstance.Amount;
         ItemSO item = itemInstance.Item.ItemSO;
         Update();

@@ -14,6 +14,7 @@ public class GaleSO : SkillTomeSO
 
     public override void HandleEvent(SkillManager sm, string eventName)
     {
+        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
         switch (eventName)
         {
             case SkillEvents.GustReleased:
@@ -38,6 +39,7 @@ public class GaleSO : SkillTomeSO
     /// <summary>Destroys enemy projectiles inside the wall. (Projectile has no owner, so the player's own projectiles are spared only by distance.)</summary>
     public override void UpdateObject(SkillObject wall)
     {
+        if (wall is null) throw new System.ArgumentNullException(nameof(wall));
         float angle = Mathf.Atan2(wall.Direction.y, wall.Direction.x) * Mathf.Rad2Deg;
         foreach (Collider2D c in Physics2D.OverlapBoxAll(wall.Position, new Vector2(depth, width), angle))
         {
