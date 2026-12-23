@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BleedDebuff
   maxStackCount: 3
   sprite: {fileID: 1015081763, guid: bc4b92c789bae0a4fb7f4e831a3164fc, type: 3}
-  duration: 5
   tickSpeed: 0.4
+  damageElement: {fileID: 11400000, guid: 5247b3ffd74d493ea08b9b0d6dedd4de, type: 2}

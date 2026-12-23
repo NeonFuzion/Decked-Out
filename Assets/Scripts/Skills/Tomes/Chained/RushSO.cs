@@ -13,51 +13,51 @@ public class RushSO : SkillTomeSO
 
     const string TargetKey = "target", BuffKey = "defense";
 
-    public override bool CanStart(SkillManager sm) => AimTarget(sm, 3f, maxRange);
+    public override bool CanStart(SkillManager skillManager) => AimTarget(skillManager, 3f, maxRange);
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        Collider2D target = sm.Get<Collider2D>(TargetKey);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        Collider2D target = skillManager.Get<Collider2D>(TargetKey);
         switch (eventName)
         {
             case SkillEvents.LockOn:
-                target = AimTarget(sm, 3f, maxRange);
-                if (!target) { sm.EndSkill(); break; }
-                sm.Set(TargetKey, target);
-                sm.OverrideMovement(true);
-                sm.SetInvincible(true);
-                sm.Set(BuffKey, BuffWhile(sm, PlayerStat.Defense, defenseBonus));
+                target = AimTarget(skillManager, 3f, maxRange);
+                if (!target) { skillManager.EndSkill(); break; }
+                skillManager.Set(TargetKey, target);
+                skillManager.OverrideMovement(true);
+                skillManager.SetInvincible(true);
+                skillManager.Set(BuffKey, BuffWhile(skillManager, skillManager.Player.Stats.Defense, defenseBonus));
                 break;
             case SkillEvents.Dash:
                 if (!target) break;
                 Vector2 to = target.transform.position;
-                Vector2 dir = (to - sm.Position).normalized;
-                sm.DashTo(to - dir * stopDistance, dashTime, passRadius, c =>
+                Vector2 direction = (to - skillManager.Position).normalized;
+                skillManager.DashTo(to - direction * stopDistance, dashTime, passRadius, passedTarget =>
                 {
-                    if (c != target) Hit(sm, c, HitData(1));
+                    if (passedTarget != target) Hit(skillManager, passedTarget, HitData(1));
                 });
                 break;
             case SkillEvents.Strike:
-                if (target) Hit(sm, target, HitData(0));
-                sm.SetInvincible(false);
-                RemoveDefense(sm);
+                if (target) Hit(skillManager, target, HitData(0));
+                skillManager.SetInvincible(false);
+                RemoveDefense(skillManager);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
-    public override void OnCastEnded(SkillManager sm) => RemoveDefense(sm);
+    public override void OnCastEnded(SkillManager skillManager) => RemoveDefense(skillManager);
 
-    void RemoveDefense(SkillManager sm)
+    void RemoveDefense(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        RemoveBuff(sm, sm.Get<StatBoost>(BuffKey));
-        sm.Remove(BuffKey);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        RemoveBuff(skillManager, skillManager.Get<StatBoost>(BuffKey));
+        skillManager.Remove(BuffKey);
     }
 }

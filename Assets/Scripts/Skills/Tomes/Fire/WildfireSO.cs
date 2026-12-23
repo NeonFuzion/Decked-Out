@@ -13,40 +13,41 @@ public class WildfireSO : SkillTomeSO
     [SerializeField] float speed = 10f, range = 8f, areaRadius = 1.8f, areaDuration = 3f, tickInterval = 0.5f;
     [SerializeField] int maxSpreads = 4;
     [Tooltip("Damage multiplier at full Mana (1 at empty).")]
-    [SerializeField] float fullManaMultiplier = 2f;
+    [SerializeField] float fullManaMultiplier = 1.6f;
     [SerializeField] bool timerTicks = true;
 
     const string PowerKey = "power", SpreadsKey = "spreads";
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.Toss:
-                SkillObject ball = Fire(sm, fireball, sm.AimDirection, speed, range);
+                SkillObject ball = Fire(skillManager, fireball, skillManager.AimDirection, speed, range);
                 ball.Kind = "fireball";
-                ball.Set(PowerKey, sm.Player.MaxMana > 0 ? sm.Player.CurrentMana / sm.Player.MaxMana : 0f);
+                ball.Set(PowerKey, skillManager.Player.MaxMana > 0 ? skillManager.Player.CurrentMana / skillManager.Player.MaxMana : 0f);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
-    public override void OnObjectImpact(SkillObject obj, Vector2 position)
+    public override void OnObjectImpact(SkillObject skillObject, Vector2 position)
     {
-        if (obj.Kind != "fireball" || !obj.Caster) return;
-        float power = obj.Get(PowerKey, 0f);
-        SpawnArea(obj.Caster, position, power, Mathf.RoundToInt(power * maxSpreads));
+        if (skillObject.Kind != "fireball" || !skillObject.Caster) return;
+        float power = skillObject.Get(PowerKey, 0f);
+        SpawnArea(skillObject.Caster, position, power, Mathf.RoundToInt(power * maxSpreads));
     }
 
-    void SpawnArea(SkillManager sm, Vector2 position, float power, int spreads)
+    void SpawnArea(SkillManager skillManager, Vector2 position, float power, int spreads)
     {
-        SkillObject area = SpawnObject(sm, burningArea, position, 0, areaDuration);
+        SkillObject area = SpawnObject(skillManager, burningArea, position, 0, areaDuration);
+        area.IsSummon = true;   // its hits use the Summon Damage Bonus stat
         area.Kind = "area";
         area.Radius = areaRadius;
         area.Set(PowerKey, power);

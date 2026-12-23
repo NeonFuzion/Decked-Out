@@ -13,19 +13,19 @@ public class SnipeSO : SkillTomeSO
     [SerializeField] float speed = 22f, range = 14f, radius = 0.4f;
     [SerializeField] int pierce = 3;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.Shot:
-                Fire(sm, waterBolt, sm.AimDirection, speed, range, pierce: pierce - 1, radius: radius);
+                Fire(skillManager, waterBolt, skillManager.AimDirection, speed, range, pierce: pierce - 1, radius: radius);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }

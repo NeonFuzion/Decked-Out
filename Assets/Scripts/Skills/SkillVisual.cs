@@ -23,7 +23,7 @@ public class SkillVisual : MonoBehaviour
     [Tooltip("Keep the body's sprite upright even when the object turns (summons, towers).")]
     [SerializeField] bool keepUpright;
 
-    SkillObject obj;
+    SkillObject skillObject;
     SpriteRenderer[] sprites;
     ParticleSystem[] boxLayers;
     Vector3[] boxBaseScale;
@@ -42,7 +42,7 @@ public class SkillVisual : MonoBehaviour
 
     void Awake()
     {
-        obj = GetComponent<SkillObject>();
+        skillObject = GetComponent<SkillObject>();
         sprites = GetComponentsInChildren<SpriteRenderer>(true);
         if (body)
         {
@@ -52,15 +52,15 @@ public class SkillVisual : MonoBehaviour
 
         ParticleSystem[] all = GetComponentsInChildren<ParticleSystem>(true);
         int count = 0;
-        foreach (ParticleSystem ps in all) if (ps.shape.enabled && ps.shape.shapeType == ParticleSystemShapeType.Box) count++;
+        foreach (ParticleSystem particles in all) if (particles.shape.enabled && particles.shape.shapeType == ParticleSystemShapeType.Box) count++;
         boxLayers = new ParticleSystem[count];
         boxBaseScale = new Vector3[count];
         count = 0;
-        foreach (ParticleSystem ps in all)
+        foreach (ParticleSystem particles in all)
         {
-            if (!ps.shape.enabled || ps.shape.shapeType != ParticleSystemShapeType.Box) continue;
-            boxLayers[count] = ps;
-            boxBaseScale[count] = ps.shape.scale;
+            if (!particles.shape.enabled || particles.shape.shapeType != ParticleSystemShapeType.Box) continue;
+            boxLayers[count] = particles;
+            boxBaseScale[count] = particles.shape.scale;
             count++;
         }
     }
@@ -76,20 +76,20 @@ public class SkillVisual : MonoBehaviour
 
     void LateUpdate()
     {
-        if (obj.IsReleased)
+        if (skillObject.IsReleased)
         {
             SetHidden(true);
             return;
         }
 
-        if (fit == FitMode.Radius && fitRoot && !Mathf.Approximately(obj.Radius, appliedRadius))
+        if (fit == FitMode.Radius && fitRoot && !Mathf.Approximately(skillObject.Radius, appliedRadius))
         {
-            appliedRadius = obj.Radius;
+            appliedRadius = skillObject.Radius;
             fitRoot.localScale = Vector3.one * Mathf.Max(0.05f, appliedRadius);
         }
-        else if (fit == FitMode.Box && obj.BoxSize != appliedBox)
+        else if (fit == FitMode.Box && skillObject.BoxSize != appliedBox)
         {
-            appliedBox = obj.BoxSize;
+            appliedBox = skillObject.BoxSize;
             if (appliedBox != Vector2.zero)
             {
                 for (int i = 0; i < boxLayers.Length; i++)
@@ -105,13 +105,13 @@ public class SkillVisual : MonoBehaviour
         Quaternion turn = Quaternion.Euler(0, 0, spinAngle);
         if (keepUpright) body.rotation = turn;
         else body.localRotation = bodyBaseRotation * turn;
-        if (bob != 0) body.localPosition = bodyBasePosition + Vector3.up * (Mathf.Sin((Time.time - obj.SpawnTime) * 4f) * bob);
+        if (bob != 0) body.localPosition = bodyBasePosition + Vector3.up * (Mathf.Sin((Time.time - skillObject.SpawnTime) * 4f) * bob);
     }
 
     void SetHidden(bool hide)
     {
         if (hidden == hide) return;
         hidden = hide;
-        foreach (SpriteRenderer sr in sprites) if (sr) sr.enabled = !hide;
+        foreach (SpriteRenderer spriteRenderer in sprites) if (spriteRenderer) spriteRenderer.enabled = !hide;
     }
 }

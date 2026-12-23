@@ -225,7 +225,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: ElectricScroll
+      name: LightningScroll
       rect:
         serializedVersion: 2
         x: 32
@@ -329,7 +329,7 @@ TextureImporter:
         value: '{"sliceOnImport":false,"gridCellCount":{"x":3.0,"y":3.0},"gridSpriteSize":{"x":16.0,"y":16.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
       EarthScroll: -472735285
-      ElectricScroll: 977117697
+      LightningScroll: 977117697
       FireScroll: -137059578
       HauntedScroll: 1741927087
       IceScroll: 672505362

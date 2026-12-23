@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: Cripple
   m_EditorClassIdentifier: Assembly-CSharp::CrippleSO
   itemName: Cripple
-  description: A blindingly fast kick aimed at a target's vitals. Landing this attack removes the target's ability to heal for 45 seconds.
+  description: A blindingly fast kick aimed at a target's vitals. Landing this attack removes the target's ability to heal for 45 seconds. Disruption Attack - Ruptures Bleed on the target, each stack adding bonus damage.
   sprite: {fileID: -2540604967285173851, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
   resourceCost: 20
   cooldown: 10
   charges: 1
   combatResource: 3
-  element: 8
-  spriteElement: 8
+  element: {fileID: 11400000, guid: a118bba5056943a6893e81250def4449, type: 2}
+  spriteElement: {fileID: 11400000, guid: a118bba5056943a6893e81250def4449, type: 2}
   attackType: 0
   damageStaggerPairs:
   - damage: 23
@@ -38,3 +38,5 @@ MonoBehaviour:
   chargeEffect: {fileID: 7984269964829105470, guid: 3923a48abae1af14ca18536c85ab3f5e, type: 3}
   smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   range: 2
+  bleed: {fileID: 11400000, guid: 7c440c56d3cd0164caa336c32e669cdf, type: 2}
+  ruptureDamage: 12

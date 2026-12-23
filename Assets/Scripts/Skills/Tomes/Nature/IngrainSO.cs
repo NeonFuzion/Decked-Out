@@ -15,39 +15,39 @@ public class IngrainSO : SkillTomeSO
 
     public override float MaxCastTime => duration + 3f;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.RootsDigIn:
-                sm.OverrideMovement(true);
-                sm.Set(BuffKey, BuffWhile(sm, PlayerStat.Defense, defenseBonus));
-                sm.Set(EndKey, Time.time + duration);
-                sm.Play(loopClip);
+                skillManager.OverrideMovement(true);
+                skillManager.Set(BuffKey, BuffWhile(skillManager, skillManager.Player.Stats.Defense, defenseBonus));
+                skillManager.Set(EndKey, Time.time + duration);
+                skillManager.Play(loopClip);
                 break;
             case SkillEvents.HealTick:
-                HealSelf(sm, healPerTick);
-                if (Time.time >= sm.Get(EndKey, 0f)) sm.Play(endClip);
+                HealSelf(skillManager, healPerTick);
+                if (Time.time >= skillManager.Get(EndKey, 0f)) skillManager.Play(endClip);
                 break;
             case SkillEvents.RootsPullOut:
-                RemoveDefense(sm);
+                RemoveDefense(skillManager);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
-    public override void OnCastEnded(SkillManager sm) => RemoveDefense(sm);
+    public override void OnCastEnded(SkillManager skillManager) => RemoveDefense(skillManager);
 
-    void RemoveDefense(SkillManager sm)
+    void RemoveDefense(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        RemoveBuff(sm, sm.Get<StatBoost>(BuffKey));
-        sm.Remove(BuffKey);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        RemoveBuff(skillManager, skillManager.Get<StatBoost>(BuffKey));
+        skillManager.Remove(BuffKey);
     }
 }

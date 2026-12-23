@@ -4,13 +4,22 @@ using UnityEngine.InputSystem;
 
 public class PlayerInputManager : MonoBehaviour, PlayerInputConfig.ICombatActions, PlayerInputConfig.IMenuActions, PlayerInputConfig.IDialogueActions, PlayerInputConfig.IPlayerActions
 {
+    [Tooltip("Sprinting only works out of combat (ScriptableObjects/Events/CombatState).")]
+    [SerializeField] CombatStateSO combatState;
+    [Tooltip("Closes menus and gives the controls back when raised, e.g. by the map after fast travel (ScriptableObjects/Events/QuitMenuRequested).")]
+    [SerializeField] VoidEventChannelSO quitMenuRequested;
     [SerializeField] UnityEvent onAttack, onDash, onInventory, onMenu, onQuit, onMap, onDialogue, onContinue, onUseConsumable, onMouseDown, onMouseUp;
     [SerializeField] UnityEvent<int> onHotbar;
     [SerializeField] UnityEvent<int, InputActionPhase> onSkill;
     [SerializeField] UnityEvent<Vector2> onMovement, onMouse;
 
     PlayerInputConfig config;
+    Player player;
     int inputLocks;
+    // Dash always fires on press. Out of combat, keeping it held turns into a sprint once the dash is over.
+    const float SprintDelay = 0.2f;   // never sprint sooner than this after the press, even if no dash happened
+    float dashPressedAt;
+    bool dashHeld;
     bool[] mapsBeforeLock;
 
     /// <summary>True while a cutscene holds the controls (LockInput).</summary>
@@ -42,8 +51,19 @@ public class PlayerInputManager : MonoBehaviour, PlayerInputConfig.ICombatAction
 
     void OnDestroy() => config?.Dispose();
 
+    void OnEnable()
+    {
+        if (quitMenuRequested) quitMenuRequested.Subscribe(QuitSetup);
+    }
+
+    void OnDisable()
+    {
+        if (quitMenuRequested) quitMenuRequested.Unsubscribe(QuitSetup);
+    }
+
     void Awake()
     {
+        player = GetComponent<Player>();
         config = new ();
         config.Menu.SetCallbacks(this);
         config.Combat.SetCallbacks(this);
@@ -62,7 +82,9 @@ public class PlayerInputManager : MonoBehaviour, PlayerInputConfig.ICombatAction
     // Update is called once per frame
     void Update()
     {
-
+        if (!player) return;
+        bool sprint = dashHeld && !(combatState && combatState.InCombat) && !player.IsDashing && Time.unscaledTime - dashPressedAt >= SprintDelay;
+        player.SetSprinting(sprint);
     }
 
     bool IsClicked(InputAction.CallbackContext context)
@@ -87,10 +109,19 @@ public class PlayerInputManager : MonoBehaviour, PlayerInputConfig.ICombatAction
         onAttack?.Invoke();
     }
 
+    /// <summary>
+    /// Dash: always dashes the moment it's pressed. Out of combat, holding it past the dash then sprints until
+    /// it's released (see Update).
+    /// </summary>
     public void OnDash(InputAction.CallbackContext context)
     {
-        if (!IsClicked(context)) return;
-        onDash?.Invoke();
+        if (IsClicked(context))
+        {
+            dashHeld = true;
+            dashPressedAt = Time.unscaledTime;
+            onDash?.Invoke();
+        }
+        else if (context.canceled) dashHeld = false;
     }
 
     public void OnInventory(InputAction.CallbackContext context)

@@ -12,24 +12,24 @@ public class CleanseSO : SkillTomeSO
     [SerializeField] int healPerTick = 6;
     [SerializeField] bool timerTicks = true;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.CloudForms:
-                SkillObject old = FindObject(sm, "cloud");
+                SkillObject old = FindObject(skillManager, "cloud");
                 if (old) old.Release();
-                SkillObject cloud = SpawnObject(sm, rainCloud, sm.Position, 0, duration);
+                SkillObject cloud = SpawnObject(skillManager, rainCloud, skillManager.Position, 0, duration);
                 cloud.Kind = "cloud";
                 cloud.Radius = radius;
                 if (timerTicks) cloud.Repeat(SkillEvents.RainTick, tickInterval);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
@@ -38,9 +38,9 @@ public class CleanseSO : SkillTomeSO
     {
         if (cloud is null) throw new System.ArgumentNullException(nameof(cloud));
         if (eventName != SkillEvents.RainTick) { base.HandleObjectEvent(cloud, eventName); return; }
-        SkillManager sm = cloud.Caster;
-        if (!sm || Vector2.Distance(sm.Position, cloud.Position) > radius) return;
-        HealSelf(sm, healPerTick);
-        if (sm.Player.DebuffManager) sm.Player.DebuffManager.ClearDebuffs();
+        SkillManager skillManager = cloud.Caster;
+        if (!skillManager || Vector2.Distance(skillManager.Position, cloud.Position) > radius) return;
+        HealSelf(skillManager, healPerTick);
+        if (skillManager.Player.DebuffManager) skillManager.Player.DebuffManager.ClearDebuffs();
     }
 }

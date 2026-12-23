@@ -44,6 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08c02a93dd604b9baed3f5a9c7b213e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  combatState: {fileID: 11400000, guid: 44fb39be0e404820af65297f6d73f60b, type: 2}
   bossPrefab: {fileID: 1665255770414642375, guid: 35f50399ca33df3419135be38a5f57be, type: 3}
   bossName: Slime Dryad
   bossTitle: 

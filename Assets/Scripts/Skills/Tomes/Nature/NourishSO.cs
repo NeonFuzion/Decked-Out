@@ -12,22 +12,22 @@ public class NourishSO : SkillTomeSO
     [SerializeField] int healAmount = 10;
     [SerializeField] float moveSpeedBonus = 0.25f, moveSpeedDuration = 3f, shieldDuration = 6f;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.Bloom:
-                SpawnVisual(sm, bloomEffect, sm.Position, 0, 0.6f);
-                int overflow = HealSelf(sm, healAmount);
-                Buff(sm, PlayerStat.MoveSpeed, moveSpeedBonus, moveSpeedDuration);
-                if (overflow > 0) Shield(sm, overflow, shieldDuration);   // no allies yet, so overflow always shields
+                SpawnVisual(skillManager, bloomEffect, skillManager.Position, 0, 0.6f);
+                int overflow = HealSelf(skillManager, healAmount);
+                Buff(skillManager, skillManager.Player.Stats.MoveSpeed, moveSpeedBonus, moveSpeedDuration);
+                if (overflow > 0) Shield(skillManager, overflow, shieldDuration);   // no allies yet, so overflow always shields
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }

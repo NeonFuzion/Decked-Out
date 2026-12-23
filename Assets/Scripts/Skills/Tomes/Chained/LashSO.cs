@@ -12,18 +12,18 @@ public class LashSO : SkillTomeSO
 
     public override bool IsInstant => true;
 
-    public override void CastInstant(SkillManager sm)
+    public override void CastInstant(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        Buff(sm, PlayerStat.AttackSpeed, attackSpeedBonus, attackSpeedDuration);
-        sm.Player.SetNextAttackBonus(damageBonus, staggerBonus);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        Buff(skillManager, skillManager.Player.Stats.AttackSpeed, attackSpeedBonus, attackSpeedDuration);
+        skillManager.Player.SetNextAttackBonus(damageBonus, staggerBonus);
     }
 
     /// <summary>Swings the weapon once the instant cast has ended, so the weapon isn't locked by it.</summary>
-    public override void AfterInstantCast(SkillManager sm)
+    public override void AfterInstantCast(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        WeaponParent weapon = sm.GetComponentInChildren<WeaponParent>();
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        WeaponParent weapon = skillManager.GetComponentInChildren<WeaponParent>();
         if (!weapon) weapon = FindAnyObjectByType<WeaponParent>();
         if (weapon) weapon.Attack();
     }

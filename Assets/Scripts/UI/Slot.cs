@@ -5,10 +5,15 @@ using UnityEngine.UI;
 
 public abstract class Slot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
+    [Tooltip("Hovering the slot shows its item (ScriptableObjects/Events/FocusItem).")]
+    [SerializeField] protected ItemStackEventChannelSO focusItem;
+    [Tooltip("Leaving the slot hides the item card (ScriptableObjects/Events/UnfocusItem).")]
+    [SerializeField] protected VoidEventChannelSO unfocusItem;
     [SerializeField] protected TextMeshProUGUI amountText;
     [SerializeField] protected Image backgroundImage, image;
     [SerializeField] protected GameObject emptyImage;
 
+    protected Inventory inventory;
     protected int index;
     protected bool isEmpty;
     protected SlotType slotType;
@@ -20,7 +25,7 @@ public abstract class Slot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     protected virtual void FocusOnItem()
     {
-        Inventory inventory = Inventory.Instance;
+        if (!inventory) return;   // not set up by an InventoryInterface (crafting slots override this)
         ItemStack output = null;
         switch (slotType)
         {
@@ -30,7 +35,7 @@ public abstract class Slot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         }
 
         if (output == null) return;
-        EventManager.OnFocusItem.Invoke(output);
+        if (focusItem) focusItem.Raise(output);
     }
 
     public virtual void UpdateItem(Sprite sprite, int amount)
@@ -57,8 +62,11 @@ public abstract class Slot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         amountText.gameObject.SetActive(false);
     }
 
-    public virtual void Initialize(int index, SlotType slotType)
+    /// <summary>Which inventory entry this slot shows: hovering it focuses that item.</summary>
+    public virtual void Initialize(Inventory inventory, int index, SlotType slotType)
     {
+        if (!inventory) throw new System.ArgumentNullException(nameof(inventory));
+        this.inventory = inventory;
         this.index = index;
         this.slotType = slotType;
     }
@@ -72,7 +80,7 @@ public abstract class Slot : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     public void OnPointerExit(PointerEventData eventData)
     {
         if (isEmpty) return;
-        EventManager.OnUnfocusItem.Invoke();
+        if (unfocusItem) unfocusItem.Raise();
     }
 }
 

@@ -16,29 +16,29 @@ public class IcicannonSO : SkillTomeSO
 
     const string HitCountKey = "hits";
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.IcicleLaunches:
-                Fire(sm, icicle, sm.AimDirection, speed, range, pierce: -1, radius: radius);
+                Fire(skillManager, icicle, skillManager.AimDirection, speed, range, pierce: -1, radius: radius);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
-    public override void OnObjectHit(SkillObject obj, Collider2D enemy)
+    public override void OnObjectHit(SkillObject skillObject, Collider2D enemy)
     {
-        if (obj is null) throw new System.ArgumentNullException(nameof(obj));
-        int count = obj.Get(HitCountKey, 0);
-        obj.Set(HitCountKey, count + 1);
-        Hit(obj, enemy, HitData(count == 0 ? 0 : 1));
+        if (skillObject is null) throw new System.ArgumentNullException(nameof(skillObject));
+        int count = skillObject.Get(HitCountKey, 0);
+        skillObject.Set(HitCountKey, count + 1);
+        Hit(skillObject, enemy, HitData(count == 0 ? 0 : 1));
         if (upgradeA) Apply(enemy, slow);
     }
 }

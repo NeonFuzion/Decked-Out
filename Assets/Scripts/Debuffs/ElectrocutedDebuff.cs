@@ -7,6 +7,9 @@ public class ElectrocutedDebuff : Debuff
     [SerializeField] float tickSpeed = 1;
     float TickSpeed => tickSpeed;
 
+    /// <summary>Disruption: each jolt staggers more.</summary>
+    public override void Disrupt(ref float duration, ref float strength, float potency) => strength *= potency;
+
     public override IEnumerator DebuffCoroutine(float duration, float strength, DebuffManager manager)
     {
         if (manager is null) throw new System.ArgumentNullException(nameof(manager));

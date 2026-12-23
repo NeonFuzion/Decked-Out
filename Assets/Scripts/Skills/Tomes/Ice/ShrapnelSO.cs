@@ -17,67 +17,67 @@ public class ShrapnelSO : SkillTomeSO
 
     const string WallKey = "wall", ParriedKey = "parried", WallTimeKey = "wallTime", ShardHitKey = "hit";
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.WallRises:
-                SkillObject wall = SpawnObject(sm, iceWall, FrontOfSelf(sm, wallDistance), AimAngle(sm));
+                SkillObject wall = SpawnObject(skillManager, iceWall, FrontOfSelf(skillManager, wallDistance), AimAngle(skillManager));
                 wall.Kind = "wall";
-                sm.Set(WallKey, wall);
-                sm.Set(WallTimeKey, Time.time);
+                skillManager.Set(WallKey, wall);
+                skillManager.Set(WallTimeKey, Time.time);
                 break;
 
             case SkillEvents.WallShatters:
-                BreakWall(sm);
-                AttackBaseData shard = sm.Flag(ParriedKey) ? HitData(0).Scaled(parryDamageBonus) : HitData(0);
+                BreakWall(skillManager);
+                AttackBaseData shard = skillManager.Flag(ParriedKey) ? HitData(0).Scaled(parryDamageBonus) : HitData(0);
                 for (int i = 0; i < shardCount; i++)
                 {
-                    float t = shardCount == 1 ? 0.5f : i / (float)(shardCount - 1);
-                    Vector2 dir = Quaternion.Euler(0, 0, Mathf.Lerp(-spreadAngle / 2, spreadAngle / 2, t)) * sm.AimDirection;
-                    SkillObject s = Fire(sm, iceShard, dir, shardSpeed, shardRange, from: FrontOfSelf(sm, wallDistance));
-                    s.Kind = "shard";
-                    s.Set(ShardHitKey, shard);   // the copy carried by the shard; tome data unchanged
+                    float spread = shardCount == 1 ? 0.5f : i / (float)(shardCount - 1);
+                    Vector2 direction = Quaternion.Euler(0, 0, Mathf.Lerp(-spreadAngle / 2, spreadAngle / 2, spread)) * skillManager.AimDirection;
+                    SkillObject shardObject = Fire(skillManager, iceShard, direction, shardSpeed, shardRange, from: FrontOfSelf(skillManager, wallDistance));
+                    shardObject.Kind = "shard";
+                    shardObject.Set(ShardHitKey, shard);   // the copy carried by the shard; tome data unchanged
                 }
                 break;
 
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
 
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
     /// <summary>While the wall stands, hits coming from in front of the player are blocked.</summary>
-    public override bool ModifyIncoming(SkillManager sm, ref AttackData hit)
+    public override bool ModifyIncoming(SkillManager skillManager, ref AttackData hit)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        SkillObject wall = sm.Get<SkillObject>(WallKey);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        SkillObject wall = skillManager.Get<SkillObject>(WallKey);
         if (!wall || wall.IsReleased) return true;
-        Vector2 toAttack = hit.Origin - sm.Position;
-        if (Vector2.Dot(toAttack, sm.AimDirection) <= 0) return true;
+        Vector2 toAttack = hit.Origin - skillManager.Position;
+        if (Vector2.Dot(toAttack, skillManager.AimDirection) <= 0) return true;
 
-        if (upgradeA && Time.time - sm.Get(WallTimeKey, 0f) <= parryWindow) sm.Set(ParriedKey, true);
+        if (upgradeA && Time.time - skillManager.Get(WallTimeKey, 0f) <= parryWindow) skillManager.Set(ParriedKey, true);
         return false;
     }
 
-    public override void OnObjectHit(SkillObject obj, Collider2D enemy)
+    public override void OnObjectHit(SkillObject skillObject, Collider2D enemy)
     {
-        if (obj is null) throw new System.ArgumentNullException(nameof(obj));
-        if (obj.Kind == "shard") Hit(obj, enemy, obj.Get(ShardHitKey, HitData(0)));
+        if (skillObject is null) throw new System.ArgumentNullException(nameof(skillObject));
+        if (skillObject.Kind == "shard") Hit(skillObject, enemy, skillObject.Get(ShardHitKey, HitData(0)));
     }
 
-    public override void OnCastEnded(SkillManager sm) => BreakWall(sm);
+    public override void OnCastEnded(SkillManager skillManager) => BreakWall(skillManager);
 
-    void BreakWall(SkillManager sm)
+    void BreakWall(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        SkillObject wall = sm.Get<SkillObject>(WallKey);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        SkillObject wall = skillManager.Get<SkillObject>(WallKey);
         if (wall) wall.Release();
-        sm.Remove(WallKey);
+        skillManager.Remove(WallKey);
     }
 }

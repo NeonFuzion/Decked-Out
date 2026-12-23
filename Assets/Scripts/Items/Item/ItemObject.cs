@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class ItemObject : MonoBehaviour
 {
+    [Tooltip("Dropped items vanish when the player leaves the room (ScriptableObjects/Events/RoomChanged).")]
+    [SerializeField] VoidEventChannelSO roomChanged;
     [SerializeField] ItemSO item;
 
     Transform player;
@@ -40,7 +42,7 @@ public class ItemObject : MonoBehaviour
 
     void OnDestroy()
     {
-        EventManager.OnRoomChanged.RemoveListener(DestroyOnRoomChange);
+        if (roomChanged) roomChanged.Unsubscribe(DestroyOnRoomChange);
     }
 
     public void Instantiate(ItemSO item)
@@ -49,7 +51,7 @@ public class ItemObject : MonoBehaviour
         this.item = item;
 
         GetComponent<SpriteRenderer>().sprite = item.Sprite;
-        EventManager.OnRoomChanged.AddListener(DestroyOnRoomChange);
+        roomChanged.Subscribe(DestroyOnRoomChange);
         playerLayer = LayerMask.GetMask("Player");
         chase = true;
     }

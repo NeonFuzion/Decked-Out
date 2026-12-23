@@ -2,31 +2,32 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
+/// <summary>
+/// Keeps one menu open at a time: opening a menu closes the current one first. The menus themselves are Menu
+/// components, which do the showing, hiding and any menu-specific handling. Opened through the Menu Opened
+/// channel or by buttons calling OpenMenu / CloseMenu (UnityEvents in the scenes). One per scene.
+/// </summary>
 public class UIManager : MonoBehaviour
 {
-    public static UIManager Instance { get; private set; }
-
+    [Tooltip("Opens the menu it carries (ScriptableObjects/Events/MenuOpened).")]
+    [SerializeField] GameObjectEventChannelSO menuOpened;
+    [Tooltip("Raised when a menu closes, so no item card is left showing (ScriptableObjects/Events/UnfocusItem).")]
+    [SerializeField] VoidEventChannelSO unfocusItem;
     [SerializeField] Button quitButton;
-    [SerializeField] GameObject defaultMenu;
-    [SerializeField] Transform bossBarParent;
+    [SerializeField] Menu defaultMenu;
+    [Tooltip("Run after any menu opens or closes (handling shared by every menu). Per-menu handling goes on the Menu.")]
     [SerializeField] UnityEvent onMenuOpened, onMenuClosed;
 
-    GameObject menu;
-
-    public Transform BossBarParent => bossBarParent;
+    Menu currentMenu;
 
     void Awake()
     {
-        if (Instance) return;
-        Instance = this;
-
-        EventManager.OnMenuOpened.AddListener(OpenMenu);
+        menuOpened.Subscribe(OpenMenu);
     }
 
     void OnDestroy()
     {
-        EventManager.OnMenuOpened.RemoveListener(OpenMenu);
-        if (Instance == this) Instance = null;
+        if (menuOpened) menuOpened.Unsubscribe(OpenMenu);
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -36,27 +37,36 @@ public class UIManager : MonoBehaviour
         OpenMenu(defaultMenu);
     }
 
-    // Update is called once per frame
-    void Update()
+    public void OpenMenu(GameObject menuObject)
     {
-        
+        Menu menu = menuObject.GetComponent<Menu>();
+        if (!menu) return;
+
+        OpenMenu(menu);
     }
 
-    public void OpenMenu(GameObject menu)
+    /// <summary>
+    /// Closes the current menu, then opens <paramref name="menu"/> through its Menu component.
+    /// Takes the GameObject so the scenes' button UnityEvents and the Menu Opened channel keep working.
+    /// </summary>
+    public void OpenMenu(Menu menu)
     {
         if (menu is null) throw new System.ArgumentNullException(nameof(menu));
-        if (this.menu) CloseMenu();
-        this.menu = menu;
-        menu.SetActive(true);
+        if (currentMenu) CloseMenu();
+        currentMenu = menu;
+        menu.Open();
         onMenuOpened?.Invoke();
     }
 
+    /// <summary>Closes the current menu through its Menu component. Does nothing if no menu is open.</summary>
     public void CloseMenu()
     {
+        if (!currentMenu) return;
         if (quitButton) quitButton.onClick.RemoveAllListeners();
-        EventManager.OnUnfocusItem.Invoke();
-        menu.SetActive(false);
-
+        if (unfocusItem) unfocusItem.Raise();
+        Menu closing = currentMenu;
+        currentMenu = null;
+        closing.Close();
         onMenuClosed?.Invoke();
     }
 }

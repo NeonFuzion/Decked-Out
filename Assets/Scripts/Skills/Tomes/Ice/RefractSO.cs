@@ -14,35 +14,35 @@ public class RefractSO : SkillTomeSO
     [Tooltip("Armor points, and how many each physical hit removes.")]
     [SerializeField] int durability = 3, durabilityLossPerPhysicalHit = 1;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.ArmorForms:
-                SkillObject old = FindObject(sm, "armor");
+                SkillObject old = FindObject(skillManager, "armor");
                 if (old) old.Release();
-                SpawnArmor(sm);
+                SpawnArmor(skillManager);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
-    void SpawnArmor(SkillManager sm)
+    void SpawnArmor(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        SkillObject armor = SpawnObject(sm, iceArmor, sm.Position, 0, armorDuration);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        SkillObject armor = SpawnObject(skillManager, iceArmor, skillManager.Position, 0, armorDuration);
         armor.Kind = "armor";
         armor.FollowCaster = true;
         armor.Set("durability", durability);
 
-        StatBoost magic = BuffWhile(sm, PlayerStat.MagicProtection, magicProtection);
-        StatBoost physical = BuffWhile(sm, PlayerStat.PhysicalProtection, physicalProtection);
+        StatBoost magic = BuffWhile(skillManager, skillManager.Player.Stats.MagicProtection, magicProtection);
+        StatBoost physical = BuffWhile(skillManager, skillManager.Player.Stats.PhysicalProtection, physicalProtection);
 
         SkillManager.IncomingHitRule rule = (ref AttackData hit) =>
         {
@@ -56,20 +56,20 @@ public class RefractSO : SkillTomeSO
             }
             return true;
         };
-        sm.AddIncomingHitRule(rule);
+        skillManager.AddIncomingHitRule(rule);
 
         armor.Released += _ =>
         {
-            sm.RemoveIncomingHitRule(rule);
-            RemoveBuff(sm, magic);
-            RemoveBuff(sm, physical);
+            skillManager.RemoveIncomingHitRule(rule);
+            RemoveBuff(skillManager, magic);
+            RemoveBuff(skillManager, physical);
         };
     }
 
-    public override void HandleObjectEvent(SkillObject obj, string eventName)
+    public override void HandleObjectEvent(SkillObject skillObject, string eventName)
     {
-        if (obj is null) throw new System.ArgumentNullException(nameof(obj));
-        if (eventName == SkillEvents.ArmorShatters) obj.Release();
-        else base.HandleObjectEvent(obj, eventName);
+        if (skillObject is null) throw new System.ArgumentNullException(nameof(skillObject));
+        if (eventName == SkillEvents.ArmorShatters) skillObject.Release();
+        else base.HandleObjectEvent(skillObject, eventName);
     }
 }

@@ -656,9 +656,12 @@ MonoBehaviour:
   detectDistance: 7
   knockback: 0
   staggerDefenseMultiplier: 0.5
+  deathDelay: 0.3
   isBoss: 0
   blindedDetectionMultiplier: 0.3
   barTarget: {fileID: 9222362515997478100}
+  attackElement: {fileID: 11400000, guid: f349c16ad1bb48b4a3925564e1154a6e, type: 2}
+  statusBarChannel: {fileID: 11400000, guid: 9783f6d1355f4e42adf0a692a78ffd4f, type: 2}
   chargeSpeed: 15
   minChargeDistance: 3
   chargeCooldown: 2

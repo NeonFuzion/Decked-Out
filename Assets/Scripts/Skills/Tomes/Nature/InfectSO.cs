@@ -12,31 +12,31 @@ public class InfectSO : SkillTomeSO
     [SerializeField] float speed = 6f, range = 12f, homing = 240f, radius = 0.6f;
     [SerializeField] DebuffData infected, bossBlind, bossDamageDown;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.SporesReleased:
-                Collider2D target = AimTarget(sm);
-                Vector2 dir = target ? ((Vector2)target.transform.position - sm.Position) : sm.AimDirection;
-                SkillObject s = Fire(sm, spores, dir, speed, range, radius: radius);
-                s.Kind = "spores";
-                s.Target = target;
-                s.Homing = homing;
+                Collider2D target = AimTarget(skillManager);
+                Vector2 direction = target ? ((Vector2)target.transform.position - skillManager.Position) : skillManager.AimDirection;
+                SkillObject sporeCloud = Fire(skillManager, spores, direction, speed, range, radius: radius);
+                sporeCloud.Kind = "spores";
+                sporeCloud.Target = target;
+                sporeCloud.Homing = homing;
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
-    public override void OnObjectHit(SkillObject s, Collider2D enemy)
+    public override void OnObjectHit(SkillObject sporeCloud, Collider2D enemy)
     {
-        if (enemy.TryGetComponent(out Enemy e) && e.IsBoss)
+        if (enemy.TryGetComponent(out Enemy enemyComponent) && enemyComponent.IsBoss)
         {
             Apply(enemy, bossBlind);
             Apply(enemy, bossDamageDown);

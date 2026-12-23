@@ -20,8 +20,8 @@ MonoBehaviour:
   cooldown: 10
   charges: 1
   combatResource: 2
-  element: 9
-  spriteElement: 9
+  element: {fileID: 11400000, guid: 9dec7a3af4d84022acee7119adc4c6ec, type: 2}
+  spriteElement: {fileID: 11400000, guid: 9dec7a3af4d84022acee7119adc4c6ec, type: 2}
   attackType: 1
   damageStaggerPairs: []
   firstClip: WarpCast

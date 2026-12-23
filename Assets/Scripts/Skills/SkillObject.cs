@@ -58,17 +58,53 @@ public class SkillObject : MonoBehaviour
     public Vector2 Position => transform.position;
     /// <summary>What this object is for its tome ("armor", "zone", "shard"), so a tome can tell its objects apart.</summary>
     public string Kind { get; set; }
+    /// <summary>
+    /// A summon: something the skill leaves on the field that attacks on its own (Synthesize's spirit, Tesla's coil,
+    /// Whirlwind's tornado). Its hits are boosted by the Summon Damage Bonus stat. Set by the tome after spawning.
+    /// </summary>
+    public bool IsSummon { get; set; }
     /// <summary>A visual only (SkillTomeSO.SpawnVisual): never calls into the tome, just expires.</summary>
     public bool IsVisualOnly { get; set; }
 
     /// <summary>Raised once when this object is released, before it goes back to the pool.</summary>
     public event Action<SkillObject> Released;
 
+    // Every skill object out in the world, and released ones still fading out their particles.
+    static readonly HashSet<SkillObject> live = new (), fading = new ();
+
+    /// <summary>
+    /// Room change: returns every skill object left in the room to its pool at once (zones, summons, projectiles,
+    /// effects still fading out), firing their Released events as usual. Objects that follow the player
+    /// (FollowCaster: buff visuals like Fortify's armor or Reroute's charge) travel with them and are kept.
+    /// </summary>
+    public static void ReleaseLeftBehind()
+    {
+        foreach (SkillObject skillObject in new List<SkillObject>(live))
+        {
+            if (!skillObject) { live.Remove(skillObject); continue; }
+            if (skillObject.FollowCaster) continue;
+            skillObject.ReleaseNow();
+        }
+        foreach (SkillObject skillObject in new List<SkillObject>(fading))
+        {
+            fading.Remove(skillObject);
+            if (!skillObject) continue;
+            skillObject.StopAllCoroutines();
+            PrefabPool.Release(skillObject.gameObject);
+        }
+    }
+
     void Awake()
     {
         animator = GetComponent<Animator>();
         particles = GetComponentsInChildren<ParticleSystem>(true);
         SortingLayers.MoveToEffects(gameObject);   // skill visuals draw over enemies and the player
+    }
+
+    void OnDestroy()
+    {
+        live.Remove(this);
+        fading.Remove(this);
     }
 
     /// <summary>Called by SkillTomeSO.SpawnObject right after the pool hands this out.</summary>
@@ -83,6 +119,7 @@ public class SkillObject : MonoBehaviour
         FollowCaster = false;
         Attached = null;
         Target = null;
+        IsSummon = false;
         Homing = 0;
         Radius = 1;
         BoxSize = Vector2.zero;
@@ -99,6 +136,7 @@ public class SkillObject : MonoBehaviour
         data.Clear();
         alreadyHit.Clear();
         Released = null;
+        live.Add(this);
     }
 
     /// <summary>Turns this into a projectile (used by SkillTomeSO.Fire). pierce -1 = passes through everything.</summary>
@@ -182,13 +220,13 @@ public class SkillObject : MonoBehaviour
 
     bool HitWall()
     {
-        foreach (Collider2D c in Physics2D.OverlapCircleAll(Position, Radius * 0.5f))
+        foreach (Collider2D nearby in Physics2D.OverlapCircleAll(Position, Radius * 0.5f))
         {
-            if (!IsWall(c)) continue;
+            if (!IsWall(nearby)) continue;
             if (bouncesLeft > 0)
             {
                 bouncesLeft--;
-                Vector2 normal = Position - c.ClosestPoint(Position);
+                Vector2 normal = Position - nearby.ClosestPoint(Position);
                 if (normal.sqrMagnitude < 0.0001f) normal = -Direction;
                 Direction = Vector2.Reflect(Direction, normal.normalized);
                 transform.position += (Vector3)(normal.normalized * 0.1f);
@@ -202,13 +240,13 @@ public class SkillObject : MonoBehaviour
         return false;
     }
 
-    bool IsWall(Collider2D c)
+    bool IsWall(Collider2D nearby)
     {
-        if (!c || c.isTrigger) return false;
-        if (Caster && c.transform.IsChildOf(Caster.transform)) return false;
-        if (c.GetComponentInParent<SkillObject>()) return false;
-        if (c.GetComponentInParent<Being>()) return false;
-        return !Targets.IsHittable(c);
+        if (!nearby || nearby.isTrigger) return false;
+        if (Caster && nearby.transform.IsChildOf(Caster.transform)) return false;
+        if (nearby.GetComponentInParent<SkillObject>()) return false;
+        if (nearby.GetComponentInParent<Being>()) return false;
+        return !Targets.IsHittable(nearby);
     }
 
     void CheckContacts()
@@ -282,33 +320,41 @@ public class SkillObject : MonoBehaviour
     /// Removes this object and returns it to the pool. Particle systems stop emitting, and the object goes back
     /// to the pool only once their last particles have died, so effects fade out instead of popping.
     /// </summary>
-    public void Release()
+    public void Release() => Release(false);
+
+    /// <summary>Like Release, but back to the pool this frame, without letting particles fade out.</summary>
+    public void ReleaseNow() => Release(true);
+
+    void Release(bool immediate)
     {
         if (released) return;
         released = true;
+        live.Remove(this);
         Released?.Invoke(this);
         Released = null;
 
-        if (particles.Length == 0 || !gameObject.activeInHierarchy)
+        if (immediate || particles.Length == 0 || !gameObject.activeInHierarchy)
         {
             PrefabPool.Release(gameObject);
             return;
         }
-        foreach (ParticleSystem ps in particles)
-            if (ps) ps.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+        foreach (ParticleSystem layer in particles)
+            if (layer) layer.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+        fading.Add(this);
         StartCoroutine(ReleaseWhenParticlesDie());
     }
 
     IEnumerator ReleaseWhenParticlesDie()
     {
         while (AnyParticlesAlive()) yield return null;
+        fading.Remove(this);
         PrefabPool.Release(gameObject);
     }
 
     bool AnyParticlesAlive()
     {
-        foreach (ParticleSystem ps in particles)
-            if (ps && ps.IsAlive(false)) return true;
+        foreach (ParticleSystem layer in particles)
+            if (layer && layer.IsAlive(false)) return true;
         return false;
     }
 

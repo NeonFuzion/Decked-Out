@@ -1,6 +1,13 @@
 using System.Collections;
 using UnityEngine;
 
+/// <summary>
+/// Slime Dryad (boss). State machine: Idle → WindingUp → Executing → Idle.
+/// Idle rolls one of three abilities each frame (Leap, Pound or Leech, when their conditions hold);
+/// WindingUp stores the choice (and, for Leap, where to land) while its wind-up animation plays;
+/// the animation's last event calls ExecuteAbility, which runs the stored ability; it ends in FinishAbility.
+/// A stagger or stun from any state returns it to Idle.
+/// </summary>
 public class SlimeDryad : Enemy
 {
     [Header("Transforms")]
@@ -20,6 +27,8 @@ public class SlimeDryad : Enemy
     [SerializeField] float leechRange = 4f;
     [SerializeField] float leechCooldown = 6f;
     [SerializeField] float leechDamageMultiplier = 0.5f;
+    [Tooltip("Element of the Leech stab (Leap and Pound use Attack Element).")]
+    [SerializeField] ElementSO leechElement;
     [SerializeField] float leechHealDuration = 3f;
     [SerializeField] float leechHealTickRate = 0.5f;
     [SerializeField] int leechHealPerTick = 5;
@@ -30,8 +39,7 @@ public class SlimeDryad : Enemy
 
     readonly int leapAnim = Animator.StringToHash("SlimeDryadLeap");
     readonly int leapLandAnim = Animator.StringToHash("SlimeDryadLand");
-    readonly int poundWindUpAnim = Animator.StringToHash("SlimeDryadPoundWindUp");
-    readonly int poundAnim = Animator.StringToHash("SlimeDryadPound");
+    readonly int poundAnim = Animator.StringToHash("SlimeDryadSlam");
     readonly int leechWindUpAnim = Animator.StringToHash("SlimeDryadLeechWindUp");
     readonly int leechEndAnim = Animator.StringToHash("SlimeDryadLeechEnd");
 
@@ -40,7 +48,7 @@ public class SlimeDryad : Enemy
     SlimeDryadState state;
     SlimeDryadAbility pendingAbility;
     Vector2 leapTargetPos;
-    bool isAiming;
+    bool isAiming, landing;
     float leapTimer, leechCooldownTimer;
 
     new void Start()
@@ -53,21 +61,26 @@ public class SlimeDryad : Enemy
     void Update()
     {
         SearchTarget(transform.position, detectDistance);
+        if (IsStaggered) return;
 
         switch (state)
         {
             case SlimeDryadState.Idle:
                 UpdateIdle();
                 break;
-            case SlimeDryadState.Leaping:
-                UpdateLeap();
+            case SlimeDryadState.WindingUp:
+                UpdateWindUp();
+                break;
+            case SlimeDryadState.Executing:
+                if (pendingAbility == SlimeDryadAbility.Leap) UpdateLeap();
                 break;
         }
     }
 
+    // ── Idle ─────────────────────────────────────────────
+
     void UpdateIdle()
     {
-        if (IsStaggered) return;
         if (!target)
         {
             movementScript.SetMovement(Vector2.zero);
@@ -79,101 +92,129 @@ public class SlimeDryad : Enemy
 
         float distToPlayer = Vector2.Distance(transform.position, target.position);
 
-        if (leechCooldownTimer <= 0 && distToPlayer <= leechRange)
+        switch (Random.Range(0, 3))
         {
-            isAiming = true;
-            BeginWindUp(SlimeDryadAbility.Leech);
+            case 0:
+                if (leechCooldownTimer <= 0 && distToPlayer <= leechRange) BeginWindUp(SlimeDryadAbility.Leech);
+                break;
+            case 1:
+                if (distToPlayer > poundRange) BeginWindUp(SlimeDryadAbility.Leap);
+                break;
+            case 2:
+                BeginWindUp(SlimeDryadAbility.Pound);
+                break;
         }
-        else if (distToPlayer > poundRange)
-        {
-            BeginLeap();
-        }
-        else
-        {
-            BeginWindUp(SlimeDryadAbility.Pound);
-        }
     }
 
-    void UpdateLeap()
-    {
-        leapTimer -= Time.deltaTime;
-        MovementToPosition(leapTargetPos);
+    // ── Winding up ───────────────────────────────────────
 
-        if (leapTimer < 0 || !target || Vector2.Distance(leapTargetPos, transform.position) < leapLandingDistance || IsStaggered)
-            animator.CrossFade(leapLandAnim, 0, 0);
-    }
-
-    void UpdateWindup()
-    {
-        if (pendingAbility != SlimeDryadAbility.Leech) return;
-        if (!target) return;
-        Vector2 direction = target.position - transform.position;
-        rightHand.up = direction;
-    }
-
-    void BeginLeap()
-    {
-        animator.CrossFade(leapAnim, 0, 0);
-        leapTargetPos = target.position;
-        leapTimer = leapDuration;
-        state = SlimeDryadState.Leaping;
-        SetInvincibility(true);
-        movementScript.SetMobile();
-    }
-
-    // Animation event: end of leap landing animation
-    public void OnLeapLanding()
-    {
-        if (IsStaggered) return;
-        SetInvincibility(false);
-        movementScript.SetImmobile();
-        state = SlimeDryadState.Idle;
-        animator.CrossFade(IdleAnim, 0, 0);
-
-        if (!target) return;
-        if (Vector2.Distance(target.position, transform.position) > leapImpactRange) return;
-        slamParticles.Play();
-        DealDamage(target.gameObject, attack, Element.Physical, transform.position, Mathf.RoundToInt(knockback * leapKnockbackMultiplier));
-    }
-
+    /// <summary>Stores the chosen ability (and the Leap's landing spot) and plays its wind-up.</summary>
     void BeginWindUp(SlimeDryadAbility ability)
     {
         pendingAbility = ability;
         state = SlimeDryadState.WindingUp;
         movementScript.SetMovement(Vector2.zero);
-        animator.CrossFade(ability == SlimeDryadAbility.Pound ? poundWindUpAnim : leechWindUpAnim, 0, 0);
+
+        switch (ability)
+        {
+            case SlimeDryadAbility.Leap:
+                leapTargetPos = target.position;
+                SetInvincibility(true);
+                animator.CrossFade(leapAnim, 0, 0);
+                break;
+            case SlimeDryadAbility.Pound:
+                animator.CrossFade(leapAnim, 0, 0);   // the pound shares the leap's crouch
+                break;
+            case SlimeDryadAbility.Leech:
+                isAiming = true;
+                animator.CrossFade(leechWindUpAnim, 0, 0);
+                break;
+        }
     }
 
-    // Animation event: end of wind-up animation
+    /// <summary>The leech wind-up keeps its stabbing hand on the player until EndLeechWindup.</summary>
+    void UpdateWindUp()
+    {
+        if (pendingAbility != SlimeDryadAbility.Leech || !isAiming || !target) return;
+        rightHand.up = target.position - transform.position;
+    }
+
+    // Animation event (SlimeDryadLeap, last frame): end of the leap/pound wind-up.
+    void OnLeapClimax() => ExecuteAbility();
+
+    // Animation event (SlimeDryadLeechWindUp): the hand stops tracking just before the stab.
+    void EndLeechWindup() => isAiming = false;
+
+    // ── Executing ────────────────────────────────────────
+
+    /// <summary>Animation event at the end of every wind-up: runs the stored ability.</summary>
     public void ExecuteAbility()
     {
-        if (IsStaggered) return;
+        if (IsStaggered || state != SlimeDryadState.WindingUp) return;
         state = SlimeDryadState.Executing;
-        animator.CrossFade(pendingAbility == SlimeDryadAbility.Pound ? poundAnim : leechEndAnim, 0, 0);
+
+        switch (pendingAbility)
+        {
+            case SlimeDryadAbility.Leap:
+                landing = false;
+                leapTimer = leapDuration;
+                movementScript.SetMobile();   // airborne: UpdateLeap flies it to the stored spot
+                break;
+            case SlimeDryadAbility.Pound:
+                animator.CrossFade(poundAnim, 0, 0);
+                break;
+            case SlimeDryadAbility.Leech:
+                isAiming = false;
+                LeechStab();
+                break;
+        }
     }
 
-    // Animation event: pound impact frame
+    void UpdateLeap()
+    {
+        if (landing) return;
+        leapTimer -= Time.deltaTime;
+        MovementToPosition(leapTargetPos);
+
+        if (leapTimer >= 0 && target && Vector2.Distance(leapTargetPos, transform.position) >= leapLandingDistance) return;
+        landing = true;
+        movementScript.SetImmobile();
+        animator.CrossFade(leapLandAnim, 0, 0);
+    }
+
+    // Animation event (SlimeDryadLand): the landing impact.
+    public void OnLeapLanding()
+    {
+        if (IsStaggered) return;
+        SetInvincibility(false);
+        slamParticles.Play();
+
+        if (!target) return;
+        if (Vector2.Distance(target.position, transform.position) > leapImpactRange) return;
+        DealDamage(target.gameObject, new DamageInfo(attack, attackElement, transform.position) { Knockback = Mathf.RoundToInt(knockback * leapKnockbackMultiplier) });
+    }
+
+    // Animation event (SlimeDryadLand, last frame).
+    void OnLeapEnd() => FinishAbility();
+
+    // Animation event (SlimeDryadSlam): the pound's impact frame.
     public void PoundHit()
     {
         if (IsStaggered || !target) return;
         slamParticles.Play();
         if (Vector2.Distance(transform.position, target.position) > poundRange) return;
-        DealDamage(target.gameObject, attack, Element.Physical, transform.position, knockback);
+        DealDamage(target.gameObject, new DamageInfo(attack, attackElement, transform.position) { Knockback = knockback });
     }
 
-    // Animation event: leech stab frame
-    public void LeechStab()
+    /// <summary>The leech's stab: damages the player in range, then heals over time and plays LeechEnd.</summary>
+    void LeechStab()
     {
-        if (IsStaggered || !target) return;
-        if (Vector2.Distance(transform.position, target.position) > leechRange) return;
-        int damage = Mathf.RoundToInt(attack * leechDamageMultiplier);
-        DealDamage(target.gameObject, damage, Element.Nature, transform.position, knockback);
+        if (target && Vector2.Distance(transform.position, target.position) <= leechRange)
+        {
+            int damage = Mathf.RoundToInt(attack * leechDamageMultiplier);
+            DealDamage(target.gameObject, new DamageInfo(damage, leechElement, transform.position) { Knockback = knockback });
+        }
         StartCoroutine(LeechHealChannel());
-    }
-
-    void EndLeechWindup()
-    {
-        isAiming = false;
     }
 
     IEnumerator LeechHealChannel()
@@ -198,29 +239,53 @@ public class SlimeDryad : Enemy
         animator.CrossFade(leechEndAnim, 0, 0);
     }
 
-    // Animation event: end of pound/leech animation
+    /// <summary>Animation event at the end of every ability (Slam, LeechEnd, and via OnLeapEnd the landing): back to Idle.</summary>
     public void FinishAbility()
     {
         animator.CrossFade(IdleAnim, 0, 0);
 
         if (IsStaggered) return;
         if (pendingAbility == SlimeDryadAbility.Leech) leechCooldownTimer = leechCooldown;
+        ResetToIdle();
+    }
+
+    // ── Interrupts ───────────────────────────────────────
+
+    void ResetToIdle()
+    {
         state = SlimeDryadState.Idle;
+        landing = false;
+        isAiming = false;
+        movementScript.SetMobile();
+        movementScript.SetMovement(Vector2.zero);
+    }
+
+    void StopAbilityEffects()
+    {
+        SetInvincibility(false);
+        if (leechingParticles) leechingParticles.Stop();
+        isAiming = false;
     }
 
     public override void OnStagger()
     {
         base.OnStagger();
-        SetInvincibility(false);
-        leechingParticles.Stop();
+        StopAbilityEffects();
     }
 
     public override void OnStaggerEnd()
     {
         base.OnStaggerEnd();
-        state = SlimeDryadState.Idle;
+        ResetToIdle();
     }
 
-    enum SlimeDryadState { Idle, Leaping, WindingUp, Executing }
-    enum SlimeDryadAbility { Pound, Leech }
+    /// <summary>A stun cuts off the wind-up's or ability's animation events, so start over from Idle when it ends.</summary>
+    protected override void OnStunChanged(bool stunned)
+    {
+        if (stunned) StopAbilityEffects();
+        else ResetToIdle();
+    }
+
+    enum SlimeDryadAbility { Pound, Leech, Leap }
+    enum SlimeDryadState { Idle, WindingUp, Executing }
 }

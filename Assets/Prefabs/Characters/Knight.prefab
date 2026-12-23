@@ -108,58 +108,56 @@ MonoBehaviour:
   characterName: Knight
   description: A sturdy fighter with a sword. The starting character.
   baseStats:
-  - stat: 1
+  - stat: {fileID: 11400000, guid: 4cf4eceaefd34d7ab26afe04358069c8, type: 2}
     value: 10
-  - stat: 2
+  - stat: {fileID: 11400000, guid: 7f7869086c7e43cdbf188a2416fa440c, type: 2}
     value: 10
-  - stat: 3
+  - stat: {fileID: 11400000, guid: 6f48826f0b9d47d9b9f128f835b42f3e, type: 2}
     value: 1
-  - stat: 4
+  - stat: {fileID: 11400000, guid: d19580d340f3495dbfd531c322a561bb, type: 2}
     value: 100
-  - stat: 5
+  - stat: {fileID: 11400000, guid: a6354b93e6ce4ac1ac01c67d5d593536, type: 2}
     value: 100
-  - stat: 6
+  - stat: {fileID: 11400000, guid: 404685e8f9854fffbf06321b4794d19f, type: 2}
     value: 5
-  - stat: 7
-    value: 10
-  - stat: 8
+  - stat: {fileID: 11400000, guid: 5dab8e56e3df443a8aa15faa536e917c, type: 2}
+    value: 0
+  - stat: {fileID: 11400000, guid: e24cc5772c074fe89503e6248df31a4b, type: 2}
     value: 1
-  - stat: 9
+  - stat: {fileID: 11400000, guid: 31e5179157fd4aa9b59a758b3b54b6cf, type: 2}
     value: 0
-  - stat: 10
+  - stat: {fileID: 11400000, guid: bb80e791887b48508ea8c06adcce7e5f, type: 2}
     value: 0
-  - stat: 11
+  - stat: {fileID: 11400000, guid: 6459b2853c0a4a86bbd1fe94973ce26c, type: 2}
     value: 0
-  - stat: 12
+  - stat: {fileID: 11400000, guid: 914c50b58ca44c2f817de24db4861a02, type: 2}
     value: 0
-  - stat: 13
+  - stat: {fileID: 11400000, guid: c426e19bee234dac812d9bb00dde2c6b, type: 2}
     value: 0
-  - stat: 14
+  - stat: {fileID: 11400000, guid: ce0b8dc03d5247609cb304d310777af6, type: 2}
     value: 0
-  - stat: 15
+  - stat: {fileID: 11400000, guid: 8d73092563354f4182955f49bbc94cda, type: 2}
     value: 0
-  - stat: 16
+  - stat: {fileID: 11400000, guid: 1d4c6b8f4ad3448d8a17402a88c162e2, type: 2}
     value: 0
-  - stat: 17
+  - stat: {fileID: 11400000, guid: e3ecd3cc822c40449a500a8a04ee46fb, type: 2}
     value: 0
-  - stat: 18
+  - stat: {fileID: 11400000, guid: f0f2a56dd77d41aea89341ec466f24bf, type: 2}
     value: 0
-  - stat: 19
+  - stat: {fileID: 11400000, guid: baa37620b0e449e7bf295561ae023b6c, type: 2}
     value: 0
-  - stat: 20
+  - stat: {fileID: 11400000, guid: 7ca602b52c2c4bb7a46cc4cc0a6d4902, type: 2}
     value: 0
-  - stat: 21
+  - stat: {fileID: 11400000, guid: f96399d6714848e9ba92abc8af76507e, type: 2}
     value: 0
-  - stat: 22
-    value: 0
-  - stat: 23
+  - stat: {fileID: 11400000, guid: d3a24520dfa3414ca27f91aba6189456, type: 2}
     value: 0
   dashStrength: 1
   spriteRenderer: {fileID: 1269146589164493172}
   weaponSprite: {fileID: -401756408995338569, guid: 08d7a4b9240fe3e448ff3a82229b4ff4, type: 3}
   attackSpeed: 1.2
   knockback: 1
-  element: 0
+  element: {fileID: 11400000, guid: 5247b3ffd74d493ea08b9b0d6dedd4de, type: 2}
   weaponHoldStyle: 1
   attackCombo:
   - animation: SwordSwing0

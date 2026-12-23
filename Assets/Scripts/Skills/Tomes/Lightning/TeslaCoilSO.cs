@@ -12,22 +12,23 @@ public class TeslaCoilSO : SkillTomeSO
     [SerializeField] float duration = 6f, zapInterval = 0.8f, zapRange = 4.5f, maxPlaceDistance = 10f;
     [SerializeField] bool timerZaps = true;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.CoilPlanted:
-                Vector2 toAim = Vector2.ClampMagnitude(sm.AimPoint - sm.Position, maxPlaceDistance);
-                SkillObject coil = SpawnObject(sm, teslaCoil, sm.Position + toAim, 0, duration);
+                Vector2 toAim = Vector2.ClampMagnitude(skillManager.AimPoint - skillManager.Position, maxPlaceDistance);
+                SkillObject coil = SpawnObject(skillManager, teslaCoil, skillManager.Position + toAim, 0, duration);
+                coil.IsSummon = true;   // its hits use the Summon Damage Bonus stat
                 coil.Kind = "coil";
                 if (timerZaps) coil.Repeat(SkillEvents.Zap, zapInterval);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }

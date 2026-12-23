@@ -233,6 +233,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 9100000, guid: c9240c841f2f60e4693fe44dd4104348, type: 2}
     - target: {fileID: 1227486679126910494, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
+      propertyPath: rareDrops.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1227486679126910494, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
       propertyPath: commonDrops.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -240,6 +244,10 @@ PrefabInstance:
       propertyPath: m_EditorClassIdentifier
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 1227486679126910494, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
+      propertyPath: 'rareDrops.Array.data[0]'
+      value: 
+      objectReference: {fileID: 11400000, guid: d4d4806e7a974bd9831cb75e0c3bb56a, type: 2}
     - target: {fileID: 1227486679126910494, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
       propertyPath: 'commonDrops.Array.data[0]'
       value: 
@@ -476,11 +484,15 @@ MonoBehaviour:
   detectDistance: 9
   knockback: 7
   staggerDefenseMultiplier: 0.5
+  deathDelay: 0.3
   isBoss: 0
   blindedDetectionMultiplier: 0.3
   barTarget: {fileID: 3809983332973058987}
+  attackElement: {fileID: 11400000, guid: 15a02551483a4f2b8b8ae7cebead41db, type: 2}
+  statusBarChannel: {fileID: 11400000, guid: 9783f6d1355f4e42adf0a692a78ffd4f, type: 2}
   jumpTime: 1.5
   jumpCD: 2
+  windUpTime: 0
 --- !u!114 &2399602148146398713
 MonoBehaviour:
   m_ObjectHideFlags: 0

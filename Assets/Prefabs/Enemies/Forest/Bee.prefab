@@ -160,10 +160,6 @@ PrefabInstance:
       propertyPath: onKnockbackStarted.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
-    - target: {fileID: 8816552346635782742, guid: 1ab72a7c414169e4c9d050909c12f4f4, type: 3}
-      propertyPath: commonDrops.Array.size
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 9173045083193340047, guid: 1ab72a7c414169e4c9d050909c12f4f4, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -172,6 +168,22 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: 1.5
       objectReference: {fileID: 0}
+    - target: {fileID: 8816552346635782742, guid: 1ab72a7c414169e4c9d050909c12f4f4, type: 3}
+      propertyPath: commonDrops.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8816552346635782742, guid: 1ab72a7c414169e4c9d050909c12f4f4, type: 3}
+      propertyPath: 'commonDrops.Array.data[0]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 38ccb9a97d2d4df78899bafca44406e0, type: 2}
+    - target: {fileID: 8816552346635782742, guid: 1ab72a7c414169e4c9d050909c12f4f4, type: 3}
+      propertyPath: rareDrops.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8816552346635782742, guid: 1ab72a7c414169e4c9d050909c12f4f4, type: 3}
+      propertyPath: 'rareDrops.Array.data[0]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 3066148ad4c848ccb08bbb5d1cf0bdd8, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 4976471029980477354, guid: 1ab72a7c414169e4c9d050909c12f4f4, type: 3}

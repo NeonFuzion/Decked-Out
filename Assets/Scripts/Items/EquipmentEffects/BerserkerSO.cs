@@ -36,7 +36,7 @@ public class Berserker : PassiveEffect
     {
         if (effectState != EffectState.Idle) return;
         effectState = EffectState.Active;
-        playerScript.IncrementStat(PlayerStat.Attack, data.AttackBoost, BoostType.Percentage);
+        playerScript.IncrementStat(playerScript.Stats.Attack, data.AttackBoost, BoostType.Percentage);
         equipmentEffectsManager.AddTimerPair(DeactivateEffect, data.Duration, this);
     }
 
@@ -44,7 +44,7 @@ public class Berserker : PassiveEffect
     {
         if (effectState != EffectState.Active) return;
         effectState = EffectState.Idle;
-        playerScript.IncrementStat(PlayerStat.Attack, -data.AttackBoost, BoostType.Percentage);
+        playerScript.IncrementStat(playerScript.Stats.Attack, -data.AttackBoost, BoostType.Percentage);
     }
 
     enum EffectState { Idle, Active }

@@ -13,26 +13,26 @@ public class SteamjetSO : SkillTomeSO
     [SerializeField] DebuffData burn;
     [Range(0, 1)] [SerializeField] float burnChance = 0.35f;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.SteamBlast:
-                SpawnVisual(sm, steamEffect, sm.Position, AimAngle(sm), 0.8f);
-                var targets = Targets.Cone(sm.Position, sm.AimDirection, range, coneAngle, sm.transform);
-                Hit(sm, targets, HitData(0));
-                foreach (Collider2D t in targets) if (Random.value < burnChance) Apply(t, burn);
+                SpawnVisual(skillManager, steamEffect, skillManager.Position, AimAngle(skillManager), 0.8f);
+                var targets = Targets.Cone(skillManager.Position, skillManager.AimDirection, range, coneAngle, skillManager.transform);
+                Hit(skillManager, targets, HitData(0));
+                foreach (Collider2D target in targets) if (Random.value < burnChance) Apply(target, burn);
                 break;
             case SkillEvents.Recoil:
-                sm.OverrideMovement(true);
-                if (sm.Movement) sm.Movement.ApplyKnockback(sm.Position + sm.AimDirection, recoilForce);
+                skillManager.OverrideMovement(true);
+                if (skillManager.Movement) skillManager.Movement.ApplyKnockback(skillManager.Position + skillManager.AimDirection, recoilForce);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }

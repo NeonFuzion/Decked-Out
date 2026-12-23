@@ -9,81 +9,84 @@ using UnityEngine;
 public class GlideSO : SkillTomeSO
 {
     [SerializeField] string loopClip = "GlideLoop", endClip = "GlideEnd";
-    [SerializeField] float duration = 4f, moveSpeedBonus = 0.8f, turnTimeIncrease = 0.5f;
-    [Tooltip("Degrees per second the glide turns toward your move input (divided by the TurnTime stat).")]
+    [SerializeField] float duration = 4f, moveSpeedBonus = 0.8f;
+    [Tooltip("Multiplies the player's turn speed while gliding (0.67 = a third slower).")]
+    [SerializeField] float turnSpeedMultiplier = 0.67f;
+    [Tooltip("Degrees per second the glide turns toward your move input, times the player's turn speed.")]
     [SerializeField] float turnSpeed = 180f;
     [SerializeField] float manaPerTick = 2f, slowRadius = 2.5f, tickRadius = 1.5f;
     [SerializeField] DebuffData slow;
     [Tooltip("Upgrade A: damage nearby enemies every tick (Damage Stagger Pairs[0]).")]
     [SerializeField] bool upgradeA;
 
-    const string EndKey = "endTime", CancelKey = "cancelled", HeadingKey = "heading", SpeedBuffKey = "speedBuff", TurnBuffKey = "turnBuff";
+    const string EndKey = "endTime", CancelKey = "cancelled", HeadingKey = "heading", SpeedBuffKey = "speedBuff", TurnKey = "turnSlowed";
 
     public override float MaxCastTime => duration + 3f;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
         switch (eventName)
         {
             case SkillEvents.IceForms:
-                sm.OverrideMovement(true);
-                sm.Set(HeadingKey, sm.Player.Movement.sqrMagnitude > 0 ? sm.Player.Movement.normalized : sm.AimDirection);
-                sm.Set(SpeedBuffKey, BuffWhile(sm, PlayerStat.MoveSpeed, moveSpeedBonus));
-                sm.Set(TurnBuffKey, BuffWhile(sm, PlayerStat.TurnTime, turnTimeIncrease));
-                sm.Set(EndKey, Time.time + duration);
-                sm.Play(loopClip);
+                skillManager.OverrideMovement(true);
+                skillManager.Set(HeadingKey, skillManager.Player.Movement.sqrMagnitude > 0 ? skillManager.Player.Movement.normalized : skillManager.AimDirection);
+                skillManager.Set(SpeedBuffKey, BuffWhile(skillManager, skillManager.Player.Stats.MoveSpeed, moveSpeedBonus));
+                skillManager.Player.AddTurnSpeedModifier(turnSpeedMultiplier);
+                skillManager.Set(TurnKey, true);
+                skillManager.Set(EndKey, Time.time + duration);
+                skillManager.Play(loopClip);
                 break;
 
             case SkillEvents.GlidingTick:
-                bool paid = Drain(sm, CombatResource.Mana, manaPerTick);
-                Apply(Targets.Circle(sm.Position, slowRadius, sm.transform), slow);
-                if (upgradeA) Hit(sm, Targets.Circle(sm.Position, tickRadius, sm.transform), HitData(0));
-                if (!paid || sm.Flag(CancelKey) || Time.time >= sm.Get(EndKey, 0f)) sm.Play(endClip);
+                bool paid = Drain(skillManager, CombatResource.Mana, manaPerTick);
+                Apply(Targets.Circle(skillManager.Position, slowRadius, skillManager.transform), slow);
+                if (upgradeA) Hit(skillManager, Targets.Circle(skillManager.Position, tickRadius, skillManager.transform), HitData(0));
+                if (!paid || skillManager.Flag(CancelKey) || Time.time >= skillManager.Get(EndKey, 0f)) skillManager.Play(endClip);
                 break;
 
             case SkillEvents.IceMelts:
-                RemoveBuffs(sm);
+                RemoveBuffs(skillManager);
                 break;
 
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
 
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
     /// <summary>The skill steers: move input only turns the glide, slowly.</summary>
-    public override void UpdateCast(SkillManager sm)
+    public override void UpdateCast(SkillManager skillManager)
     {
-        if (!sm.Has(HeadingKey) || !sm.Movement) return;
-        Vector2 heading = sm.Get(HeadingKey, sm.AimDirection);
-        Vector2 input = sm.Player.Movement;
+        if (!skillManager.Has(HeadingKey) || !skillManager.Movement) return;
+        Vector2 heading = skillManager.Get(HeadingKey, skillManager.AimDirection);
+        Vector2 input = skillManager.Player.Movement;
         if (input.sqrMagnitude > 0.01f)
         {
-            float maxTurn = turnSpeed / sm.Player.TurnTimeMultiplier * Mathf.Deg2Rad * Time.deltaTime;
+            float maxTurn = turnSpeed * skillManager.Player.TurnSpeed * Mathf.Deg2Rad * Time.deltaTime;
             heading = Vector3.RotateTowards(heading, input.normalized, maxTurn, 0);
-            sm.Set(HeadingKey, heading);
+            skillManager.Set(HeadingKey, heading);
         }
-        sm.Movement.SetMovementDirection(heading);
+        skillManager.Movement.SetMovementDirection(heading);
     }
 
-    public override void OnRecast(SkillManager sm)
+    public override void OnRecast(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        sm.Set(CancelKey, true);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        skillManager.Set(CancelKey, true);
     }
 
-    public override void OnCastEnded(SkillManager sm) => RemoveBuffs(sm);
+    public override void OnCastEnded(SkillManager skillManager) => RemoveBuffs(skillManager);
 
-    void RemoveBuffs(SkillManager sm)
+    void RemoveBuffs(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        RemoveBuff(sm, sm.Get<StatBoost>(SpeedBuffKey));
-        RemoveBuff(sm, sm.Get<StatBoost>(TurnBuffKey));
-        sm.Remove(SpeedBuffKey);
-        sm.Remove(TurnBuffKey);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        RemoveBuff(skillManager, skillManager.Get<StatBoost>(SpeedBuffKey));
+        if (skillManager.Flag(TurnKey)) skillManager.Player.RemoveTurnSpeedModifier(turnSpeedMultiplier);   // once, even if called twice
+        skillManager.Remove(SpeedBuffKey);
+        skillManager.Remove(TurnKey);
     }
 }

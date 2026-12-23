@@ -20,8 +20,8 @@ MonoBehaviour:
   cooldown: 6
   charges: 1
   combatResource: 1
-  element: 4
-  spriteElement: 4
+  element: {fileID: 11400000, guid: 6bb2165bbdcb4e8b9cc283cae9b933be, type: 2}
+  spriteElement: {fileID: 11400000, guid: 6bb2165bbdcb4e8b9cc283cae9b933be, type: 2}
   attackType: 0
   damageStaggerPairs:
   - damage: 15
@@ -38,8 +38,8 @@ MonoBehaviour:
   chargeEffect: {fileID: 3912032073658783550, guid: 3ca57b6deaeb9484e9f06f35ecbbca6d, type: 3}
   smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   sandRockStream: {fileID: 7012370855818282930, guid: e2e57ea34e152724594c902497d672c8, type: 3}
-  distance: 2.5
-  radius: 2.5
+  distance: 3.2
+  radius: 3.5
   streamLifetime: 1.2
   damageDown:
     duration: 5

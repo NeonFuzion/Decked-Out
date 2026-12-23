@@ -7,6 +7,8 @@ using UnityEngine.EventSystems;
 
 public class TreasureChest : RoomObject
 {
+    [Tooltip("An unspawned chest appears when the room's fight ends (ScriptableObjects/Events/CombatState).")]
+    [SerializeField] CombatStateSO combatState;
     [SerializeField] UnityEvent onOpen, onSpawn;
 
     TreasureChestData treasureChestData;
@@ -27,7 +29,7 @@ public class TreasureChest : RoomObject
 
     void OnDestroy()
     {
-        EventManager.OnCombatEnded.RemoveListener(SpawnChest);
+        if (combatState) combatState.UnsubscribeEnded(SpawnChest);
     }
 
     void OpenChest()
@@ -71,7 +73,7 @@ public class TreasureChest : RoomObject
         switch (treasureChestData.CurrentTreasureChestState)
         {
             case TreasureChestData.TreasureChestState.Unspawned:
-                EventManager.OnCombatEnded.AddListener(SpawnChest);
+                combatState.SubscribeEnded(SpawnChest);
                 gameObject.SetActive(false);
                 break;
             case TreasureChestData.TreasureChestState.Opened:

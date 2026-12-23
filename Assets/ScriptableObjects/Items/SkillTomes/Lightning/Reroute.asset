@@ -20,8 +20,8 @@ MonoBehaviour:
   cooldown: 6
   charges: 1
   combatResource: 1
-  element: 5
-  spriteElement: 5
+  element: {fileID: 11400000, guid: 0ce7a2cca90d44e2b0497f2455136cce, type: 2}
+  spriteElement: {fileID: 11400000, guid: 0ce7a2cca90d44e2b0497f2455136cce, type: 2}
   attackType: 1
   damageStaggerPairs:
   - damage: 15
@@ -37,11 +37,10 @@ MonoBehaviour:
   hitEffect: {fileID: 3150499579687620103, guid: 01f61c1590b3aaa43977bd71d1626ba7, type: 3}
   chargeEffect: {fileID: 6717313901179909640, guid: 7f9dfaabf04791b4f92d9053b113a256, type: 3}
   smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
-  loopClip: RerouteLoop
-  releaseClip: RerouteRelease
   shockwaveEffect: {fileID: 4181644274318587275, guid: e08acf11a24861d4ab3fd8c74fdf2a0d, type: 3}
   window: 2.5
   radius: 4
   releaseMultiplier: 1.3
   keptFromNormal: 0.2
   keptFromBoss: 0.6
+  buffIcon: {fileID: 21300000, guid: cc74a1d816f5400c8f11f9578584e66f, type: 3}

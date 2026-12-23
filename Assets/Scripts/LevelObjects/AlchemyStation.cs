@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class AlchemyStation : RoomObject
 {
+    [Tooltip("Raised to open the crafting menu (ScriptableObjects/Events/MenuOpened).")]
+    [SerializeField] GameObjectEventChannelSO menuOpened;
     CraftingMenu craftingMenu;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -18,7 +20,7 @@ public class AlchemyStation : RoomObject
 
     public void LoadCraftingMenu()
     {
-        EventManager.OnMenuOpened.Invoke(craftingMenu.gameObject);
+        menuOpened.Raise(craftingMenu.gameObject);
         craftingMenu.Initialize();
     }
 

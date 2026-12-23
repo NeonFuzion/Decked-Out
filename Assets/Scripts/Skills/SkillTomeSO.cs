@@ -8,7 +8,7 @@ using UnityEngine;
 /// <see cref="SkillManager"/> plays <see cref="FirstClip"/> on the player's Animator, and each keyframe calls
 /// SkillManager.OnSkillAnimEvent with a <see cref="SkillEvents"/> name, which arrives here in <see cref="HandleEvent"/>.
 ///
-/// A tome is a shared asset: never store per-cast state on it. Use the SkillManager's data (sm.Set / sm.Get).
+/// A tome is a shared asset: never store per-cast state on it. Use the SkillManager's data (skillManager.Set / skillManager.Get).
 /// </summary>
 public abstract class SkillTomeSO : EquipmentSO
 {
@@ -21,9 +21,9 @@ public abstract class SkillTomeSO : EquipmentSO
     [SerializeField] CombatResource combatResource;
 
     [Header("Damage")]
-    [Tooltip("Changing this also sets the item sprite to that element's scroll (Chained uses the Physical scroll).")]
-    [SerializeField] Element element;
-    [SerializeField, HideInInspector] Element spriteElement;   // the element the sprite was last filled for
+    [Tooltip("Changing this also sets the item sprite to that element's scroll (ElementSO.ScrollSprite).")]
+    [SerializeField] ElementSO element;
+    [SerializeField, HideInInspector] ElementSO spriteElement;   // the element the sprite was last filled for
     [Tooltip("Physical hits scale with the Attack stat, Magic hits with the Magic stat.")]
     [SerializeField] AttackType attackType;
     [SerializeField] AttackBaseData[] damageStaggerPairs;
@@ -43,36 +43,22 @@ public abstract class SkillTomeSO : EquipmentSO
     [SerializeField] GameObject chargeEffect;
     [Tooltip("A puff of smoke for when the skill fizzles (no target, interrupted, put out...). Shared by every skill by default.")]
     [SerializeField] GameObject smokeEffect;
+    [Tooltip("Icon in the player's buff row while this skill's buff is up. Empty = the tome's own sprite.")]
+    [SerializeField] Sprite buffIcon;
 
     public int ResourceCost { get => resourceCost; }
     public float Cooldown { get => cooldown; }
     public int Charges => Mathf.Max(charges, 1);
     public bool UsesCharges => charges > 1;
     public CombatResource CombatResource { get => combatResource; }
-    public Element Element { get => element; }
+    public ElementSO Element { get => element; }
 
 #if UNITY_EDITOR
-    const string ScrollSheetGuid = "ef34d59f4ae4b7247ac9f028d62c1c2b";   // Sprites/Items/Accessories/SpellTomes.png
-
-    /// <summary>Name of the scroll sprite in SpellTomes.png for an element.</summary>
-    public static string ScrollSpriteName(Element element) => (element == Element.Chained ? Element.Physical : element) + "Scroll";
-
-    /// <summary>The element's scroll sprite, or null if the sheet has none for it (Haunted, for now).</summary>
-    public static Sprite ScrollSprite(Element element)
-    {
-        string path = UnityEditor.AssetDatabase.GUIDToAssetPath(ScrollSheetGuid);
-        if (string.IsNullOrEmpty(path)) return null;
-        string name = ScrollSpriteName(element);
-        foreach (UnityEngine.Object asset in UnityEditor.AssetDatabase.LoadAllAssetRepresentationsAtPath(path))
-            if (asset is Sprite sprite && sprite.name == name) return sprite;
-        return null;
-    }
-
-    /// <summary>Sets the item sprite to the element's scroll. Returns false if the sheet has no scroll for it.</summary>
+    /// <summary>Sets the item sprite to the element's scroll. Returns false if there is no element or it has no scroll.</summary>
     public bool MatchSpriteToElement()
     {
         spriteElement = element;
-        Sprite scroll = ScrollSprite(element);
+        Sprite scroll = element ? element.ScrollSprite : null;
         if (!scroll) return false;
         Sprite = scroll;
         return true;
@@ -99,7 +85,7 @@ public abstract class SkillTomeSO : EquipmentSO
     }
 
     /// <summary>Extra start condition on top of cooldown and cost (Execute: only against a stunned target).</summary>
-    public virtual bool CanStart(SkillManager sm) => true;
+    public virtual bool CanStart(SkillManager skillManager) => true;
 
     /// <summary>True for skills that can be started while Stunned (Defibrillate).</summary>
     public virtual bool UsableWhileStunned => false;
@@ -114,22 +100,22 @@ public abstract class SkillTomeSO : EquipmentSO
     public virtual bool IsInstant => false;
 
     /// <summary>Runs every frame while this skill is casting (Glide steering).</summary>
-    public virtual void UpdateCast(SkillManager sm) { }
+    public virtual void UpdateCast(SkillManager skillManager) { }
 
     /// <summary>
     /// The skill key was pressed while this skill is NOT casting, before the cooldown check.
     /// Return true to use the press (Fortify upgrade B detonates its armor early).
     /// </summary>
-    public virtual bool HandleExtraInput(SkillManager sm, int slot) => false;
+    public virtual bool HandleExtraInput(SkillManager skillManager, int slot) => false;
 
     /// <summary>The whole effect of an instant skill, run inside a one-frame cast.</summary>
-    public virtual void CastInstant(SkillManager sm) { }
+    public virtual void CastInstant(SkillManager skillManager) { }
 
     /// <summary>Runs right after an instant cast has ended, when attacks are unlocked again (Lash swings the weapon here).</summary>
-    public virtual void AfterInstantCast(SkillManager sm) { }
+    public virtual void AfterInstantCast(SkillManager skillManager) { }
 
     /// <summary>Runs whenever a cast of this skill ends, however it ended: a safe place to undo buffs and flags.</summary>
-    public virtual void OnCastEnded(SkillManager sm) { }
+    public virtual void OnCastEnded(SkillManager skillManager) { }
 
     /// <summary>The tome was put in a hotbar slot (Vanish starts listening for dashes).</summary>
     public virtual void OnEquipped(HotbarManager hotbar, int slot) { }
@@ -138,7 +124,7 @@ public abstract class SkillTomeSO : EquipmentSO
     public virtual void OnUnequipped(HotbarManager hotbar, int slot) { }
 
     /// <summary>The cast switch: one case per <see cref="SkillEvents"/> name used by this skill's clips.</summary>
-    public virtual void HandleEvent(SkillManager sm, string eventName)
+    public virtual void HandleEvent(SkillManager skillManager, string eventName)
     {
         Debug.LogWarning($"{name} has no case for the event \"{eventName}\".", this);
     }
@@ -147,44 +133,44 @@ public abstract class SkillTomeSO : EquipmentSO
     /// A hit is about to land on the player while this skill is casting. Change it in place, or return false
     /// to ignore it (Parry: negate a melee hit and remember the attacker).
     /// </summary>
-    public virtual bool ModifyIncoming(SkillManager sm, ref AttackData hit) => true;
+    public virtual bool ModifyIncoming(SkillManager skillManager, ref AttackData hit) => true;
 
     /// <summary>The spawned-object switch: one case per event name in that object's own clips.</summary>
-    public virtual void HandleObjectEvent(SkillObject obj, string eventName)
+    public virtual void HandleObjectEvent(SkillObject skillObject, string eventName)
     {
         Debug.LogWarning($"{name} has no object case for the event \"{eventName}\".", this);
     }
 
     /// <summary>A spawned object's trigger touched something (waves, walls, zones that react on contact).</summary>
-    public virtual void OnObjectHit(SkillObject obj, Collider2D other) { }
+    public virtual void OnObjectHit(SkillObject skillObject, Collider2D other) { }
 
     /// <summary>
     /// A moving spawned object (projectile, wave) stopped: it hit a wall, ran out of pierce or reached its range.
     /// Runs before the object is released (Catapult's shatter, Wildfire's burning area, Bombard's meteor).
     /// </summary>
-    public virtual void OnObjectImpact(SkillObject obj, Vector2 position) { }
+    public virtual void OnObjectImpact(SkillObject skillObject, Vector2 position) { }
 
     /// <summary>Runs every frame for each spawned object of this tome (summons that move, homing, contact checks).</summary>
-    public virtual void UpdateObject(SkillObject obj) { }
+    public virtual void UpdateObject(SkillObject skillObject) { }
 
     /// <summary>A spawned object's lifetime ran out. Default: remove it. Override to play a closing clip first (Fortify's burst).</summary>
-    public virtual void OnObjectExpired(SkillObject obj)
+    public virtual void OnObjectExpired(SkillObject skillObject)
     {
-        if (obj is null) throw new System.ArgumentNullException(nameof(obj));
-        obj.Release();
+        if (skillObject is null) throw new System.ArgumentNullException(nameof(skillObject));
+        skillObject.Release();
     }
 
     /// <summary>The skill key was pressed again while this skill is casting.</summary>
-    public virtual void OnRecast(SkillManager sm) { }
+    public virtual void OnRecast(SkillManager skillManager) { }
 
     /// <summary>The skill key was released while this skill is casting.</summary>
-    public virtual void OnRelease(SkillManager sm) { }
+    public virtual void OnRelease(SkillManager skillManager) { }
 
     /// <summary>Called once the cast ends. Static by default; skills with a variable cooldown override it.</summary>
-    public virtual void SetCooldown(SkillManager sm)
+    public virtual void SetCooldown(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        sm.SetCooldown(this, cooldown);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        skillManager.SetCooldown(this, cooldown);
     }
 
     // ---- Helpers for HandleEvent cases. Targeting lives in the Targets class. ----
@@ -196,27 +182,27 @@ public abstract class SkillTomeSO : EquipmentSO
     /// Hits every target with this skill's element and damage type, scaled by the player's stats
     /// (same path as weapon hits). Stores the damage dealt for <see cref="Lifesteal"/>.
     /// </summary>
-    protected HitResult Hit(SkillManager sm, IEnumerable<Collider2D> targets, AttackBaseData hit, Vector2? origin = null)
+    protected HitResult Hit(SkillManager skillManager, IEnumerable<Collider2D> targets, AttackBaseData hit, Vector2? origin = null)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         if (targets == null) return default;
         List<Collider2D> list = targets as List<Collider2D> ?? new List<Collider2D>(targets);
-        AttackData data = new (element, origin ?? sm.Position, hit.Damage, hit.Stagger, hit.Knockback, hit.DebuffData, sm.gameObject, attackType);
-        HitResult result = sm.Player.DealDamage(list, data);
-        sm.Set(DamageDealtKey, result.DamageDealt);
-        if (hitEffect && result.Any) SpawnHitEffects(sm, list);
+        AttackData data = new (element, origin ?? skillManager.Position, hit.Damage, hit.Stagger, hit.Knockback, hit.DebuffData, skillManager.gameObject, attackType);
+        HitResult result = skillManager.Player.DealDamage(list, data);
+        skillManager.Set(DamageDealtKey, result.DamageDealt);
+        if (hitEffect && result.Any) SpawnHitEffects(skillManager, list);
         return result;
     }
 
     const int MaxHitEffects = 6;
 
-    void SpawnHitEffects(SkillManager sm, List<Collider2D> targets)
+    void SpawnHitEffects(SkillManager skillManager, List<Collider2D> targets)
     {
         int spawned = 0;
         foreach (Collider2D target in targets)
         {
             if (!target || spawned >= MaxHitEffects) continue;
-            SpawnVisual(sm, hitEffect, target.bounds.center, 0, 0.5f);
+            SpawnVisual(skillManager, hitEffect, target.bounds.center, 0, 0.5f);
             spawned++;
         }
     }
@@ -225,14 +211,14 @@ public abstract class SkillTomeSO : EquipmentSO
     /// Starts this skill's cast effect on the caster. Clip skills keep it until the cast ends (SkillManager releases
     /// the returned object); instant skills get a short puff that removes itself, and null is returned.
     /// </summary>
-    public SkillObject SpawnCastEffect(SkillManager sm, bool instant)
+    public SkillObject SpawnCastEffect(SkillManager skillManager, bool instant)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         if (!castEffect) return null;
-        SkillObject fx = SpawnObject(sm, castEffect, sm.Position, 0, instant ? 0.6f : 0);
-        fx.IsVisualOnly = true;
-        fx.FollowCaster = true;
-        return instant ? null : fx;
+        SkillObject effect = SpawnObject(skillManager, castEffect, skillManager.Position, 0, instant ? 0.6f : 0);
+        effect.IsVisualOnly = true;
+        effect.FollowCaster = true;
+        return instant ? null : effect;
     }
 
     /// <summary>Kind of the spawned charge effect (see <see cref="StartCharge"/>).</summary>
@@ -243,65 +229,93 @@ public abstract class SkillTomeSO : EquipmentSO
     /// first clip. fillSeconds &gt; 0 fills it over that time; 0 leaves it empty until <see cref="SetCharge"/>.
     /// End it with <see cref="EndCharge"/>; a charge still running when the cast ends is removed without a burst.
     /// </summary>
-    public SkillCharge StartCharge(SkillManager sm, float fillSeconds = 0)
+    public SkillCharge StartCharge(SkillManager skillManager, float fillSeconds = 0)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        EndCharge(sm, false);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        EndCharge(skillManager, false);
         if (!chargeEffect) return null;
-        SkillObject fx = SpawnObject(sm, chargeEffect, sm.Position);
-        fx.IsVisualOnly = true;
-        fx.FollowCaster = true;
-        fx.Kind = ChargeKind;
-        if (!fx.TryGetComponent(out SkillCharge charge)) return null;
+        SkillObject effect = SpawnObject(skillManager, chargeEffect, skillManager.Position);
+        effect.IsVisualOnly = true;
+        effect.FollowCaster = true;
+        effect.Kind = ChargeKind;
+        if (!effect.TryGetComponent(out SkillCharge charge)) return null;
         charge.Begin(fillSeconds);
         return charge;
     }
 
     /// <summary>Sets how full the running charge effect is (0 to 1).</summary>
-    protected void SetCharge(SkillManager sm, float level)
+    protected void SetCharge(SkillManager skillManager, float level)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        SkillObject fx = sm.FindObject(this, ChargeKind);
-        if (fx && fx.TryGetComponent(out SkillCharge charge)) charge.SetLevel(level);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        SkillObject effect = skillManager.FindObject(this, ChargeKind);
+        if (effect && effect.TryGetComponent(out SkillCharge charge)) charge.SetLevel(level);
     }
 
     /// <summary>Ends the running charge effect, with its release burst if burst is true. Does nothing if none is running.</summary>
-    public void EndCharge(SkillManager sm, bool burst = true)
+    public void EndCharge(SkillManager skillManager, bool burst = true)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        SkillObject fx = sm.FindObject(this, ChargeKind);
-        if (!fx) return;
-        if (fx.TryGetComponent(out SkillCharge charge)) charge.Finish(burst);
-        else fx.Release();
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        SkillObject effect = skillManager.FindObject(this, ChargeKind);
+        if (!effect) return;
+        if (effect.TryGetComponent(out SkillCharge charge)) charge.Finish(burst);
+        else effect.Release();
     }
 
     /// <summary>Hits a single target. See <see cref="Hit(SkillManager, IEnumerable{Collider2D}, AttackBaseData, Vector2?)"/>.</summary>
-    protected HitResult Hit(SkillManager sm, Collider2D target, AttackBaseData hit, Vector2? origin = null)
+    protected HitResult Hit(SkillManager skillManager, Collider2D target, AttackBaseData hit, Vector2? origin = null)
     {
-        return target ? Hit(sm, new[] { target }, hit, origin) : default;
+        return target ? Hit(skillManager, new[] { target }, hit, origin) : default;
     }
 
     /// <summary>Heals the caster for a share of the damage dealt by the last Hit.</summary>
-    protected void Lifesteal(SkillManager sm, float ratio)
+    protected void Lifesteal(SkillManager skillManager, float ratio)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        int amount = Mathf.RoundToInt(sm.Get(DamageDealtKey, 0) * ratio);
-        if (amount > 0 && sm.TryGetComponent(out Health health)) health.Heal(amount);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        int amount = Mathf.RoundToInt(skillManager.Get(DamageDealtKey, 0) * ratio);
+        if (amount > 0 && skillManager.TryGetComponent(out Health health)) health.Heal(amount);
     }
 
     /// <summary>Temporary stat change on the caster.</summary>
-    protected void Buff(SkillManager sm, PlayerStat stat, float amount, float duration, BoostType boostType = BoostType.Percentage)
+    protected void Buff(SkillManager skillManager, StatSO stat, float amount, float duration, BoostType boostType = BoostType.Percentage)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        sm.Player.AddTemporaryBuff(stat, amount, duration, boostType);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        skillManager.Player.AddTemporaryBuff(stat, amount, duration, boostType);
+        ShowBuff(skillManager, duration);
+    }
+
+    /// <summary>
+    /// Shows this skill's icon in the player's buff row. duration 0 = until <see cref="HideBuff"/> (one HideBuff per
+    /// call). Stat buffs (Buff, BuffWhile) already do this; call it for buffs that aren't stat changes (Vanish).
+    /// </summary>
+    protected void ShowBuff(SkillManager skillManager, float duration = 0)
+    {
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        if (skillManager.Player && skillManager.Player.Buffs) skillManager.Player.Buffs.Show(this, BuffIcon, duration);
+    }
+
+    /// <summary>The buff-row icon: the tome's Buff Icon, or its sprite if it has none.</summary>
+    public Sprite BuffIcon => buffIcon ? buffIcon : Sprite;
+
+    protected void HideBuff(SkillManager skillManager)
+    {
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        if (skillManager.Player && skillManager.Player.Buffs) skillManager.Player.Buffs.Hide(this);
+    }
+
+    /// <summary>Removes this skill's buff icon at once, however it was shown (timed or held).</summary>
+    protected void ClearBuff(SkillManager skillManager)
+    {
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        if (skillManager.Player && skillManager.Player.Buffs) skillManager.Player.Buffs.Clear(this);
     }
 
     /// <summary>Adds a debuff (elemental status, stat debuff or control effect) to every target that can take one.</summary>
     protected void Apply(IEnumerable<Collider2D> targets, Debuff debuff, float duration, float strength)
     {
         if (targets == null || !debuff) return;
+        float potency = Player.Current ? Player.Current.DisruptionPotency : 1;   // only the player uses tomes
         foreach (Collider2D target in targets)
-            if (target && target.TryGetComponent(out DebuffManager manager)) manager.InflictDebuff(debuff, duration, strength);
+            if (target && target.TryGetComponent(out DebuffManager manager)) manager.InflictDebuff(debuff, duration, strength, potency);
     }
 
     /// <summary>
@@ -317,9 +331,9 @@ public abstract class SkillTomeSO : EquipmentSO
     /// Spawns a prefab that has the SkillObject component and hands it to this tome.
     /// lifetime 0 = until released by the tome.
     /// </summary>
-    protected SkillObject SpawnObject(SkillManager sm, GameObject prefab, Vector2 position, float angle = 0, float lifetime = 0)
+    protected SkillObject SpawnObject(SkillManager skillManager, GameObject prefab, Vector2 position, float angle = 0, float lifetime = 0)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         // No prefab yet (no art): an invisible stand-in still runs the skill's logic, so skills work before their visuals exist.
         GameObject instance;
         if (prefab) instance = Spawn(prefab, position, angle);
@@ -328,39 +342,39 @@ public abstract class SkillTomeSO : EquipmentSO
             instance = new GameObject($"{name} (no prefab)");
             instance.transform.SetPositionAndRotation(position, Quaternion.Euler(0, 0, angle));
         }
-        if (!instance.TryGetComponent(out SkillObject obj))
+        if (!instance.TryGetComponent(out SkillObject skillObject))
         {
             if (prefab) Debug.LogWarning($"{prefab.name} has no SkillObject component; add one so {name} can drive it.", prefab);
-            obj = instance.AddComponent<SkillObject>();
+            skillObject = instance.AddComponent<SkillObject>();
         }
-        obj.Initialize(this, sm, lifetime);
-        sm.Register(obj);
-        return obj;
+        skillObject.Initialize(this, skillManager, lifetime);
+        skillManager.Register(skillObject);
+        return skillObject;
     }
 
     /// <summary>
     /// Plays a clip on a spawned object; if the object has no Animator (no art yet), runs the event that clip
     /// would send right away, so the skill still works.
     /// </summary>
-    protected void PlayOrRun(SkillObject obj, string clip, string eventName)
+    protected void PlayOrRun(SkillObject skillObject, string clip, string eventName)
     {
-        if (obj is null) throw new System.ArgumentNullException(nameof(obj));
-        if (obj.TryGetComponent(out Animator _)) obj.Play(clip);
-        else HandleObjectEvent(obj, eventName);
+        if (skillObject is null) throw new System.ArgumentNullException(nameof(skillObject));
+        if (skillObject.TryGetComponent(out Animator _)) skillObject.Play(clip);
+        else HandleObjectEvent(skillObject, eventName);
     }
 
     /// <summary>The live spawned object of this tome with this kind (the current armor, cloud, aura), or null.</summary>
-    protected SkillObject FindObject(SkillManager sm, string kind)
+    protected SkillObject FindObject(SkillManager skillManager, string kind)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        return sm.FindObject(this, kind);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        return skillManager.FindObject(this, kind);
     }
 
     /// <summary>A purely visual prefab that removes itself after lifetime seconds. Does nothing without a prefab.</summary>
-    protected void SpawnVisual(SkillManager sm, GameObject prefab, Vector2 position, float angle = 0, float lifetime = 1)
+    protected void SpawnVisual(SkillManager skillManager, GameObject prefab, Vector2 position, float angle = 0, float lifetime = 1)
     {
         if (!prefab) return;
-        SkillObject visual = SpawnObject(sm, prefab, position, angle, lifetime);
+        SkillObject visual = SpawnObject(skillManager, prefab, position, angle, lifetime);
         if (visual) visual.IsVisualOnly = true;
     }
 
@@ -368,71 +382,75 @@ public abstract class SkillTomeSO : EquipmentSO
     /// Puffs the smoke effect at a point: the shared "it fizzled" visual. Scale it up or down for bigger or smaller
     /// skills. Does nothing if the tome has no smoke effect.
     /// </summary>
-    protected void SpawnSmoke(SkillManager sm, Vector2 position, float scale = 1)
+    protected void SpawnSmoke(SkillManager skillManager, Vector2 position, float scale = 1)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         if (!smokeEffect) return;
-        SkillObject smoke = SpawnObject(sm, smokeEffect, position, 0, 1.6f);
+        SkillObject smoke = SpawnObject(skillManager, smokeEffect, position, 0, 1.6f);
         if (!smoke) return;
         smoke.IsVisualOnly = true;
         if (!Mathf.Approximately(scale, 1)) smoke.transform.localScale *= scale;
     }
 
     /// <summary>Hits targets from a spawned object: same scaling as the cast's hits, origin at the object.</summary>
-    protected HitResult Hit(SkillObject obj, IEnumerable<Collider2D> targets, AttackBaseData hit)
+    protected HitResult Hit(SkillObject skillObject, IEnumerable<Collider2D> targets, AttackBaseData hit)
     {
-        return obj && obj.Caster ? Hit(obj.Caster, targets, hit, obj.Position) : default;
+        if (!skillObject || !skillObject.Caster) return default;
+        if (skillObject.IsSummon && skillObject.Caster.Player) hit = hit.Scaled(skillObject.Caster.Player.SummonDamageMultiplier);   // copy; tome data unchanged
+        return Hit(skillObject.Caster, targets, hit, skillObject.Position);
     }
 
-    protected HitResult Hit(SkillObject obj, Collider2D target, AttackBaseData hit)
+    protected HitResult Hit(SkillObject skillObject, Collider2D target, AttackBaseData hit)
     {
-        return target ? Hit(obj, new[] { target }, hit) : default;
+        return target ? Hit(skillObject, new[] { target }, hit) : default;
     }
 
     /// <summary>
     /// Launches a projectile: a SkillObject that flies along direction and reports each target it touches to
     /// OnObjectHit, then OnObjectImpact when it stops. pierce: targets it passes through (-1 = all).
     /// </summary>
-    protected SkillObject Fire(SkillManager sm, GameObject prefab, Vector2 direction, float speed, float range,
+    protected SkillObject Fire(SkillManager skillManager, GameObject prefab, Vector2 direction, float speed, float range,
         int pierce = 0, int bounces = 0, float radius = 0.5f, Vector2? from = null)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        Vector2 origin = from ?? sm.Position;
-        direction = direction.sqrMagnitude > 0 ? direction.normalized : sm.AimDirection;
-        SkillObject obj = SpawnObject(sm, prefab, origin, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
-        if (!obj) return null;
-        obj.MakeProjectile(direction, speed, range, pierce, bounces, radius);
-        return obj;
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        Vector2 origin = from ?? skillManager.Position;
+        direction = direction.sqrMagnitude > 0 ? direction.normalized : skillManager.AimDirection;
+        SkillObject skillObject = SpawnObject(skillManager, prefab, origin, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+        if (!skillObject) return null;
+        skillObject.MakeProjectile(direction, speed, range, pierce, bounces, radius);
+        return skillObject;
     }
 
     /// <summary>The hittable target closest to the cursor, within maxDistance of it (the "aim target").</summary>
-    protected static Collider2D AimTarget(SkillManager sm, float maxDistance = 2.5f, float maxRangeFromSelf = 15f)
+    protected static Collider2D AimTarget(SkillManager skillManager, float maxDistance = 2.5f, float maxRangeFromSelf = 15f)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        List<Collider2D> nearest = Targets.Nearest(sm.AimPoint, 1, maxDistance, sm.transform);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        List<Collider2D> nearest = Targets.Nearest(skillManager.AimPoint, 1, maxDistance, skillManager.transform);
         Collider2D target = nearest.Count > 0 ? nearest[0] : null;
-        if (target && Vector2.Distance(sm.Position, target.transform.position) > maxRangeFromSelf) return null;
+        if (target && Vector2.Distance(skillManager.Position, target.transform.position) > maxRangeFromSelf) return null;
         return target;
     }
 
     /// <summary>A point ahead of the player in the aim direction.</summary>
-    protected static Vector2 FrontOfSelf(SkillManager sm, float distance = 1.5f)
+    protected static Vector2 FrontOfSelf(SkillManager skillManager, float distance = 1.5f)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        return sm.Position + sm.AimDirection * distance;
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        return skillManager.Position + skillManager.AimDirection * distance;
     }
 
-    /// <summary>A buff kept until RemoveBuff: store the handle (in sm or on the object) to remove it later.</summary>
-    protected StatBoost BuffWhile(SkillManager sm, PlayerStat stat, float amount, BoostType boostType = BoostType.Percentage)
+    /// <summary>A buff kept until RemoveBuff: store the handle (in skillManager or on the object) to remove it later.</summary>
+    protected StatBoost BuffWhile(SkillManager skillManager, StatSO stat, float amount, BoostType boostType = BoostType.Percentage)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        return sm.Player.AddBuff(stat, amount, boostType);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        StatBoost buff = skillManager.Player.AddBuff(stat, amount, boostType);
+        ShowBuff(skillManager);
+        return buff;
     }
 
-    protected void RemoveBuff(SkillManager sm, StatBoost buff)
+    protected void RemoveBuff(SkillManager skillManager, StatBoost buff)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        sm.Player.RemoveBuff(buff);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        if (skillManager.Player.RemoveBuff(buff)) HideBuff(skillManager);
     }
 
     /// <summary>Applies a configured debuff (asset, duration, strength) to every target.</summary>
@@ -447,10 +465,10 @@ public abstract class SkillTomeSO : EquipmentSO
     }
 
     /// <summary>Applies a configured debuff to the player (Vulnerable after Eruption, Invisible from Vanish).</summary>
-    protected void ApplyToSelf(SkillManager sm, DebuffData debuff)
+    protected void ApplyToSelf(SkillManager skillManager, DebuffData debuff)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        if (debuff.Debuff && sm.Player.DebuffManager) sm.Player.DebuffManager.InflictDebuff(debuff.Debuff, debuff.Duration, debuff.Strength);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        if (debuff.Debuff && skillManager.Player.DebuffManager) skillManager.Player.DebuffManager.InflictDebuff(debuff.Debuff, debuff.Duration, debuff.Strength);
     }
 
     /// <summary>Hittable targets for a per-tick or per-object hit list, as a reusable single-item list.</summary>
@@ -477,31 +495,31 @@ public abstract class SkillTomeSO : EquipmentSO
     }
 
     /// <summary>Heals the caster. Returns the overflow: healing beyond max HP (Nourish).</summary>
-    protected int HealSelf(SkillManager sm, int amount)
+    protected int HealSelf(SkillManager skillManager, int amount)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        return sm.TryGetComponent(out Health health) ? health.HealWithOverflow(amount) : 0;
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        return skillManager.TryGetComponent(out Health health) ? health.HealWithOverflow(amount) : 0;
     }
 
     /// <summary>Gives the caster a shield that absorbs damage before HP.</summary>
-    protected void Shield(SkillManager sm, int amount, float duration = 0)
+    protected void Shield(SkillManager skillManager, int amount, float duration = 0)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        if (sm.TryGetComponent(out Health health)) health.AddShield(amount, duration);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        if (skillManager.TryGetComponent(out Health health)) health.AddShield(amount, duration);
     }
 
     /// <summary>Spends a resource per tick (Glide, Levitate, Curse). Returns false when there isn't enough left.</summary>
-    protected bool Drain(SkillManager sm, CombatResource resource, float amount)
+    protected bool Drain(SkillManager skillManager, CombatResource resource, float amount)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        return sm.Player.ConsumeResource(resource, amount);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        return skillManager.Player.ConsumeResource(resource, amount);
     }
 
     /// <summary>Shortens every skill's remaining cooldown by a share (0.5 = halve).</summary>
-    protected void ReduceCooldowns(SkillManager sm, float share)
+    protected void ReduceCooldowns(SkillManager skillManager, float share)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        if (sm.Hotbar) sm.Hotbar.ReduceCooldowns(share);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        if (skillManager.Hotbar) skillManager.Hotbar.ReduceCooldowns(share);
     }
 
     /// <summary>Removes every debuff from the targets.</summary>
@@ -513,10 +531,10 @@ public abstract class SkillTomeSO : EquipmentSO
     }
 
     /// <summary>Angle in degrees of the cast's aim, for rotating effects.</summary>
-    protected static float AimAngle(SkillManager sm)
+    protected static float AimAngle(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        return Mathf.Atan2(sm.AimDirection.y, sm.AimDirection.x) * Mathf.Rad2Deg;
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        return Mathf.Atan2(skillManager.AimDirection.y, skillManager.AimDirection.x) * Mathf.Rad2Deg;
     }
 }
 

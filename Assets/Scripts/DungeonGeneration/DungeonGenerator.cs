@@ -7,6 +7,14 @@ using UnityEngine.UI;
 
 public class DungeonGenerator : MonoBehaviour
 {
+    [Tooltip("Raised on fast travel (ScriptableObjects/Events/RoomChanged).")]
+    [SerializeField] VoidEventChannelSO roomChanged;
+    [Tooltip("Started when an unsafe room loads, ended when it's cleared (ScriptableObjects/Events/CombatState).")]
+    [SerializeField] CombatStateSO combatState;
+    [Tooltip("Map clicks asking to move the player to a room (ScriptableObjects/Events/FastTravelRequested).")]
+    [SerializeField] Vector2EventChannelSO fastTravelRequested;
+    [Tooltip("Raised with the room's position after a fast travel succeeds (ScriptableObjects/Events/FastTravelled).")]
+    [SerializeField] Vector2EventChannelSO fastTravelled;
     [SerializeField] int roomLength;
     [SerializeField] float chestSpawnChance, specialRoomChance;
     [Tooltip("Rooms after the first are randomly mirrored left-right and/or up-down, so each layout shows up in up to four orientations.")]
@@ -136,11 +144,49 @@ public class DungeonGenerator : MonoBehaviour
         return roomList.FirstOrDefault(room => room.Position == position);
     }
 
+    /// <summary>The room the player is in.</summary>
+    public DungeonRoom CurrentRoom => currentRoom;
+
+    /// <summary>
+    /// Map fast-travel: moves the player straight to a cleared room (the player arrives at its south side).
+    /// Refused during a fight, or for a room that isn't cleared. Returns whether the player moved; on success
+    /// Fast Travelled is raised with the room's position. Reached from the map through Fast Travel Requested.
+    /// </summary>
+    public bool TeleportTo(Vector2 position)
+    {
+        DungeonRoom target = FindRoomAtPosition(position);
+        if (target == null || target == currentRoom || !target.IsSafe) return false;
+        if (combatState.InCombat || (currentRoom != null && !currentRoom.IsSafe)) return false;
+        roomChanged.Raise();
+        LoadRoom(target, Direction.None);
+        if (fastTravelled) fastTravelled.Raise(position);
+        return true;
+    }
+
+    void OnEnable()
+    {
+        if (fastTravelRequested) fastTravelRequested.Subscribe(TeleportOnRequest);
+    }
+
+    void OnDisable()
+    {
+        if (fastTravelRequested) fastTravelRequested.Unsubscribe(TeleportOnRequest);
+    }
+
+    /// <summary>Fast Travel Requested listener. A refused request (combat, uncleared room) is simply ignored.</summary>
+    void TeleportOnRequest(Vector2 position) => TeleportTo(position);
+
     public void LoadRoom(Direction direction)
     {
-        currentRoom = FindRoomAtPosition(currentRoom.Position + DirectionToVector(direction));
-
         if (currentRoom == null) return;
+        LoadRoom(FindRoomAtPosition(currentRoom.Position + DirectionToVector(direction)), direction);
+    }
+
+    void LoadRoom(DungeonRoom room, Direction direction)
+    {
+        if (room == null) return;
+        SkillObject.ReleaseLeftBehind();   // zones, summons and projectiles stay with the room they were cast in
+        currentRoom = room;
         onRoomChanged?.Invoke(direction);
         currentEnemyQuota = 0;
         enemyQuota = 0;
@@ -206,7 +252,7 @@ public class DungeonGenerator : MonoBehaviour
         }
 
         if (currentRoom.IsSafe) return;
-        EventManager.OnCombatStarted.Invoke();
+        combatState.StartCombat();
     }
 
     static List<TileInfo> ExitTiles(DungeonRoomLayout layout, Direction direction) => direction switch
@@ -224,7 +270,7 @@ public class DungeonGenerator : MonoBehaviour
         if (currentEnemyQuota < enemyQuota) return;
         currentRoom.IsSafe = true;
         onRoomCleared?.Invoke();
-        EventManager.OnCombatEnded.Invoke();
+        combatState.EndCombat();
     }
 
     public void IncrementEnemyQuota()

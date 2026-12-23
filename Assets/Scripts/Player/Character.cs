@@ -12,7 +12,7 @@ public abstract class Character : MonoBehaviour
 {
     [SerializeField] string characterName = "Knight";
     [SerializeField] [TextArea(1, 5)] string description;
-    [Tooltip("Base stats before equipment. Stats not listed use the defaults in Character.DefaultStats.")]
+    [Tooltip("Base stats before equipment. Stats not listed start at their default value (StatSO.DefaultValue).")]
     [SerializeField] List<StatValue> baseStats = new ();
     [Tooltip("How strong this character's dash is (1 = normal). Scales Vanish's damage and cooldown.")]
     [SerializeField] float dashStrength = 1;
@@ -23,7 +23,8 @@ public abstract class Character : MonoBehaviour
     [Tooltip("Speed of the attack animations (1 = as authored).")]
     [SerializeField] float attackSpeed = 1;
     [SerializeField] float knockback;
-    [SerializeField] Element element;
+    [Tooltip("Element of the light attack. Empty = untyped.")]
+    [SerializeField] ElementSO element;
     [Tooltip("Mouse: the weapon points at the cursor. Static: it only flips left/right.")]
     [SerializeField] WeaponHoldStyle weaponHoldStyle = WeaponHoldStyle.Mouse;
     [Tooltip("The light-attack combo, in order. Each step's animation name, damage and stagger.")]
@@ -39,7 +40,7 @@ public abstract class Character : MonoBehaviour
     public Sprite WeaponSprite => weaponSprite;
     public float AttackSpeed => attackSpeed;
     public float Knockback => knockback;
-    public Element Element => element;
+    public ElementSO Element => element;
     public WeaponHoldStyle WeaponHoldStyle => weaponHoldStyle;
     public AttackSequenceData[] AttackCombo => attackCombo;
     protected Player Player => player ? player : player = GetComponentInParent<Player>();
@@ -57,62 +58,35 @@ public abstract class Character : MonoBehaviour
     /// <summary>The attack animation's DealDamage event: hit whatever combo step <paramref name="index"/> reaches.</summary>
     public abstract void AttackHit(WeaponParent weapon, int index, Vector2 mousePosition);
 
-    /// <summary>This character's base stats: the defaults, overridden by the list on the prefab.</summary>
-    public Dictionary<PlayerStat, float> BuildStats()
+    /// <summary>This character's base stats: every stat's default, overridden by the list on the prefab.</summary>
+    public Dictionary<StatSO, float> BuildStats(StatRegistrySO registry)
     {
-        Dictionary<PlayerStat, float> stats = DefaultStats();
+        if (!registry) throw new ArgumentNullException(nameof(registry));
+        Dictionary<StatSO, float> stats = registry.DefaultValues();
         foreach (StatValue entry in baseStats)
-            if (entry.stat != PlayerStat.None) stats[entry.stat] = entry.value;
+            if (entry.stat) stats[entry.stat] = entry.value;
         return stats;
     }
 
-    /// <summary>
-    /// The base stats every character starts from (these were the Player's built-in stats before characters existed).
-    /// </summary>
-    public static Dictionary<PlayerStat, float> DefaultStats() => new ()
+    /// <summary>Fills the stat list with every stat at its default value, for a new character prefab.</summary>
+    public void ResetStatsToDefaults(StatRegistrySO registry)
     {
-        { PlayerStat.Attack, 10 },
-        { PlayerStat.Magic, 10 },
-        { PlayerStat.Defense, 1 },
-        { PlayerStat.Health, 100 },
-        { PlayerStat.Mana, 100 },
-        { PlayerStat.ManaRegen, 5 },
-        { PlayerStat.ReactionAffinity, 10 },
-        { PlayerStat.StaggerMultiplier, 1 },
-        { PlayerStat.DefensePenetration, 0 },
-        { PlayerStat.PhysicalDamageBonus, 0 },
-        { PlayerStat.FireDamageBonus, 0 },
-        { PlayerStat.WaterDamageBonus, 0 },
-        { PlayerStat.WindDamageBonus, 0 },
-        { PlayerStat.EarthDamageBonus, 0 },
-        { PlayerStat.LightningDamageBonus, 0 },
-        { PlayerStat.NatureDamageBonus, 0 },
-        { PlayerStat.IceDamageBonus, 0 },
-        { PlayerStat.MoveSpeed, 0 },
-        { PlayerStat.AttackSpeed, 0 },
-        { PlayerStat.DamageBonus, 0 },
-        { PlayerStat.PhysicalProtection, 0 },
-        { PlayerStat.MagicProtection, 0 },
-        { PlayerStat.TurnTime, 0 }
-    };
-
-    /// <summary>Fills the stat list with every default stat, for a new character prefab.</summary>
-    public void ResetStatsToDefaults()
-    {
+        if (!registry) throw new ArgumentNullException(nameof(registry));
         baseStats.Clear();
-        foreach (KeyValuePair<PlayerStat, float> pair in DefaultStats()) baseStats.Add(new StatValue(pair.Key, pair.Value));
+        foreach (KeyValuePair<StatSO, float> pair in registry.DefaultValues()) baseStats.Add(new StatValue(pair.Key, pair.Value));
     }
 }
 
 public enum WeaponHoldStyle { Static, Mouse }
 
+/// <summary>One base stat on a character prefab: which stat and its value (a fraction for percentage stats).</summary>
 [Serializable]
 public struct StatValue
 {
-    public PlayerStat stat;
+    public StatSO stat;
     public float value;
 
-    public StatValue(PlayerStat stat, float value)
+    public StatValue(StatSO stat, float value)
     {
         this.stat = stat;
         this.value = value;

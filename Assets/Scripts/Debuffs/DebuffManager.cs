@@ -89,7 +89,7 @@ public class DebuffManager : MonoBehaviour, IHitModifier
         return true;
     }
 
-    class RunningDebuff { public Coroutine routine; public object state; public float strength, endTime; }
+    class RunningDebuff { public Coroutine routine; public object state; public float strength, endTime, potency = 1; }
     readonly Dictionary<Debuff, List<RunningDebuff>> running = new ();
 
     IEnumerator DebuffCoroutine(Debuff debuff, float duration, float strength, RunningDebuff entry)
@@ -99,7 +99,7 @@ public class DebuffManager : MonoBehaviour, IHitModifier
         // The stack was already counted in InflictDebuff; just report it.
         onDebuffsUpdated?.Invoke(debuff, stackCounts[debuff]);
         entry.state = debuff.Apply(strength, this);
-        yield return debuff.DebuffCoroutine(duration, strength, this);
+        yield return debuff.DebuffCoroutine(duration, strength, entry.potency, this);
         debuff.Undo(entry.state, this);
 
         if (running.TryGetValue(debuff, out List<RunningDebuff> list)) list.Remove(entry);
@@ -119,6 +119,24 @@ public class DebuffManager : MonoBehaviour, IHitModifier
     public void Uninitialize()
     {
         onDebuffsUpdated?.RemoveAllListeners();
+    }
+
+    /// <summary>Removes one listener added with Initialize, leaving any others (a boss bar, say) in place.</summary>
+    public void Uninitialize(UnityAction<Debuff, int> onDebuffUpdatedListener)
+    {
+        if (onDebuffUpdatedListener is null) throw new ArgumentNullException(nameof(onDebuffUpdatedListener));
+        onDebuffsUpdated?.RemoveListener(onDebuffUpdatedListener);
+    }
+
+    /// <summary>
+    /// Disabling (or destroying) the object stops its coroutines, so running debuffs would never reach their
+    /// end and their icons would stay up. End them properly instead: undo each, and report 0 stacks.
+    /// </summary>
+    void OnDisable()
+    {
+        if (stackCounts == null || stackCounts.Count == 0) return;
+        try { ClearDebuffs(); }
+        catch (MissingReferenceException) { }   // scene teardown: what an Undo would touch may already be gone
     }
 
     /// <summary>Stacks currently running for this debuff.</summary>
@@ -161,9 +179,15 @@ public class DebuffManager : MonoBehaviour, IHitModifier
         foreach (Debuff debuff in new List<Debuff>(stackCounts.Keys)) RemoveDebuff(debuff);
     }
 
-    public void InflictDebuff(Debuff debuff, float duration, float strength)
+    /// <summary>
+    /// Adds one stack. <paramref name="potency"/> is the inflictor's disruption potency (Player.PotencyOf):
+    /// above 1 it strengthens elemental statuses, each in its own way (Debuff.Disrupt).
+    /// </summary>
+    public void InflictDebuff(Debuff debuff, float duration, float strength, float potency = 1)
     {
         if (!debuff) return;
+        if (potency <= 0) throw new ArgumentOutOfRangeException(nameof(potency));
+        if (!Mathf.Approximately(potency, 1)) debuff.Disrupt(ref duration, ref strength, potency);
         if (stackCounts.ContainsKey(debuff))
         {
             if (stackCounts[debuff] >= debuff.MaxStackCount) return;
@@ -173,7 +197,7 @@ public class DebuffManager : MonoBehaviour, IHitModifier
         {
             stackCounts.Add(debuff, 1);
         }
-        RunningDebuff entry = new () { strength = strength, endTime = Time.time + duration };
+        RunningDebuff entry = new () { strength = strength, endTime = Time.time + duration, potency = potency };
         if (!running.TryGetValue(debuff, out List<RunningDebuff> list)) running[debuff] = list = new ();
         list.Add(entry);
         entry.routine = StartCoroutine(DebuffCoroutine(debuff, duration, strength, entry));

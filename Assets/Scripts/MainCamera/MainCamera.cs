@@ -7,6 +7,8 @@ using UnityEngine.UI;
 
 public class MainCamera : MonoBehaviour
 {
+    [Tooltip("Glides the camera to the new room (ScriptableObjects/Events/RoomChanged).")]
+    [SerializeField] VoidEventChannelSO roomChanged;
     [SerializeField] Transform target;
     [SerializeField] GameObject deathScreen;
     [SerializeField] Vector3 offset;
@@ -32,14 +34,14 @@ public class MainCamera : MonoBehaviour
 
     void OnDestroy()
     {
-        EventManager.OnRoomChanged.RemoveListener(MoveCameraNonlinear);
+        if (roomChanged) roomChanged.Unsubscribe(MoveCameraNonlinear);
         if (Instance == this) Instance = null;
     }
 
     // Start is called before the first frame update
     void Start()
     {
-        EventManager.OnRoomChanged.AddListener(MoveCameraNonlinear);
+        roomChanged.Subscribe(MoveCameraNonlinear);
 
         velocity = Vector3.zero;
     }

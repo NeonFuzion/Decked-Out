@@ -14,35 +14,36 @@ public class WhirlwindSO : SkillTomeSO
     [SerializeField] float damageBuff = 0.1f;
     [SerializeField] bool timerTicks = true;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.TornadoForms:
-                SkillObject t = SpawnObject(sm, tornado, FrontOfSelf(sm, distance), 0, duration);
-                t.Kind = "tornado";
-                t.Radius = radius;
-                if (timerTicks) t.Repeat(SkillEvents.Tick, tickInterval);
+                SkillObject tornadoObject = SpawnObject(skillManager, tornado, FrontOfSelf(skillManager, distance), 0, duration);
+                tornadoObject.IsSummon = true;   // its hits use the Summon Damage Bonus stat
+                tornadoObject.Kind = "tornado";
+                tornadoObject.Radius = radius;
+                if (timerTicks) tornadoObject.Repeat(SkillEvents.Tick, tickInterval);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
-    public override void HandleObjectEvent(SkillObject t, string eventName)
+    public override void HandleObjectEvent(SkillObject tornadoObject, string eventName)
     {
-        if (t is null) throw new System.ArgumentNullException(nameof(t));
-        if (eventName != SkillEvents.Tick) { base.HandleObjectEvent(t, eventName); return; }
-        SkillManager sm = t.Caster;
-        if (!sm) return;
+        if (tornadoObject is null) throw new System.ArgumentNullException(nameof(tornadoObject));
+        if (eventName != SkillEvents.Tick) { base.HandleObjectEvent(tornadoObject, eventName); return; }
+        SkillManager skillManager = tornadoObject.Caster;
+        if (!skillManager) return;
 
-        Pull(Targets.Circle(t.Position, pullRadius, sm.transform), t.Position, pullForce);
-        Hit(t, t.TargetsInside(), HitData(0));
-        if (Vector2.Distance(sm.Position, t.Position) <= radius) Buff(sm, PlayerStat.DamageBonus, damageBuff, tickInterval);
+        Pull(Targets.Circle(tornadoObject.Position, pullRadius, skillManager.transform), tornadoObject.Position, pullForce);
+        Hit(tornadoObject, tornadoObject.TargetsInside(), HitData(0));
+        if (Vector2.Distance(skillManager.Position, tornadoObject.Position) <= radius) Buff(skillManager, skillManager.Player.Stats.DamageBonus, damageBuff, tickInterval);
     }
 }

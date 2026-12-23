@@ -20,8 +20,8 @@ MonoBehaviour:
   cooldown: 10
   charges: 1
   combatResource: 1
-  element: 4
-  spriteElement: 4
+  element: {fileID: 11400000, guid: 6bb2165bbdcb4e8b9cc283cae9b933be, type: 2}
+  spriteElement: {fileID: 11400000, guid: 6bb2165bbdcb4e8b9cc283cae9b933be, type: 2}
   attackType: 0
   damageStaggerPairs:
   - damage: 8
@@ -39,8 +39,8 @@ MonoBehaviour:
   smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   earthArmor: {fileID: 7526688555297291577, guid: c25ee2fb45f5ee14699421d4be6abeda, type: 3}
   burstClip: FortifyBurst
-  duration: 8
-  defenseBonus: 1
+  duration: 5
+  defenseBonus: 1.75
   moveSpeedPenalty: -0.5
   burstRadius: 3
   upgradeA: 0
@@ -49,3 +49,4 @@ MonoBehaviour:
   upgradeB: 0
   earlyRadiusBonus: 1.5
   earlyStaggerBonus: 1.5
+  buffIcon: {fileID: 21300000, guid: c0bd4bfca61c457197f687341235ebac, type: 3}

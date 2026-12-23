@@ -20,8 +20,8 @@ MonoBehaviour:
   cooldown: 6
   charges: 1
   combatResource: 1
-  element: 1
-  spriteElement: 1
+  element: {fileID: 11400000, guid: 2bb434c83e7c4f799f1953fd330213c7, type: 2}
+  spriteElement: {fileID: 11400000, guid: 2bb434c83e7c4f799f1953fd330213c7, type: 2}
   attackType: 0
   damageStaggerPairs:
   - damage: 8

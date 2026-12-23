@@ -10,20 +10,20 @@ public class RecycleSO : SkillTomeSO
 {
     [Range(0, 1)] [SerializeField] float manaShare = 0.5f, cooldownReduction = 0.5f;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.EnergyReturned:
-                sm.Player.ConsumeResource(CombatResource.Mana, sm.Player.CurrentMana * manaShare);
-                ReduceCooldowns(sm, cooldownReduction);
+                skillManager.Player.ConsumeResource(CombatResource.Mana, skillManager.Player.CurrentMana * manaShare);
+                ReduceCooldowns(skillManager, cooldownReduction);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }

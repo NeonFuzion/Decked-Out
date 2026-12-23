@@ -3,12 +3,16 @@ using UnityEngine;
 
 /// <summary>
 /// Impale (Ice, Physical, Melee): impale a nearby target with a large ice crystal, slowing it and dealing high stagger.
+/// Disruption Attack: Dampened targets freeze solid: they lose Dampened and are Immobilized (longer with Disruption Affinity).
 /// Damage Stagger Pairs: [0] hit (damage Med, stagger High, debuff Slowed), [1] upgrade B kick (extra damage, knockback High).
 /// Clip ImpaleCast: CrystalForms, CrystalPierces, (upgrade B: Kick), Recovery.
 /// </summary>
 [CreateAssetMenu(menuName = "SkillTome/Ice/Impale")]
-public class ImpaleSO : SkillTomeSO
+public class ImpaleSO : DisruptionAttackSO
 {
+    [SerializeField] Debuff dampened, immobilized;
+    [Tooltip("Seconds a Dampened target stays frozen (Immobilized), scaled by Disruption Affinity.")]
+    [SerializeField] float freezeDuration = 1.5f;
     [SerializeField] float range = 4f, ringRadius = 3f, crystalLifetime = 1f;
     [SerializeField] GameObject iceCrystal;
     [Tooltip("Upgrade A: impale every target in a ring around you.")]
@@ -18,33 +22,42 @@ public class ImpaleSO : SkillTomeSO
 
     const string TargetsKey = "targets";
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.CrystalForms:
                 List<Collider2D> targets = upgradeA
-                    ? Targets.Ring(sm.Position, ringRadius * 0.5f, ringRadius * 1.2f, sm.transform)
-                    : Targets.Nearest(sm.Position, 1, range, sm.transform);
-                sm.Set(TargetsKey, targets);
-                foreach (Collider2D t in targets) SpawnVisual(sm, iceCrystal, t.transform.position, 0, crystalLifetime);
+                    ? Targets.Ring(skillManager.Position, ringRadius * 0.5f, ringRadius * 1.2f, skillManager.transform)
+                    : Targets.Nearest(skillManager.Position, 1, range, skillManager.transform);
+                skillManager.Set(TargetsKey, targets);
+                foreach (Collider2D target in targets) SpawnVisual(skillManager, iceCrystal, target.transform.position, 0, crystalLifetime);
                 break;
 
             case SkillEvents.CrystalPierces:
-                Hit(sm, sm.Get<List<Collider2D>>(TargetsKey), HitData(0));
+                List<Collider2D> pierced = skillManager.Get<List<Collider2D>>(TargetsKey);
+                Hit(skillManager, pierced, HitData(0));
+                if (pierced != null && immobilized)
+                    foreach (Collider2D target in pierced)
+                    {
+                        if (!Has(target, dampened)) continue;
+                        DebuffManager statuses = StatusesOf(target);
+                        statuses.RemoveDebuff(dampened);
+                        statuses.InflictDebuff(immobilized, Disrupt(skillManager, freezeDuration), 0);
+                    }
                 break;
 
             case SkillEvents.Kick:
-                if (upgradeB) Hit(sm, sm.Get<List<Collider2D>>(TargetsKey), HitData(1));
+                if (upgradeB) Hit(skillManager, skillManager.Get<List<Collider2D>>(TargetsKey), HitData(1));
                 break;
 
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
 
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }

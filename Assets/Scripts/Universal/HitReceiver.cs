@@ -25,6 +25,7 @@ public class HitReceiver : MonoBehaviour
     Stagger stagger;
     Movement movement;
     DebuffManager debuffManager;
+    Enemy enemy;
     readonly List<IHitModifier> modifiers = new ();
 
     /// <summary>Raised after a hit is applied (not while invincible), with what it did. The "on damage taken" hook.</summary>
@@ -44,6 +45,7 @@ public class HitReceiver : MonoBehaviour
         stagger = GetComponent<Stagger>();
         movement = GetComponent<Movement>();
         debuffManager = GetComponent<DebuffManager>();
+        enemy = GetComponent<Enemy>();
     }
 
     /// <summary>
@@ -78,6 +80,13 @@ public class HitReceiver : MonoBehaviour
         foreach (IHitModifier modifier in modifiers)
             if (!modifier.ModifyIncoming(ref data)) return default;
 
+        // A staggered or stunned enemy takes extra damage from the player, scaled by their Stagger Multiplier.
+        if (enemy && enemy.IsStaggered && !(health && health.IsDead))
+        {
+            float multiplier = Player.StaggerMultiplierOf(data.Attacker);
+            if (!Mathf.Approximately(multiplier, 1)) data = data.WithDamage(Mathf.RoundToInt(data.Damage * multiplier));
+        }
+
         if (health)
         {
             if (health.IsDead) return default;   // dying: its bar is draining, ignore further hits
@@ -94,11 +103,12 @@ public class HitReceiver : MonoBehaviour
             killed = wasAlive && health.HP <= 0;
         }
 
-        if (stagger) stagger.TakeStagger(data.Stagger, data.Origin);
+        if (stagger) stagger.TakeStagger(data.Stagger, data.Origin, data.Attacker);
         if (movement) movement.ApplyKnockback(data.Origin, data.Knockback);
 
         DebuffData debuff = data.DebuffData;
-        if (debuffManager && debuff.Debuff) debuffManager.InflictDebuff(debuff.Debuff, debuff.Duration, debuff.Strength);
+        if (debuffManager && debuff.Debuff)
+            debuffManager.InflictDebuff(debuff.Debuff, debuff.Duration, debuff.Strength, Player.PotencyOf(data.Attacker));
 
         HitResult result = new (1, damageDealt, killed ? 1 : 0);
         Hit?.Invoke(data);

@@ -8,6 +8,8 @@ using UnityEngine.InputSystem;
 
 public class HotbarManager : MonoBehaviour
 {
+    [Tooltip("Refreshes the hotbar and skill bar from the inventory (ScriptableObjects/Events/InventoryUpdated).")]
+    [SerializeField] VoidEventChannelSO inventoryUpdated;
     [SerializeField] Player player;
     [SerializeField] UnityEvent<int> onActivateSkill, onUseConsumable;
     [Tooltip("Optional: (slot, seconds). Wire to PlayerUI.TriggerSkillCooldown(int, float) so variable cooldowns show their real length.")]
@@ -37,13 +39,13 @@ public class HotbarManager : MonoBehaviour
         for (int i = 0; i < 4; i++) chargeTimers[i] = new List<float>();
         inventory = GetComponent<Inventory>();
         skillManager = GetComponent<SkillManager>();
-        EventManager.OnInventoryUpdated.AddListener(UpdateHotbar);
+        inventoryUpdated.Subscribe(UpdateHotbar);
         UpdateHotbarIndex(0);
     }
 
     void OnDestroy()
     {
-        EventManager.OnInventoryUpdated.RemoveListener(UpdateHotbar);
+        if (inventoryUpdated) inventoryUpdated.Unsubscribe(UpdateHotbar);
     }
 
     void Update()
@@ -83,7 +85,6 @@ public class HotbarManager : MonoBehaviour
 
     void UpdateHotbar()
     {
-        Inventory inventory = Inventory.Instance;
         var previous = (SkillTomeSO[])skillBar.Clone();
         for (int i = 0; i < 4; i++)
         {

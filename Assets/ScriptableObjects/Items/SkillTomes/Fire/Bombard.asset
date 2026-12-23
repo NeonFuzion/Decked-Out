@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: Bombard
   m_EditorClassIdentifier: Assembly-CSharp::BombardSO
   itemName: Bombard
-  description: Summon 3 meteors that strike in a large area, targeting the enemy with the most HP. Applies a lingering burn effect for a few seconds.
+  description: Summon 3 meteors that strike in a large area, targeting the enemy with the most HP. Applies a lingering burn effect for a few seconds. Disruption Attack - Meteors deal bonus damage to Burned enemies.
   sprite: {fileID: -137059578, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
   resourceCost: 30
   cooldown: 3
   charges: 1
   combatResource: 1
-  element: 1
-  spriteElement: 1
+  element: {fileID: 11400000, guid: 2bb434c83e7c4f799f1953fd330213c7, type: 2}
+  spriteElement: {fileID: 11400000, guid: 2bb434c83e7c4f799f1953fd330213c7, type: 2}
   attackType: 1
   damageStaggerPairs:
   - damage: 15
@@ -42,3 +42,5 @@ MonoBehaviour:
   impactRadius: 3
   fallTime: 0.6
   scatter: 1.5
+  burned: {fileID: 11400000, guid: a8e644de62a909640966a7a634f0d3c2, type: 2}
+  stokeBonus: 0.4

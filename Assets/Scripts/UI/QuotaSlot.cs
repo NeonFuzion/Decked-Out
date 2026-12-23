@@ -27,6 +27,6 @@ public class QuotaSlot : Slot
 
     protected override void FocusOnItem()
     {
-        EventManager.OnFocusItem.Invoke(itemStack);
+        if (focusItem) focusItem.Raise(itemStack);
     }
 }

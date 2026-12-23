@@ -111,7 +111,7 @@ public class ArenaTests
         yield return null;
         yield return null;
 
-        HitReceiver.Of(enemy).ReceiveHit(new AttackData(Element.Physical, PlayerPos, 1, 100000, 0));
+        HitReceiver.Of(enemy).ReceiveHit(new AttackData(null, PlayerPos, 1, 100000, 0));
         Assert.IsFalse(enemy.IsStaggered, "staggered on the same frame as the hit");
         yield return new WaitForSeconds(0.1f);
         Assert.IsFalse(enemy.IsStaggered, "staggered before the bar could drain");
@@ -127,12 +127,12 @@ public class ArenaTests
         yield return null;
         yield return null;
 
-        HitReceiver.Of(enemy).ReceiveHit(new AttackData(Element.Physical, PlayerPos, 100000, 0, 0));
+        HitReceiver.Of(enemy).ReceiveHit(new AttackData(null, PlayerPos, 100000, 0, 0));
         Assert.IsTrue(enemy.IsDying, "not dying after a lethal hit");
         yield return new WaitForSeconds(0.1f);
         Assert.IsTrue(enemy, "removed before the bar could drain");
 
-        HitResult late = HitReceiver.Of(enemy).ReceiveHitDetailed(new AttackData(Element.Physical, PlayerPos, 10, 10, 0));
+        HitResult late = HitReceiver.Of(enemy).ReceiveHitDetailed(new AttackData(null, PlayerPos, 10, 10, 0));
         Assert.IsFalse(late.Any, "a dying enemy still took a hit");
 
         yield return new WaitForSeconds(0.6f);

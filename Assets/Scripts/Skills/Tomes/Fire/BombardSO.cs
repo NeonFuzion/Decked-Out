@@ -2,40 +2,46 @@ using UnityEngine;
 
 /// <summary>
 /// Bombard (Fire, Magic, Ranged): meteors strike a large area around the enemy with the most HP, burning it.
+/// Disruption Attack: meteors hit Burned enemies harder (so the first meteor sets up the rest).
 /// Damage Stagger Pairs: [0] impact (damage Med, stagger Med, status Burned).
 /// Clip BombardCast: MeteorCalled (one keyframe per meteor, e.g. 3), Recovery.
 /// </summary>
 [CreateAssetMenu(menuName = "SkillTome/Fire/Bombard")]
-public class BombardSO : SkillTomeSO
+public class BombardSO : DisruptionAttackSO
 {
     [SerializeField] GameObject meteor;
+    [SerializeField] Debuff burned;
+    [Tooltip("Bonus damage against Burned enemies (0.4 = +40%), scaled by Disruption Affinity.")]
+    [SerializeField] float stokeBonus = 0.4f;
     [SerializeField] float targetRange = 12f, impactRadius = 3f, fallTime = 0.6f, scatter = 1.5f;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.MeteorCalled:
-                Collider2D target = Targets.HighestHP(sm.Position, targetRange, sm.transform);
-                Vector2 pos = (target ? (Vector2)target.transform.position : sm.AimPoint) + Random.insideUnitCircle * scatter;
-                SkillObject m = SpawnObject(sm, meteor, pos, 0, fallTime);
-                m.Kind = "meteor";
+                Collider2D target = Targets.HighestHP(skillManager.Position, targetRange, skillManager.transform);
+                Vector2 position = (target ? (Vector2)target.transform.position : skillManager.AimPoint) + Random.insideUnitCircle * scatter;
+                SkillObject meteorObject = SpawnObject(skillManager, meteor, position, 0, fallTime);
+                meteorObject.Kind = "meteor";
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
     /// <summary>The meteor lands when its fall time runs out.</summary>
-    public override void OnObjectExpired(SkillObject m)
+    public override void OnObjectExpired(SkillObject meteorObject)
     {
-        if (m is null) throw new System.ArgumentNullException(nameof(m));
-        Hit(m, Targets.Circle(m.Position, impactRadius, m.Caster ? m.Caster.transform : null), HitData(0));
-        m.Release();
+        if (meteorObject is null) throw new System.ArgumentNullException(nameof(meteorObject));
+        if (meteorObject.Caster)
+            foreach (Collider2D target in Targets.Circle(meteorObject.Position, impactRadius, meteorObject.Caster.transform))
+                Hit(meteorObject, target, WithReaction(meteorObject.Caster, HitData(0), Has(target, burned) ? stokeBonus : 0));
+        meteorObject.Release();
     }
 }

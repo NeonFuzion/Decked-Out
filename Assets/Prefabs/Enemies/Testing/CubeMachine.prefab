@@ -34,7 +34,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1653836769880208359
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -91,6 +91,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1 &7438234049189002647
 GameObject:
   m_ObjectHideFlags: 0
@@ -125,7 +126,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 120}
 --- !u!212 &2932999315572610898
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -182,6 +183,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1 &7673020315609656095
 GameObject:
   m_ObjectHideFlags: 0
@@ -216,7 +218,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -120}
 --- !u!212 &6389817176975221959
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -273,6 +275,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1 &8121270163122483361
 GameObject:
   m_ObjectHideFlags: 0
@@ -319,7 +322,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &3451806123758886160
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -376,6 +379,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!95 &2313024853081663727
 Animator:
   serializedVersion: 7
@@ -501,11 +505,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76f79341e74fef744a130bd7dcd60177, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  healingMultiplier: 1
   hp: 115
-  maxHp: 115
   def: 10
-  knockbackResistance: 0.35
+  defenseConstant: 50
   invincible: 0
+  prefabDmgObj: {fileID: 1411201924886030582, guid: 2738ed096446142479ac7a5c9cbf3fe0, type: 3}
+  prefabHitEffect: {fileID: 5432257962816510117, guid: dcfd8fb1acbf42e43b00ff9f2236ca6a, type: 3}
   onDeath:
     m_PersistentCalls:
       m_Calls:
@@ -548,11 +554,12 @@ MonoBehaviour:
   onHit:
     m_PersistentCalls:
       m_Calls: []
-  prefabDmgObj: {fileID: 1411201924886030582, guid: 2738ed096446142479ac7a5c9cbf3fe0, type: 3}
-  prefabHitEffect: {fileID: 5432257962816510117, guid: dcfd8fb1acbf42e43b00ff9f2236ca6a, type: 3}
-  prefabHealth: {fileID: 0}
-  healthBarTarget: {fileID: 0}
-  existingHealthBar: {fileID: 0}
+  onHealthChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  onShieldChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &6134396630104736522
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -566,9 +573,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   attack: 23
-  movementSpeed: 5
   detectDistance: 7
-  animator: {fileID: 2313024853081663727}
+  knockback: 0
+  staggerDefenseMultiplier: 0.5
+  deathDelay: 0.3
+  isBoss: 0
+  blindedDetectionMultiplier: 0.3
+  barTarget: {fileID: 0}
+  attackElement: {fileID: 11400000, guid: 2bb434c83e7c4f799f1953fd330213c7, type: 2}
+  statusBarChannel: {fileID: 11400000, guid: 9783f6d1355f4e42adf0a692a78ffd4f, type: 2}
   firingDistance: 6
   laser: {fileID: 2123333649283610715}
 --- !u!114 &-2732641929997468365
@@ -586,8 +599,15 @@ MonoBehaviour:
   maxStaggerPoints: 100
   staggerDamage: 10
   stunDuration: 2
+  staggerMultiplier: 1
+  breakDelay: 0.3
   animator: {fileID: 1588712010386177424}
-  staggerBar: {fileID: 0}
+  onStaggerDamageTaken:
+    m_PersistentCalls:
+      m_Calls: []
+  onStaggered:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &8717145214605688304
 GameObject:
   m_ObjectHideFlags: 0

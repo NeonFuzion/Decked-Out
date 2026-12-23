@@ -26,6 +26,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1946302905263789480}
+  serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 1}
@@ -88,6 +89,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f81cab37e8e32f84c8bc99582c48e59f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DragAndDrop
+  pickupItem: {fileID: 11400000, guid: 2fadb3fe658e48bf9a895579db36482e, type: 2}
+  dropItem: {fileID: 11400000, guid: f89c5f2fd4754685a289a271566f81cd, type: 2}
   onStartDrag:
     m_PersistentCalls:
       m_Calls:
@@ -130,6 +133,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2312516698259979810}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -192,6 +196,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4806529171523812403}
+  serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 1}
@@ -268,6 +273,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7623929655716398588}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -332,10 +338,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9001113b5ff178044acb776544584457, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemSlot
+  focusItem: {fileID: 11400000, guid: fb307d0a74084319826dce1feff69d30, type: 2}
+  unfocusItem: {fileID: 11400000, guid: 1dc40b1619e44e8c975415c813ce868d, type: 2}
   amountText: {fileID: 0}
   backgroundImage: {fileID: 2987539017858288884}
   image: {fileID: 2317162592490477762}
   emptyImage: {fileID: 4806529171523812403}
+  dropItem: {fileID: 11400000, guid: f89c5f2fd4754685a289a271566f81cd, type: 2}
   onSetData:
     m_PersistentCalls:
       m_Calls:

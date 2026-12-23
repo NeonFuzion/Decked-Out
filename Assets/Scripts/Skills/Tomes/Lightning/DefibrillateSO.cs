@@ -14,33 +14,33 @@ public class DefibrillateSO : SkillTomeSO
 
     public override bool UsableWhileStunned => true;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.Shock:
-                SpawnVisual(sm, shockEffect, sm.Position, 0, 0.5f);
-                if (sm.TryGetComponent(out Health health)) health.LoseHealth(Mathf.RoundToInt(health.HP * healthCost));
+                SpawnVisual(skillManager, shockEffect, skillManager.Position, 0, 0.5f);
+                if (skillManager.TryGetComponent(out Health health)) health.LoseHealth(Mathf.RoundToInt(health.HP * healthCost));
 
-                DebuffManager debuffs = sm.Player.DebuffManager;
+                DebuffManager debuffs = skillManager.Player.DebuffManager;
                 if (debuffs && debuffs.IsStunned)
                 {
-                    foreach (Debuff d in new List<Debuff>(debuffs.ActiveDebuffs))
-                        if (d is ControlDebuff control && control.Effect == ControlEffect.Stunned) debuffs.RemoveDebuff(d);
-                    Buff(sm, PlayerStat.MoveSpeed, moveSpeedBonus, moveSpeedDuration);
+                    foreach (Debuff debuff in new List<Debuff>(debuffs.ActiveDebuffs))
+                        if (debuff is ControlDebuff control && control.Effect == ControlEffect.Stunned) debuffs.RemoveDebuff(debuff);
+                    Buff(skillManager, skillManager.Player.Stats.MoveSpeed, moveSpeedBonus, moveSpeedDuration);
                 }
                 else
                 {
                     if (debuffs) debuffs.ClearDebuffs();
-                    ReduceCooldowns(sm, cooldownReduction);
+                    ReduceCooldowns(skillManager, cooldownReduction);
                 }
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }

@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: Earthquake
   m_EditorClassIdentifier: Assembly-CSharp::EarthquakeSO
   itemName: Earthquake
-  description: Create a fissure in front of you, damaging enemies in a line.
+  description: Create a fissure in front of you, damaging enemies in a line. Disruption Attack - Slowed enemies take bonus damage and stagger.
   sprite: {fileID: -472735285, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
   resourceCost: 30
   cooldown: 6
   charges: 1
   combatResource: 1
-  element: 4
-  spriteElement: 4
+  element: {fileID: 11400000, guid: 6bb2165bbdcb4e8b9cc283cae9b933be, type: 2}
+  spriteElement: {fileID: 11400000, guid: 6bb2165bbdcb4e8b9cc283cae9b933be, type: 2}
   attackType: 1
   damageStaggerPairs:
   - damage: 15
@@ -41,3 +41,5 @@ MonoBehaviour:
   length: 6
   width: 1.5
   fissureLifetime: 1.5
+  slowed: {fileID: 11400000, guid: c6ff8d664da7f7b4dadf1f46b1051f1e, type: 2}
+  toppleBonus: 0.5

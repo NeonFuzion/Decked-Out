@@ -13,6 +13,8 @@ using UnityEngine.Events;
 /// </summary>
 public class BossSpawner : RoomObject
 {
+    [Tooltip("Plays the boss intro when the room's fight starts (ScriptableObjects/Events/CombatState).")]
+    [SerializeField] CombatStateSO combatState;
     [Header("Boss")]
     [SerializeField] GameObject bossPrefab;
     [Tooltip("Name on the health bar. Empty uses the prefab's name, spaced out (SlimeDryad -> Slime Dryad).")]
@@ -77,19 +79,19 @@ public class BossSpawner : RoomObject
 
         dungeonGenerator.IsRoomCleared = false;
         dungeonGenerator.IncrementEnemyQuota();
-        EventManager.OnCombatStarted.AddListener(StartIntro);
+        combatState.SubscribeStarted(StartIntro);
     }
 
     void OnDestroy()
     {
-        EventManager.OnCombatStarted.RemoveListener(StartIntro);
+        if (combatState) combatState.UnsubscribeStarted(StartIntro);
         if (IsPlayingIntro) FinishIntro();   // never leave the player locked out
     }
 
     /// <summary>Spawns the boss with its cutscene. Called when the room's combat starts; does nothing a second time.</summary>
     public void StartIntro()
     {
-        EventManager.OnCombatStarted.RemoveListener(StartIntro);
+        if (combatState) combatState.UnsubscribeStarted(StartIntro);
         if (HasSpawned || !bossPrefab) return;
         HasSpawned = true;
         if (spawnerData != null) spawnerData.IsActive = false;

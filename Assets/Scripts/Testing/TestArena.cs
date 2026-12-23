@@ -9,6 +9,8 @@ using UnityEngine;
 /// </summary>
 public class TestArena : MonoBehaviour
 {
+    [Tooltip("Raised after Equip and Unequip so the UI and skill bar refresh (ScriptableObjects/Events/InventoryUpdated).")]
+    [SerializeField] VoidEventChannelSO inventoryUpdated;
     public static TestArena Instance { get; private set; }
 
     [SerializeField] List<SkillTomeSO> skillTomes = new ();
@@ -26,6 +28,8 @@ public class TestArena : MonoBehaviour
     string filter = "";
 
     public Player Player => player ? player : player = FindAnyObjectByType<Player>();
+    /// <summary>The player's Inventory, where Equip and Unequip put skill tomes.</summary>
+    Inventory PlayerInventory => Player ? Player.GetComponent<Inventory>() : null;
     public IReadOnlyList<SkillTomeSO> SkillTomes => skillTomes;
     public IReadOnlyList<GameObject> EnemyPrefabs => enemyPrefabs;
     public IReadOnlyList<Enemy> Spawned => spawned;
@@ -72,23 +76,23 @@ public class TestArena : MonoBehaviour
     /// <summary>Puts a skill in hotbar slot 0-3 (Q, E, R, F), replacing what was there.</summary>
     public void Equip(SkillTomeSO tome, int slot)
     {
-        Inventory inventory = Inventory.Instance;
+        Inventory inventory = PlayerInventory;
         if (!inventory || !tome || slot < 0 || slot > 3) return;
         int index = EquipmentSO.GetEquipmentIndex(tome) + slot;
         inventory.RemoveEquipmentAtIndex(index);
         inventory.AddEquipmentAtIndex(new SkillTome(tome), index, out _, allowDuplicates: true);
         inventory.UpdateInventory();
-        EventManager.OnInventoryUpdated.Invoke();
+        if (inventoryUpdated) inventoryUpdated.Raise();
         ResetCooldowns();
     }
 
     public void Unequip(int slot)
     {
-        Inventory inventory = Inventory.Instance;
+        Inventory inventory = PlayerInventory;
         if (!inventory || slot < 0 || slot > 3) return;
         inventory.RemoveEquipmentAtIndex(4 + slot);
         inventory.UpdateInventory();
-        EventManager.OnInventoryUpdated.Invoke();
+        if (inventoryUpdated) inventoryUpdated.Raise();
     }
 
     /// <summary>Spawns an enemy; it is frozen if Freeze Enemies is on.</summary>
@@ -129,7 +133,7 @@ public class TestArena : MonoBehaviour
         foreach (Enemy enemy in spawned.ToArray())
         {
             if (!enemy || enemy.IsDying || !enemy.TryGetComponent(out Health health)) continue;
-            HitReceiver.Of(enemy)?.ReceiveHit(new AttackData(Element.Physical, enemy.transform.position, health.HP * 100 + 1000, 0, 0));
+            HitReceiver.Of(enemy)?.ReceiveHit(new AttackData(null, enemy.transform.position, health.HP * 100 + 1000, 0, 0));
         }
     }
 

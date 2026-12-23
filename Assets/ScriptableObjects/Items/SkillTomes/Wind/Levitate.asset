@@ -20,8 +20,8 @@ MonoBehaviour:
   cooldown: 8
   charges: 1
   combatResource: 1
-  element: 3
-  spriteElement: 3
+  element: {fileID: 11400000, guid: f349c16ad1bb48b4a3925564e1154a6e, type: 2}
+  spriteElement: {fileID: 11400000, guid: f349c16ad1bb48b4a3925564e1154a6e, type: 2}
   attackType: 1
   damageStaggerPairs:
   - damage: 8
@@ -39,7 +39,9 @@ MonoBehaviour:
   smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   loopClip: LevitateLoop
   endClip: LevitateEnd
-  maxDuration: 6
+  maxDuration: 3.5
   manaPerTick: 2
   tickRadius: 1.2
   minimumCooldown: 2
+  flightSpeedBonus: 0.6
+  buffIcon: {fileID: 21300000, guid: 0749597ee1e240d49caae0d625bfa8dc, type: 3}

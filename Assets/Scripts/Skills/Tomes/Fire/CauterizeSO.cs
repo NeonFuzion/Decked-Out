@@ -33,56 +33,56 @@ public class CauterizeSO : SkillTomeSO
     [SerializeField] float smokeOffset = 0.8f;
     [SerializeField] float swordLinger = 0.3f;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.Stab:
-                float manaShare = sm.Player.MaxMana > 0 ? sm.Player.CurrentMana / sm.Player.MaxMana : 0;
+                float manaShare = skillManager.Player.MaxMana > 0 ? skillManager.Player.CurrentMana / skillManager.Player.MaxMana : 0;
                 float multiplier = Mathf.Lerp(1, fullManaMultiplier, manaShare);
-                Lunge(sm, multiplier);
+                Lunge(skillManager, multiplier);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
-    void Lunge(SkillManager sm, float multiplier)
+    void Lunge(SkillManager skillManager, float multiplier)
     {
-        List<Collider2D> nearest = Targets.Nearest(sm.Position, 1, lungeRange, sm.transform);
+        List<Collider2D> nearest = Targets.Nearest(skillManager.Position, 1, lungeRange, skillManager.transform);
         Collider2D target = nearest.Count > 0 ? nearest[0] : null;
         if (!target)
         {
             // Nothing to burn: the blade sputters out in a puff of smoke.
-            SpawnSmoke(sm, sm.Position + sm.AimDirection * smokeOffset);
+            SpawnSmoke(skillManager, skillManager.Position + skillManager.AimDirection * smokeOffset);
             return;
         }
 
-        Vector2 toTarget = (Vector2)target.bounds.center - sm.Position;
-        Vector2 direction = toTarget.sqrMagnitude > 0.0001f ? toTarget.normalized : sm.AimDirection;
+        Vector2 toTarget = (Vector2)target.bounds.center - skillManager.Position;
+        Vector2 direction = toTarget.sqrMagnitude > 0.0001f ? toTarget.normalized : skillManager.AimDirection;
         Vector2 strikePoint = target.bounds.center;
 
         // The sword is drawn pointing at the target and moves with the player through the lunge.
-        SkillObject sword = SpawnObject(sm, fireSword, sm.Position, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg, lungeTime + swordLinger);
+        SkillObject sword = SpawnObject(skillManager, fireSword, skillManager.Position, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg, lungeTime + swordLinger);
         sword.IsVisualOnly = true;
         sword.FollowCaster = true;
         sword.Direction = direction;
 
         Vector2 stop = strikePoint - direction * stopDistance;
-        if (Vector2.Dot(stop - sm.Position, direction) > 0.1f)
-            sm.DashTo(stop, lungeTime, 0.6f, null, () => Strike(sm, target ? (Vector2)target.bounds.center : strikePoint, multiplier));
+        if (Vector2.Dot(stop - skillManager.Position, direction) > 0.1f)
+            skillManager.DashTo(stop, lungeTime, 0.6f, null, () => Strike(skillManager, target ? (Vector2)target.bounds.center : strikePoint, multiplier));
         else
-            Strike(sm, strikePoint, multiplier);   // already in reach
+            Strike(skillManager, strikePoint, multiplier);   // already in reach
     }
 
-    void Strike(SkillManager sm, Vector2 point, float multiplier)
+    void Strike(SkillManager skillManager, Vector2 point, float multiplier)
     {
-        SpawnVisual(sm, explosionEffect, point, 0, 1.2f);
-        Hit(sm, Targets.Nearest(point, targetCount, range, sm.transform), HitData(0).Scaled(multiplier), sm.Position);
+        SpawnVisual(skillManager, explosionEffect, point, 0, 1.2f);
+        Hit(skillManager, Targets.Nearest(point, targetCount, range, skillManager.transform), HitData(0).Scaled(multiplier), skillManager.Position);
     }
 }

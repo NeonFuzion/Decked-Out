@@ -14,6 +14,8 @@ public class TreeSpirit : Enemy
     [Header("Nature Attack")]
     [SerializeField] float natureAttackRange = 8f;
     [SerializeField] GameObject prefabNatureProjectile;
+    [Tooltip("Element of the nature projectiles (the slam uses Attack Element).")]
+    [SerializeField] ElementSO projectileElement;
     [SerializeField] int projectileCount = 3;
     [SerializeField] float projectileSpreadAngle = 25f;
 
@@ -118,10 +120,10 @@ public class TreeSpirit : Enemy
     {
         if (IsStaggered) return;
         slamEffect.Play();
-        foreach (Collider2D col in Physics2D.OverlapCircleAll(transform.position, slamRadius))
+        foreach (Collider2D hitCollider in Physics2D.OverlapCircleAll(transform.position, slamRadius))
         {
-            if (!col.GetComponent<Player>()) continue;
-            DealDamage(col.gameObject, attack, Element.Physical, transform.position, knockback);
+            if (!hitCollider.GetComponent<Player>()) continue;
+            DealDamage(hitCollider.gameObject, new DamageInfo(attack, attackElement, transform.position) { Knockback = knockback });
         }
     }
 
@@ -147,10 +149,10 @@ public class TreeSpirit : Enemy
 
     void DealNatureProjectileDamage(Collider2D[] colliders, Projectile projectile)
     {
-        foreach (Collider2D col in colliders)
+        foreach (Collider2D hitCollider in colliders)
         {
-            if (!col.GetComponent<Player>()) continue;
-            DealDamage(col.gameObject, attack, Element.Nature, projectile.transform.position, ranged: true, attackType: AttackType.Magic);
+            if (!hitCollider.GetComponent<Player>()) continue;
+            DealDamage(hitCollider.gameObject, DamageInfo.RangedMagic(attack, projectileElement, projectile.transform.position));
             Destroy(projectile.gameObject);
             return;
         }
@@ -161,12 +163,12 @@ public class TreeSpirit : Enemy
     {
         if (IsStaggered) return;
         healAuraEffect.Play();
-        foreach (Collider2D col in Physics2D.OverlapCircleAll(transform.position, healRange))
+        foreach (Collider2D nearby in Physics2D.OverlapCircleAll(transform.position, healRange))
         {
-            Enemy enemy = col.GetComponent<Enemy>();
+            Enemy enemy = nearby.GetComponent<Enemy>();
 
             if (!enemy || enemy == this) continue;
-            col.GetComponent<Health>()?.Heal(healAmount);
+            nearby.GetComponent<Health>()?.Heal(healAmount);
         }
         health.Heal(healAmount / 2);
     }
@@ -192,9 +194,9 @@ public class TreeSpirit : Enemy
 
     bool HasNearbyAllies()
     {
-        foreach (Collider2D col in Physics2D.OverlapCircleAll(transform.position, healRange))
+        foreach (Collider2D nearby in Physics2D.OverlapCircleAll(transform.position, healRange))
         {
-            Enemy enemy = col.GetComponent<Enemy>();
+            Enemy enemy = nearby.GetComponent<Enemy>();
             if (enemy && enemy != this) return true;
         }
         return false;

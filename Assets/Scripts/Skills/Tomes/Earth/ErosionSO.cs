@@ -12,24 +12,25 @@ public class ErosionSO : SkillTomeSO
     [SerializeField] float width = 4f, depth = 2f, speed = 2f, duration = 4f, tickInterval = 0.5f;
     [SerializeField] bool timerTicks = true;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.StreamReleased:
-                SkillObject stream = SpawnObject(sm, sandStream, sm.Position, AimAngle(sm), duration);
+                SkillObject stream = SpawnObject(skillManager, sandStream, skillManager.Position, AimAngle(skillManager), duration);
+                stream.IsSummon = true;   // its hits use the Summon Damage Bonus stat
                 stream.Kind = "stream";
-                stream.Direction = sm.AimDirection;
+                stream.Direction = skillManager.AimDirection;
                 stream.Speed = speed;
                 stream.BoxSize = new Vector2(width, depth);
                 if (timerTicks) stream.Repeat(SkillEvents.Tick, tickInterval);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }

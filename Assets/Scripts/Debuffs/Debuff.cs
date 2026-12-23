@@ -25,4 +25,21 @@ public abstract class Debuff : ScriptableObject
     {
         yield return new WaitForSeconds(duration);
     }
+
+    /// <summary>
+    /// Runs between Apply and Undo, with the inflictor's disruption potency (1 = none). Override this instead of
+    /// the overload above when potency changes how the debuff ticks (Poisoned ticks faster).
+    /// </summary>
+    public virtual IEnumerator DebuffCoroutine(float duration, float strength, float potency, DebuffManager manager)
+        => DebuffCoroutine(duration, strength, manager);
+
+    /// <summary>
+    /// Disruption Affinity: strengthens one stack before it starts, given the inflictor's potency (1 = no change,
+    /// 1.5 = 50% stronger). Each elemental status overrides this its own way (Burned hits harder, Bleed lasts
+    /// longer, Slowed slows more). Non-elemental debuffs (control, damage modifiers) leave it as is.
+    /// </summary>
+    public virtual void Disrupt(ref float duration, ref float strength, float potency) { }
+
+    /// <summary>Scales a 0..1 fraction by potency, kept below <paramref name="cap"/> (a slow can't pass 100%).</summary>
+    protected static float ScaleFraction(float strength, float potency, float cap) => Mathf.Min(strength * potency, Mathf.Max(cap, strength));
 }

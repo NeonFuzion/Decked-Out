@@ -12,7 +12,7 @@ public class FortifySO : SkillTomeSO
 {
     [SerializeField] GameObject earthArmor;
     [SerializeField] string burstClip = "FortifyBurst";
-    [SerializeField] float duration = 8f, defenseBonus = 1f, moveSpeedPenalty = -0.5f, burstRadius = 3f;
+    [SerializeField] float duration = 5f, defenseBonus = 1.75f, moveSpeedPenalty = -0.5f, burstRadius = 3f;
     [Tooltip("Upgrade A: dealing damage extends the armor, up to maxDuration in total.")]
     [SerializeField] bool upgradeA;
     [SerializeField] float extendPerHit = 0.5f, maxDuration = 45f;
@@ -20,34 +20,34 @@ public class FortifySO : SkillTomeSO
     [SerializeField] bool upgradeB;
     [SerializeField] float earlyRadiusBonus = 1.5f, earlyStaggerBonus = 1.5f;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.ArmorForms:
-                SkillObject old = FindObject(sm, "armor");
+                SkillObject old = FindObject(skillManager, "armor");
                 if (old) old.Release();
-                SpawnArmor(sm);
+                SpawnArmor(skillManager);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
-    void SpawnArmor(SkillManager sm)
+    void SpawnArmor(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        SkillObject armor = SpawnObject(sm, earthArmor, sm.Position, 0, duration);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        SkillObject armor = SpawnObject(skillManager, earthArmor, skillManager.Position, 0, duration);
         armor.Kind = "armor";
         armor.FollowCaster = true;
 
-        StatBoost defense = BuffWhile(sm, PlayerStat.Defense, defenseBonus);
-        StatBoost slow = BuffWhile(sm, PlayerStat.MoveSpeed, moveSpeedPenalty);
+        StatBoost defense = BuffWhile(skillManager, skillManager.Player.Stats.Defense, defenseBonus);
+        StatBoost slow = BuffWhile(skillManager, skillManager.Player.Stats.MoveSpeed, moveSpeedPenalty);
 
         Action<AttackData, HitResult> extend = null;
         if (upgradeA)
@@ -58,14 +58,14 @@ public class FortifySO : SkillTomeSO
                 float total = armor.Age + armor.TimeLeft + extendPerHit;
                 if (total <= maxDuration) armor.AddLifetime(extendPerHit);
             };
-            sm.Player.DamageDealt += extend;
+            skillManager.Player.DamageDealt += extend;
         }
 
         armor.Released += _ =>
         {
-            RemoveBuff(sm, defense);
-            RemoveBuff(sm, slow);
-            if (extend != null) sm.Player.DamageDealt -= extend;
+            RemoveBuff(skillManager, defense);
+            RemoveBuff(skillManager, slow);
+            if (extend != null) skillManager.Player.DamageDealt -= extend;
         };
     }
 
@@ -91,10 +91,10 @@ public class FortifySO : SkillTomeSO
         armor.Release();
     }
 
-    public override bool HandleExtraInput(SkillManager sm, int slot)
+    public override bool HandleExtraInput(SkillManager skillManager, int slot)
     {
         if (!upgradeB) return false;
-        SkillObject armor = FindObject(sm, "armor");
+        SkillObject armor = FindObject(skillManager, "armor");
         if (!armor || armor.Has("bursting")) return false;
         armor.Set("cancelledEarly", true);
         StartBurst(armor);

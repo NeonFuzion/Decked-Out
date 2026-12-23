@@ -13,21 +13,21 @@ public class ExecuteSO : SkillTomeSO
 
     const string LandedKey = "landed";
 
-    public override bool CanStart(SkillManager sm) => FindStunned(sm);
+    public override bool CanStart(SkillManager skillManager) => FindStunned(skillManager);
 
-    Collider2D FindStunned(SkillManager sm)
+    Collider2D FindStunned(SkillManager skillManager)
     {
-        Collider2D target = AimTarget(sm, aimRadius);
+        Collider2D target = AimTarget(skillManager, aimRadius);
         return target && target.TryGetComponent(out Enemy enemy) && enemy.IsStaggered ? target : null;
     }
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.FinishingBlow:
-                Collider2D target = FindStunned(sm) ?? AimTarget(sm, aimRadius);
+                Collider2D target = FindStunned(skillManager) ?? AimTarget(skillManager, aimRadius);
                 if (!target) break;
                 AttackBaseData hit = HitData(0);
                 if (target.TryGetComponent(out Health health))
@@ -35,20 +35,20 @@ public class ExecuteSO : SkillTomeSO
                     int bonus = Mathf.RoundToInt(missingHealthShare * (health.MaxHP - health.HP));
                     hit = new AttackBaseData(hit.Damage + bonus, hit.Stagger, hit.Knockback, hit.DebuffData);   // copy, tome data unchanged
                 }
-                sm.Set(LandedKey, Hit(sm, target, hit).Any);
+                skillManager.Set(LandedKey, Hit(skillManager, target, hit).Any);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
-    public override void SetCooldown(SkillManager sm)
+    public override void SetCooldown(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        sm.SetCooldown(this, sm.Flag(LandedKey) ? Cooldown * landedCooldownMultiplier : Cooldown);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        skillManager.SetCooldown(this, skillManager.Flag(LandedKey) ? Cooldown * landedCooldownMultiplier : Cooldown);
     }
 }

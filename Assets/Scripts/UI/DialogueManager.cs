@@ -5,6 +5,8 @@ using UnityEngine.UI;
 
 public class DialogueManager : MonoBehaviour
 {
+    [Tooltip("Shows the conversation it carries (ScriptableObjects/Events/DialogueStarted).")]
+    [SerializeField] DialogueEventChannelSO dialogueStarted;
     [SerializeField] Transform dialogueUI, buttonParent;
     [SerializeField] TextMeshProUGUI dialogueText;
     [SerializeField] UnityEvent onStartDialogue, onEndDialogue;
@@ -16,12 +18,12 @@ public class DialogueManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        EventManager.OnDialogueStarted.AddListener(StartDialogue);
+        dialogueStarted.Subscribe(StartDialogue);
     }
 
     void OnDestroy()
     {
-        EventManager.OnDialogueStarted.RemoveListener(StartDialogue);
+        if (dialogueStarted) dialogueStarted.Unsubscribe(StartDialogue);
     }
 
     // Update is called once per frame

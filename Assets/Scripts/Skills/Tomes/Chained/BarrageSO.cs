@@ -21,30 +21,30 @@ public class BarrageSO : SkillTomeSO
     /// <summary>Punches are thrown while moving.</summary>
     public override bool AllowsMovement => true;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.WindupDone:
-                sm.Set(EndKey, Time.time + duration);
-                sm.Play(loopClip);
+                skillManager.Set(EndKey, Time.time + duration);
+                skillManager.Play(loopClip);
                 break;
             case SkillEvents.Punch:
-                float end = sm.Get(EndKey, Time.time);
-                Vector2 aim = MainCamera.MouseWorldPosition() - sm.Position;   // follows the mouse while you move
-                var targets = Targets.Cone(sm.Position, aim.sqrMagnitude > 0 ? aim.normalized : sm.AimDirection, range, coneAngle, sm.transform);
-                Hit(sm, targets, HitData(0));
-                foreach (Collider2D t in targets)
-                    if (stunned && t.TryGetComponent(out DebuffManager dm) && !dm.HasDebuff(stunned))
-                        dm.InflictDebuff(stunned, Mathf.Max(end - Time.time, 0.1f), 0);   // lasts until the barrage ends
-                if (Time.time >= end) sm.Play(endClip);
+                float end = skillManager.Get(EndKey, Time.time);
+                Vector2 aim = MainCamera.MouseWorldPosition() - skillManager.Position;   // follows the mouse while you move
+                var targets = Targets.Cone(skillManager.Position, aim.sqrMagnitude > 0 ? aim.normalized : skillManager.AimDirection, range, coneAngle, skillManager.transform);
+                Hit(skillManager, targets, HitData(0));
+                foreach (Collider2D target in targets)
+                    if (stunned && target.TryGetComponent(out DebuffManager debuffs) && !debuffs.HasDebuff(stunned))
+                        debuffs.InflictDebuff(stunned, Mathf.Max(end - Time.time, 0.1f), 0);   // lasts until the barrage ends
+                if (Time.time >= end) skillManager.Play(endClip);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }

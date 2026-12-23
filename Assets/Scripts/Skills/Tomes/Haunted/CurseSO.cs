@@ -14,26 +14,26 @@ public class CurseSO : SkillTomeSO
     [Range(0, 1)] [SerializeField] float stopAtShare = 0.25f;
     [SerializeField] bool timerTicks = true;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.CurseTakesHold:
-                SkillObject old = FindObject(sm, "aura");
+                SkillObject old = FindObject(skillManager, "aura");
                 if (old) old.Release();
-                SkillObject aura = SpawnObject(sm, curseAura, sm.Position);
+                SkillObject aura = SpawnObject(skillManager, curseAura, skillManager.Position);
                 aura.Kind = "aura";
                 aura.FollowCaster = true;
-                StatBoost bonus = BuffWhile(sm, PlayerStat.DamageBonus, damageBonus);
-                aura.Released += _ => RemoveBuff(sm, bonus);
+                StatBoost bonus = BuffWhile(skillManager, skillManager.Player.Stats.DamageBonus, damageBonus);
+                aura.Released += _ => RemoveBuff(skillManager, bonus);
                 if (timerTicks) aura.Repeat(SkillEvents.DrainTick, tickInterval);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
@@ -42,12 +42,12 @@ public class CurseSO : SkillTomeSO
     {
         if (aura is null) throw new System.ArgumentNullException(nameof(aura));
         if (eventName != SkillEvents.DrainTick) { base.HandleObjectEvent(aura, eventName); return; }
-        SkillManager sm = aura.Caster;
-        if (!sm) { aura.Release(); return; }
+        SkillManager skillManager = aura.Caster;
+        if (!skillManager) { aura.Release(); return; }
 
-        Player player = sm.Player;
+        Player player = skillManager.Player;
         player.ConsumeResource(CombatResource.Mana, Mathf.Min(manaPerTick, player.CurrentMana));
-        if (sm.TryGetComponent(out Health health)) health.LoseHealth(hpPerTick);
+        if (skillManager.TryGetComponent(out Health health)) health.LoseHealth(hpPerTick);
 
         bool lowMana = player.CurrentMana <= player.MaxMana * stopAtShare;
         bool lowHealth = health && health.HP <= health.MaxHP * stopAtShare;

@@ -11,21 +11,21 @@ public class FireworksSO : SkillTomeSO
     [SerializeField] GameObject explosionEffect;
     [SerializeField] float areaRadius = 3f, explosionRadius = 1.2f;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.Explosion:
-                Vector2 pos = sm.AimPoint + Random.insideUnitCircle * areaRadius;
-                SpawnVisual(sm, explosionEffect, pos, 0, 0.6f);
-                Hit(sm, Targets.Circle(pos, explosionRadius, sm.transform), HitData(0), pos);
+                Vector2 position = skillManager.AimPoint + Random.insideUnitCircle * areaRadius;
+                SpawnVisual(skillManager, explosionEffect, position, 0, 0.6f);
+                Hit(skillManager, Targets.Circle(position, explosionRadius, skillManager.transform), HitData(0), position);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }

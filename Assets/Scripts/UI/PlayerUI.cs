@@ -3,29 +3,37 @@ using UnityEngine.UI;
 
 public class PlayerUI : MonoBehaviour
 {
+    [Tooltip("Redraws the hotbar and skill bar (ScriptableObjects/Events/InventoryUpdated).")]
+    [SerializeField] VoidEventChannelSO inventoryUpdated;
     [SerializeField] RectTransform highlight, hotbarParent, skillBarParent;
     [SerializeField] Image manaBar;
-    [SerializeField] Sprite[] elementIcons;
+    [Tooltip("Optional: the player's buff row. Left empty, one is made under the mana bar's group (health, mana, dash).")]
+    [SerializeField] BuffBar buffBar;
+    [Tooltip("The player's Inventory in this scene: the hotbar and skill bar show what it holds.")]
+    [SerializeField] Inventory inventory;
 
     HotbarSlot[] hotbarSlots;
     SkillSlot[] skillBarSlots;
 
     void Awake()
     {
+        if (!inventory) throw new System.InvalidOperationException($"{name}: Inventory is not assigned (run Tools/Decked-Out/Migrate Enums To Assets).");
         hotbarSlots = hotbarParent.GetComponentsInChildren<HotbarSlot>();
         skillBarSlots = skillBarParent.GetComponentsInChildren<SkillSlot>();
 
-        EventManager.OnInventoryUpdated.AddListener(UpdateHotbar);
+        inventoryUpdated.Subscribe(UpdateHotbar);
     }
 
     void OnDestroy()
     {
-        EventManager.OnInventoryUpdated.RemoveListener(UpdateHotbar);
+        if (inventoryUpdated) inventoryUpdated.Unsubscribe(UpdateHotbar);
     }
 
     void Start()
     {
-        
+        if (!buffBar && manaBar) buffBar = BuffBar.CreateBelow(ResourceGroup());
+        Player player = inventory.GetComponent<Player>();
+        if (buffBar && player) buffBar.Bind(player.Buffs);
     }
 
     public void UpdateHotbarIndex(int index)
@@ -37,7 +45,6 @@ public class PlayerUI : MonoBehaviour
 
     public void UpdateHotbar()
     {
-        Inventory inventory = Inventory.Instance;
         for (int i = 0; i < hotbarSlots.Length; i++)
         {
             ItemStack itemStack = inventory.GetHotbarItemAtIndex(i);
@@ -51,7 +58,7 @@ public class PlayerUI : MonoBehaviour
             Equipment equipInst = inventory.GetEquipmentAtIndex(4 + i);
             SkillTomeSO skillTome = equipInst?.EquipmentSO as SkillTomeSO;
 
-            if (skillTome) skillBarSlots[i].InitializeSkill(skillTome, GetElementIcon(skillTome.Element));
+            if (skillTome) skillBarSlots[i].InitializeSkill(skillTome, skillTome.Element ? skillTome.Element.Icon : null);
             else skillBarSlots[i].InitializeSkill(null, null);
             
         }
@@ -86,10 +93,11 @@ public class PlayerUI : MonoBehaviour
         foreach (SkillSlot slot in skillBarSlots) slot.ReduceCooldown(share);
     }
 
-    Sprite GetElementIcon(Element element)
+    /// <summary>The group holding the mana bar together with the health bar (and dash bar): the buff row goes under it.</summary>
+    RectTransform ResourceGroup()
     {
-        int index = (int)element;
-        if (elementIcons == null || index >= elementIcons.Length) return null;
-        return elementIcons[index];
+        for (Transform t = manaBar.transform.parent; t && !t.GetComponent<Canvas>(); t = t.parent)
+            if (t.GetComponentInChildren<HealthBar>(true) && t is RectTransform rect) return rect;
+        return manaBar.transform.parent is RectTransform parent && !parent.GetComponent<Canvas>() ? parent : manaBar.rectTransform;
     }
 }

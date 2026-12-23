@@ -19,36 +19,37 @@ public class FractureSO : SkillTomeSO
 
     const string SegmentsKey = "segments";
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.LineSplitsOut:
-                SkillObject line = SpawnObject(sm, fractureLine, sm.Position, AimAngle(sm), duration);
+                SkillObject line = SpawnObject(skillManager, fractureLine, skillManager.Position, AimAngle(skillManager), duration);
+                line.IsSummon = true;   // its hits use the Summon Damage Bonus stat
                 line.Kind = "line";
-                line.Set(SegmentsKey, BuildSegments(sm.Position, sm.AimDirection));
+                line.Set(SegmentsKey, BuildSegments(skillManager.Position, skillManager.AimDirection));
                 if (timerTicks) line.Repeat(SkillEvents.Tick, tickInterval);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
     /// <summary>The main line plus random branches: (start, direction, length) each.</summary>
-    List<(Vector2 start, Vector2 dir, float length)> BuildSegments(Vector2 origin, Vector2 direction)
+    List<(Vector2 start, Vector2 segmentDirection, float length)> BuildSegments(Vector2 origin, Vector2 direction)
     {
         List<(Vector2, Vector2, float)> segments = new () { (origin, direction, length) };
         for (int i = 0; i < branches; i++)
         {
             float along = Random.Range(0.2f, 0.8f) * length;
             float angle = Random.Range(-branchAngle, branchAngle);
-            Vector2 dir = Quaternion.Euler(0, 0, angle) * direction;
-            segments.Add((origin + direction * along, dir, length * branchLengthShare));
+            Vector2 segmentDirection = Quaternion.Euler(0, 0, angle) * direction;
+            segments.Add((origin + direction * along, segmentDirection, length * branchLengthShare));
         }
         return segments;
     }
@@ -57,15 +58,15 @@ public class FractureSO : SkillTomeSO
     {
         if (line is null) throw new System.ArgumentNullException(nameof(line));
         if (eventName != SkillEvents.Tick) { base.HandleObjectEvent(line, eventName); return; }
-        SkillManager sm = line.Caster;
-        if (!sm) return;
+        SkillManager skillManager = line.Caster;
+        if (!skillManager) return;
 
         HashSet<Collider2D> touched = new ();
-        foreach (var (start, dir, len) in line.Get<List<(Vector2, Vector2, float)>>(SegmentsKey) ?? new List<(Vector2, Vector2, float)>())
-            touched.UnionWith(Targets.Line(start, dir, len, width, sm.transform));
+        foreach (var (start, segmentDirection, len) in line.Get<List<(Vector2, Vector2, float)>>(SegmentsKey) ?? new List<(Vector2, Vector2, float)>())
+            touched.UnionWith(Targets.Line(start, segmentDirection, len, width, skillManager.transform));
 
         Hit(line, touched, HitData(0));
-        Lifesteal(sm, lifesteal);
+        Lifesteal(skillManager, lifesteal);
         Apply(touched, magicDefenseDown);
     }
 }

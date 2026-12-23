@@ -130,7 +130,7 @@ public class BossSpawnerTests
         Time.timeScale = 1;
         Assert.IsNotNull(boss.HealthBar);
 
-        HitReceiver.Of(boss.Boss).ReceiveHit(new AttackData(Element.Physical, boss.transform.position, 1000000, 0, 0));
+        HitReceiver.Of(boss.Boss).ReceiveHit(new AttackData(null, boss.transform.position, 1000000, 0, 0));
         yield return WaitFor(() => !boss.HealthBar, 4);
         Assert.IsTrue(!boss.HealthBar, "health bar still up after the boss died");
     }

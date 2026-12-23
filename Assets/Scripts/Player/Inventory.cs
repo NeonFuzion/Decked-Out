@@ -3,39 +3,40 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
+/// <summary>
+/// The player's items, hotbar and equipment, on the Player prefab. Scripts on the player get it with GetComponent;
+/// scene UI holds a [SerializeField] reference to it (PlayerUI, CraftingMenu) or reaches it through the player
+/// object (InventoryInterface).
+/// </summary>
 public class Inventory : MonoBehaviour
 {
-    static Inventory inventory;
-
-    public static Inventory Instance { get => inventory; }
-
-    [SerializeField] int max;
+    [Tooltip("Raised whenever the inventory changes; the inventory re-tidies itself on it (ScriptableObjects/Events/InventoryUpdated).")]
+    [SerializeField] VoidEventChannelSO inventoryUpdated;
     [SerializeField] Canvas itemCanvas;
     [SerializeField] Transform itemParent;
     [SerializeField] EquipmentEffectsManager equipmentEffectsManager;
     [SerializeField] EquipmentSO[] startingEquipment;
     [SerializeField] ItemStack[] startingItems, startingHotbar;
 
-    int itemCount;
-
-    ItemStack[] items, hotbar;
+    // Unlimited: the list grows as items are added. Empty slots are null; trailing ones are trimmed.
+    List<ItemStack> items = new();
+    ItemStack[] hotbar;
     Equipment[] equiped;
 
     private void Awake()
     {
-        inventory = this;
         Initialize();
     }
 
     private void Start()
     {
-        EventManager.OnInventoryUpdated.AddListener(UpdateInventory);
-        EventManager.OnInventoryUpdated.Invoke();
+        inventoryUpdated.Subscribe(UpdateInventory);
+        inventoryUpdated.Raise();
     }
 
     private void OnDestroy()
     {
-        EventManager.OnInventoryUpdated.RemoveListener(UpdateInventory);
+        if (inventoryUpdated) inventoryUpdated.Unsubscribe(UpdateInventory);
     }
 
     private void OnTriggerEnter2D(Collider2D col)
@@ -64,11 +65,12 @@ public class Inventory : MonoBehaviour
             hotbar[i] = ItemStack.ToStack(startingHotbar[i].Item.ItemSO, startingHotbar[i].Amount);
         }
 
-        items = new ItemStack[max];
+        items = new List<ItemStack>();
         for (int i = 0; i < startingItems.Length; i++)
         {
-            items[i] = ItemStack.ToStack(startingItems[i].Item.ItemSO, startingItems[i].Amount);
+            items.Add(ItemStack.ToStack(startingItems[i].Item.ItemSO, startingItems[i].Amount));
         }
+        TrimEmptyTail();
     }
 
     public void UpdateInventory()
@@ -86,14 +88,16 @@ public class Inventory : MonoBehaviour
         });
     }
 
+    /// <summary>The stack in item slot <paramref name="index"/>, or null if the slot is empty (any index past the end is empty).</summary>
     public ItemStack GetItemAtIndex(int index)
     {
-        return items[index];
+        if (index < 0) throw new System.ArgumentOutOfRangeException(nameof(index));
+        return index < items.Count ? items[index] : null;
     }
 
     public ItemStack FindItem(ItemSO item)
     {
-        return items.ToList().Find(stack => stack != null && stack.Item.ItemSO == item);
+        return items.Find(stack => stack != null && stack.Item.ItemSO == item);
     }
 
     public Equipment GetEquipmentAtIndex(int index)
@@ -106,12 +110,28 @@ public class Inventory : MonoBehaviour
         return hotbar[index];
     }
 
-    public int GetItemCount() => items.Length;
+    /// <summary>Number of item slots in use: one past the last filled slot. The inventory has no upper limit.</summary>
+    public int GetItemCount() => items.Count;
     public int GetEquipmentCount() => equiped.Length;
 
     public void UpdateItems(ItemStack[] items)
     {
-        this.items = items;
+        if (items == null) throw new System.ArgumentNullException(nameof(items));
+        this.items = items.ToList();
+        TrimEmptyTail();
+    }
+
+    /// <summary>Grows the list with empty slots so <paramref name="index"/> is valid.</summary>
+    void EnsureSlot(int index)
+    {
+        while (items.Count <= index) items.Add(null);
+    }
+
+    /// <summary>Drops empty slots at the end so the list (and the UI) shrink back when items are removed.</summary>
+    void TrimEmptyTail()
+    {
+        while (items.Count > 0 && (items[^1] == null || items[^1].Item == null || items[^1].Amount <= 0))
+            items.RemoveAt(items.Count - 1);
     }
 
     public bool AddEquipmentAtIndex(Equipment equipment, int index, out Equipment oldEquipment, bool allowDuplicates = false)
@@ -207,7 +227,9 @@ public class Inventory : MonoBehaviour
     public bool AddItemAtIndex(ItemStack itemStack, int index, out ItemStack oldItemStack)
     {
         oldItemStack = null;
-        if (itemStack.Item == null) return false;
+        if (itemStack == null || itemStack.Item == null) return false;
+        if (index < 0) throw new System.ArgumentOutOfRangeException(nameof(index));
+        EnsureSlot(index);
         ItemStack slot = items[index];
 
         if (slot == null || slot.Item.ItemSO != itemStack.Item.ItemSO || itemStack.Item.ItemSO as EquipmentSO)
@@ -225,45 +247,29 @@ public class Inventory : MonoBehaviour
     public bool AddItem(ItemStack itemStack, out ItemStack oldItemStack)
     {
         oldItemStack = null;
-        if (!itemStack.Item.ItemSO) return false;
-        EquipmentSO equipment = itemStack.Item.ItemSO as EquipmentSO;
+        if (itemStack == null || itemStack.Item == null || !itemStack.Item.ItemSO) return false;
+        bool stacks = !(itemStack.Item.ItemSO is EquipmentSO);
 
-        if (equipment && itemCount == max) return false;
-        int index = -1;
-        bool isSlotNull = true;
-        for (int i = 0; i < max; i++)
+        // Stack onto a matching stack anywhere first, then fill the first gap, then add a new slot at the end.
+        if (stacks)
         {
-            ItemStack slot = items[i];
-            if (slot == null)
+            ItemStack match = items.Find(slot => slot != null && slot.Item.ItemSO == itemStack.Item.ItemSO);
+            if (match != null)
             {
-                index = i;
-                isSlotNull = true;
-                break;
-            }
-            else if (slot.Item.ItemSO == itemStack.Item.ItemSO && !equipment)
-            {
-                index = i;
-                isSlotNull = false;
-                break;
+                match.AddItems(itemStack.Amount);
+                return true;
             }
         }
 
-        if (index == -1) return false;
-        if (isSlotNull)
-        {
-            oldItemStack = items[index];
-            items[index] = itemStack;
-        }
-        else
-        {
-            items[index].AddItems(itemStack.Amount);
-        }
+        int gap = items.FindIndex(slot => slot == null);
+        if (gap != -1) items[gap] = itemStack;
+        else items.Add(itemStack);
         return true;
     }
 
     public ItemStack RemoveItem(ItemSO item, int amount = -1)
     {
-        int index = items.ToList().FindIndex(itemStack => itemStack.Item.ItemSO == item);
+        int index = items.FindIndex(itemStack => itemStack != null && itemStack.Item.ItemSO == item);
 
         if (index == -1) return null;
         return RemoveItemAtIndex(index, amount);
@@ -271,6 +277,8 @@ public class Inventory : MonoBehaviour
 
     public ItemStack RemoveItemAtIndex(int index, int amount = -1)
     {
+        if (index < 0) throw new System.ArgumentOutOfRangeException(nameof(index));
+        if (index >= items.Count) return null;
         ItemStack stack = items[index];
 
         if (stack == null) return null;
@@ -278,6 +286,7 @@ public class Inventory : MonoBehaviour
         else if (stack.Amount == amount || amount == -1)
         {
             items[index] = null;
+            TrimEmptyTail();
             return stack;
         }
         else if (stack.Amount > amount)

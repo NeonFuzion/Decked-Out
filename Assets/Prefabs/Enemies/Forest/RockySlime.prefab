@@ -265,20 +265,28 @@ PrefabInstance:
       objectReference: {fileID: 9100000, guid: 11b4958cbe51c274c92dd8e5290afcad, type: 2}
     - target: {fileID: 1227486679126910494, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
       propertyPath: rareDrops.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1227486679126910494, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
       propertyPath: commonDrops.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1227486679126910494, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
       propertyPath: 'rareDrops.Array.data[0]'
       value: 
       objectReference: {fileID: 11400000, guid: 356be8cf74e3d9042963a4d44acc2b76, type: 2}
     - target: {fileID: 1227486679126910494, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
+      propertyPath: 'rareDrops.Array.data[1]'
+      value: 
+      objectReference: {fileID: 11400000, guid: d4d4806e7a974bd9831cb75e0c3bb56a, type: 2}
+    - target: {fileID: 1227486679126910494, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
       propertyPath: 'commonDrops.Array.data[0]'
       value: 
       objectReference: {fileID: 11400000, guid: cf70870c58229aa4fb12cbe201809414, type: 2}
+    - target: {fileID: 1227486679126910494, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
+      propertyPath: 'commonDrops.Array.data[1]'
+      value: 
+      objectReference: {fileID: 11400000, guid: d4d3f521342d40a4b27e0f96a28d61e6, type: 2}
     - target: {fileID: 1490180051899424924, guid: 28ae2131f23309b4cb7b419f9cc10d23, type: 3}
       propertyPath: m_LocalPosition.y
       value: 1.5
@@ -524,9 +532,12 @@ MonoBehaviour:
   detectDistance: 11
   knockback: 10
   staggerDefenseMultiplier: 0.5
+  deathDelay: 0.3
   isBoss: 0
   blindedDetectionMultiplier: 0.3
   barTarget: {fileID: 4870107874623189515}
+  attackElement: {fileID: 11400000, guid: 566363116ef14b98b3e62040424a168b, type: 2}
+  statusBarChannel: {fileID: 11400000, guid: 9783f6d1355f4e42adf0a692a78ffd4f, type: 2}
   projectileCount: 5
   jumpTime: 1.5
   attackCooldown: 2
@@ -534,8 +545,11 @@ MonoBehaviour:
   minProjectileDistance: 3
   maxProjectileDistance: 4
   projectileAngleRange: 10
+  windUpTime: 0
   prefabNatureProjectile: {fileID: 1391803176948481848, guid: 76e6759be52b6e941a88e78cae4a53c8, type: 3}
   prefabEarthProjectile: {fileID: 1391803176948481848, guid: da30ef8d638d5814ca46a16390df9efe, type: 3}
+  earthProjectileElement: {fileID: 11400000, guid: 6bb2165bbdcb4e8b9cc283cae9b933be, type: 2}
+  natureProjectileElement: {fileID: 11400000, guid: 566363116ef14b98b3e62040424a168b, type: 2}
 --- !u!114 &2587637367656140370
 MonoBehaviour:
   m_ObjectHideFlags: 0

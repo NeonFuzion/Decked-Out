@@ -20,8 +20,8 @@ MonoBehaviour:
   cooldown: 10
   charges: 1
   combatResource: 2
-  element: 9
-  spriteElement: 9
+  element: {fileID: 11400000, guid: 9dec7a3af4d84022acee7119adc4c6ec, type: 2}
+  spriteElement: {fileID: 11400000, guid: 9dec7a3af4d84022acee7119adc4c6ec, type: 2}
   attackType: 1
   damageStaggerPairs: []
   firstClip: CurseCast
@@ -37,3 +37,4 @@ MonoBehaviour:
   hpPerTick: 3
   stopAtShare: 0.25
   timerTicks: 1
+  buffIcon: {fileID: 21300000, guid: 8eef78c3c44b45349fd882585b1e1a84, type: 3}

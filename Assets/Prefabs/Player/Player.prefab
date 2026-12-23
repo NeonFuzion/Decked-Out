@@ -251,46 +251,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7860af374f7c8f4781361380c1785e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  inventoryUpdated: {fileID: 11400000, guid: c4caee3171c24a40b43c1ae0862cb3c0, type: 2}
+  combatState: {fileID: 11400000, guid: 44fb39be0e404820af65297f6d73f60b, type: 2}
+  kill: {fileID: 11400000, guid: e6bd19f8162d4f949b08f860eb66877f, type: 2}
   baseResourceRegen: 8
   perfectDodgeResourceGain: 10
-  perfectDodgeTimeScale: 0.5
   perfectDodgeDuration: 0.2
-  slowCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 1.9919263
-      outSlope: 1.9919263
-      tangentMode: 34
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 0.5020266
-      value: 1
-      inSlope: -0.00810653
-      outSlope: -0.00810653
-      tangentMode: 34
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 0
-      inSlope: -2.0081394
-      outSlope: -2.0081394
-      tangentMode: 34
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
   sprite: {fileID: 4948344184612436175}
   dashCount: {fileID: 0}
   character: {fileID: 8796540244991204961}
+  sprintSpeedBonus: 0.6
+  turnSpeed: 1
+  statRegistry: {fileID: 11400000, guid: 5468b50a8f0d47e491b184c99c9a2e9c, type: 2}
   onManaChanged:
     m_PersistentCalls:
       m_Calls:
@@ -400,7 +372,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 639e17d0a49d34a458b0aec835c2bfa2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  max: 20
+  inventoryUpdated: {fileID: 11400000, guid: c4caee3171c24a40b43c1ae0862cb3c0, type: 2}
   itemCanvas: {fileID: 0}
   itemParent: {fileID: 0}
   equipmentEffectsManager: {fileID: 4907228833146142037}
@@ -419,6 +391,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da6c245d286345640a5932a502a59995, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  combatState: {fileID: 11400000, guid: 44fb39be0e404820af65297f6d73f60b, type: 2}
+  quitMenuRequested: {fileID: 11400000, guid: 082564994b9f4584835ae12a345ddefc, type: 2}
   onAttack:
     m_PersistentCalls:
       m_Calls:
@@ -620,6 +594,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2549d0b8807f05d4d96095780f634fe7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  kill: {fileID: 11400000, guid: e6bd19f8162d4f949b08f860eb66877f, type: 2}
   onDamageDealt:
     m_PersistentCalls:
       m_Calls: []
@@ -644,6 +619,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf9651374af57bd41b61d7d969129009, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HotbarManager
+  inventoryUpdated: {fileID: 11400000, guid: c4caee3171c24a40b43c1ae0862cb3c0, type: 2}
   player: {fileID: 4467104342022257215}
   onActivateSkill:
     m_PersistentCalls:

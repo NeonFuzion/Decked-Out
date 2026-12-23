@@ -14,15 +14,15 @@ public class ShackleSO : SkillTomeSO
     [SerializeField] DebuffData slowed, disarmed;
     [SerializeField] bool timerTicks = true;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.ChainsWrap:
-                Collider2D target = Targets.HighestHP(sm.Position, range, sm.transform);
+                Collider2D target = Targets.HighestHP(skillManager.Position, range, skillManager.transform);
                 if (!target) break;
-                SkillObject chains = SpawnObject(sm, spectralChains, target.transform.position, 0, duration);
+                SkillObject chains = SpawnObject(skillManager, spectralChains, target.transform.position, 0, duration);
                 chains.Kind = "chains";
                 chains.Target = target;
                 chains.Attached = target.transform;
@@ -31,10 +31,10 @@ public class ShackleSO : SkillTomeSO
                 if (timerTicks) chains.Repeat(SkillEvents.DrainTick, tickInterval);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
@@ -42,11 +42,11 @@ public class ShackleSO : SkillTomeSO
     public override void HandleObjectEvent(SkillObject chains, string eventName)
     {
         if (eventName != SkillEvents.DrainTick) { base.HandleObjectEvent(chains, eventName); return; }
-        SkillManager sm = chains.Caster;
-        if (!sm || !chains.Target) { chains.Release(); return; }
+        SkillManager skillManager = chains.Caster;
+        if (!skillManager || !chains.Target) { chains.Release(); return; }
 
         HitResult result = Hit(chains, chains.Target, HitData(0));
-        Lifesteal(sm, lifesteal);
-        sm.Player.IncrementResource(CombatResource.Soul, result.DamageDealt * soulPerDamage);
+        Lifesteal(skillManager, lifesteal);
+        skillManager.Player.IncrementResource(CombatResource.Soul, result.DamageDealt * soulPerDamage);
     }
 }

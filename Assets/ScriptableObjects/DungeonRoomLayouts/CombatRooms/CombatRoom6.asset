@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: CombatRoom6
   m_EditorClassIdentifier: 
   roomIcon: {fileID: -1806698700789873819, guid: 44a3ec133d1437c4b934436237a77f13, type: 3}
+  revealOnMap: 0
   floorTiles:
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: -32, y: -2, z: 0}
@@ -159,9 +160,13 @@ MonoBehaviour:
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: -15, y: 1, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
+    position: {x: -14, y: -2, z: 0}
+  - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: -14, y: -1, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: -14, y: 0, z: 0}
+  - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
+    position: {x: -14, y: 1, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: -13, y: -2, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
@@ -501,6 +506,8 @@ MonoBehaviour:
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: -2, y: -15, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
+    position: {x: -2, y: -14, z: 0}
+  - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: -2, y: -13, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: -2, y: -12, z: 0}
@@ -552,6 +559,8 @@ MonoBehaviour:
     position: {x: -2, y: 11, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: -2, y: 12, z: 0}
+  - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
+    position: {x: -2, y: 13, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: -2, y: 14, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
@@ -881,6 +890,8 @@ MonoBehaviour:
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: 1, y: -15, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
+    position: {x: 1, y: -14, z: 0}
+  - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: 1, y: -13, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: 1, y: -12, z: 0}
@@ -932,6 +943,8 @@ MonoBehaviour:
     position: {x: 1, y: 11, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: 1, y: 12, z: 0}
+  - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
+    position: {x: 1, y: 13, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: 1, y: 14, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
@@ -1245,9 +1258,13 @@ MonoBehaviour:
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: 12, y: 1, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
+    position: {x: 13, y: -2, z: 0}
+  - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: 13, y: -1, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: 13, y: 0, z: 0}
+  - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
+    position: {x: 13, y: 1, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
     position: {x: 14, y: -2, z: 0}
   - tile: {fileID: 11400000, guid: 8eb14e8865f592f4da9a415b5982ff2f, type: 2}
@@ -3614,10 +3631,6 @@ MonoBehaviour:
   - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
     position: {x: -14, y: -3, z: 0}
   - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
-    position: {x: -14, y: -2, z: 0}
-  - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
-    position: {x: -14, y: 1, z: 0}
-  - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
     position: {x: -14, y: 2, z: 0}
   - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
     position: {x: -14, y: 3, z: 0}
@@ -4783,14 +4796,6 @@ MonoBehaviour:
     position: {x: -3, y: 30, z: 0}
   - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
     position: {x: -3, y: 31, z: 0}
-  - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
-    position: {x: -2, y: -14, z: 0}
-  - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
-    position: {x: -2, y: 13, z: 0}
-  - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
-    position: {x: 1, y: -14, z: 0}
-  - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
-    position: {x: 1, y: 13, z: 0}
   - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
     position: {x: 2, y: -32, z: 0}
   - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
@@ -5983,10 +5988,6 @@ MonoBehaviour:
     position: {x: 13, y: -4, z: 0}
   - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
     position: {x: 13, y: -3, z: 0}
-  - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
-    position: {x: 13, y: -2, z: 0}
-  - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
-    position: {x: 13, y: 1, z: 0}
   - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}
     position: {x: 13, y: 2, z: 0}
   - tile: {fileID: 11400000, guid: 12eb10b6e31380b47ba5cbaef3caafab, type: 2}

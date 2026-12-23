@@ -20,8 +20,8 @@ MonoBehaviour:
   cooldown: 10
   charges: 1
   combatResource: 1
-  element: 7
-  spriteElement: 7
+  element: {fileID: 11400000, guid: 5fc4f7bef6af448db60dac1a73cf6f13, type: 2}
+  spriteElement: {fileID: 11400000, guid: 5fc4f7bef6af448db60dac1a73cf6f13, type: 2}
   attackType: 0
   damageStaggerPairs: []
   firstClip: RefractCast
@@ -37,3 +37,4 @@ MonoBehaviour:
   physicalProtection: 0.1
   durability: 3
   durabilityLossPerPhysicalHit: 1
+  buffIcon: {fileID: 21300000, guid: 6ac93b0a60b44c96a6d9c511d2bee7d3, type: 3}

@@ -22,7 +22,7 @@ MonoBehaviour:
   - amount: 2
     item:
       itemSO: {fileID: 11400000, guid: 796c8882e5051e3458fd3658511292ee, type: 2}
-  - amount: 2
+  - amount: 1
     item:
       itemSO: {fileID: 11400000, guid: 356be8cf74e3d9042963a4d44acc2b76, type: 2}
   defense: 5

@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: Gale
   m_EditorClassIdentifier: Assembly-CSharp::GaleSO
   itemName: Gale
-  description: Send a wide wall of wind forward that pushes enemies back and destroys enemy projectiles it passes through.
+  description: Send a wide wall of wind forward that pushes enemies back and destroys enemy projectiles it passes through. Disruption Attack - Burned enemies it hits spread their burn to enemies around them.
   sprite: {fileID: -1925902765, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
   resourceCost: 30
   cooldown: 6
   charges: 1
   combatResource: 1
-  element: 3
-  spriteElement: 3
+  element: {fileID: 11400000, guid: f349c16ad1bb48b4a3925564e1154a6e, type: 2}
+  spriteElement: {fileID: 11400000, guid: f349c16ad1bb48b4a3925564e1154a6e, type: 2}
   attackType: 1
   damageStaggerPairs:
   - damage: 8
@@ -42,3 +42,7 @@ MonoBehaviour:
   depth: 1
   speed: 12
   range: 10
+  burned: {fileID: 11400000, guid: a8e644de62a909640966a7a634f0d3c2, type: 2}
+  spreadRadius: 2.5
+  spreadDuration: 4
+  spreadDamage: 3

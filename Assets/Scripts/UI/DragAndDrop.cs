@@ -5,6 +5,10 @@ using UnityEngine.Events;
 
 public class DragAndDrop : MonoBehaviour, IEndDragHandler, IDragHandler, IBeginDragHandler
 {
+    [Tooltip("Raised when a drag starts (ScriptableObjects/Events/PickupItem).")]
+    [SerializeField] SlotEventChannelSO pickupItem;
+    [Tooltip("A drop anywhere ends this drag (ScriptableObjects/Events/DropItem).")]
+    [SerializeField] SlotEventChannelSO dropItem;
     [SerializeField] UnityEvent onStartDrag, onEndDrag;
 
     int index;
@@ -19,7 +23,7 @@ public class DragAndDrop : MonoBehaviour, IEndDragHandler, IDragHandler, IBeginD
         postDragParent = transform.parent;
         transform.SetParent(transform.root);
         onStartDrag?.Invoke();
-        EventManager.OnPickupItem.Invoke(index, slotType);
+        pickupItem.Raise(new SlotAddress(index, slotType));
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -39,11 +43,19 @@ public class DragAndDrop : MonoBehaviour, IEndDragHandler, IDragHandler, IBeginD
     {
         image = GetComponent<Image>();
 
-        EventManager.OnDropItem.AddListener((int index, SlotType slotType) =>
-        {
-            if (image.raycastTarget) return;
-            OnEndDrag(null);
-        });
+        dropItem.Subscribe(EndDragOnDrop);
+    }
+
+    void OnDestroy()
+    {
+        if (dropItem) dropItem.Unsubscribe(EndDragOnDrop);
+    }
+
+    /// <summary>Drop Item listener: an item was dropped on some slot, so this drag (if it's the one) is over.</summary>
+    void EndDragOnDrop(SlotAddress slot)
+    {
+        if (!image || image.raycastTarget) return;
+        OnEndDrag(null);
     }
 
     // Update is called once per frame

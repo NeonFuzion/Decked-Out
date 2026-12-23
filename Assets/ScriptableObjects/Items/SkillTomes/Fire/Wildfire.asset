@@ -20,11 +20,11 @@ MonoBehaviour:
   cooldown: 6
   charges: 1
   combatResource: 1
-  element: 1
-  spriteElement: 1
+  element: {fileID: 11400000, guid: 2bb434c83e7c4f799f1953fd330213c7, type: 2}
+  spriteElement: {fileID: 11400000, guid: 2bb434c83e7c4f799f1953fd330213c7, type: 2}
   attackType: 1
   damageStaggerPairs:
-  - damage: 15
+  - damage: 10
     stagger: 20
     knockback: 0
     debuffData:
@@ -45,5 +45,5 @@ MonoBehaviour:
   areaDuration: 3
   tickInterval: 0.5
   maxSpreads: 4
-  fullManaMultiplier: 2
+  fullManaMultiplier: 1.6
   timerTicks: 1

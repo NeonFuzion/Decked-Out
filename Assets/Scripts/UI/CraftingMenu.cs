@@ -9,13 +9,14 @@ public class CraftingMenu : MonoBehaviour
     [SerializeField] CraftingSlot selectedCraftableSlot;
     [SerializeField] GameObject prefabQuotaSlot, prefabCraftingSlot;
 
-    Inventory inventory;
+    [Tooltip("The player's Inventory in this scene: recipes use and fill it.")]
+    [SerializeField] Inventory inventory;
     CraftingData currentCraftingData;
     List<CraftingData> visibleRecipes;
 
     void Awake()
     {
-        
+        if (recipeParent) ScrollMenu.Setup(recipeParent);
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -88,14 +89,12 @@ public class CraftingMenu : MonoBehaviour
             CraftingSlot craftingSlot = recipeChild.GetComponent<CraftingSlot>();
             craftingSlot.Initialize(visibleRecipes[i], SelectCraftingRecipe);
         }
+        ScrollMenu.Refresh(recipeParent);
     }
 
     public void Initialize()
     {
-        if (!inventory)
-        {
-            inventory = Inventory.Instance;
-        }
+        if (!inventory) throw new System.InvalidOperationException($"{name}: Inventory is not assigned (run Tools/Decked-Out/Migrate Enums To Assets).");
         if (visibleRecipes == null)
         {
             visibleRecipes = new ();

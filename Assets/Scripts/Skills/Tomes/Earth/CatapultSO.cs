@@ -9,27 +9,29 @@ using UnityEngine;
 public class CatapultSO : SkillTomeSO
 {
     [SerializeField] GameObject boulderVisual, boulderProjectile;
-    [SerializeField] float speed = 11f, range = 9f, radius = 0.8f;
+    [Tooltip("Plays where the boulder stops (hits an enemy, a wall, or the end of its range): it breaks apart.")]
+    [SerializeField] GameObject breakEffect;
+    [SerializeField] float speed = 16f, range = 9f, radius = 0.8f;
     [Tooltip("Upgrade A: the boulder shatters on impact, hitting an area (Damage Stagger Pairs[1]).")]
     [SerializeField] bool upgradeA;
     [SerializeField] float shatterRadius = 2.5f;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.BoulderRises:
-                SpawnVisual(sm, boulderVisual, sm.Position + Vector2.up, 0, 0.6f);
+                SpawnVisual(skillManager, boulderVisual, skillManager.Position + Vector2.up, 0, 0.6f);
                 break;
             case SkillEvents.Throw:
-                Fire(sm, boulderProjectile, sm.AimDirection, speed, range, radius: radius);
+                Fire(skillManager, boulderProjectile, skillManager.AimDirection, speed, range, radius: radius);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
@@ -38,7 +40,10 @@ public class CatapultSO : SkillTomeSO
 
     public override void OnObjectImpact(SkillObject boulder, Vector2 position)
     {
-        if (!upgradeA || !boulder.Caster) return;
+        if (boulder is null) throw new System.ArgumentNullException(nameof(boulder));
+        if (!boulder.Caster) return;
+        SpawnVisual(boulder.Caster, breakEffect, position, 0, 1.2f);
+        if (!upgradeA) return;
         Hit(boulder.Caster, Targets.Circle(position, shatterRadius, boulder.Caster.transform), HitData(1), position);
     }
 }

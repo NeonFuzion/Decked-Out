@@ -1,0 +1,3 @@
+- icicannon: increase in size and damage for each enemy hit
+
+slime attacks are mixed p right now

@@ -23,7 +23,6 @@ public static class SkillEffectCreator
     const string SpriteFolder = "Assets/Sprites/Effects/Skills";
     const string TriggerPath = "Logs/RunSkillEffects.txt";
 
-    static readonly string[] ElementNames = { "Physical", "Fire", "Water", "Wind", "Earth", "Electric", "Nature", "Ice", "Chained", "Haunted" };
 
     // ---------------------------------------------------------------- colours (the project's flat palette)
     static Color C(int r, int g, int b, float a = 1) => new (r / 255f, g / 255f, b / 255f, a);
@@ -267,12 +266,8 @@ public static class SkillEffectCreator
         EditorUtility.SetDirty(tome);
     }
 
-    static string ElementOf(SkillTomeSO tome)
-    {
-        SerializedProperty p = new SerializedObject(tome).FindProperty("element");
-        int i = p != null ? p.enumValueIndex : 0;
-        return i >= 0 && i < ElementNames.Length ? ElementNames[i] : "Physical";
-    }
+    /// <summary>The tome's element asset name (the effect prefabs are named after it), or Physical if it has none.</summary>
+    static string ElementOf(SkillTomeSO tome) => tome.Element ? tome.Element.name : "Physical";
 
     static void Assign(SkillTomeSO tome, string field, GameObject prefab, List<string> log)
     {
@@ -369,7 +364,7 @@ public static class SkillEffectCreator
         ElementFx("Water", Sparks("Drop", Water1, Water2).Grav(1.5f), Rise("Drop", Water1, Water2, 0.2f, 0.3f));
         ElementFx("Wind", Sparks("Spark", Wind1, Wind2).Stretch(), Rise("Spark", Wind1, Wind2));
         ElementFx("Earth", Sparks("Rock", White, Earth2).Grav(2.5f), Rise("Sand", Earth2, Sand, 0.15f, 0.25f));
-        ElementFx("Electric", Sparks("Bolt", Elec1, White), Rise("Spark", Elec1, Elec2));
+        ElementFx("Lightning", Sparks("Bolt", Elec1, White), Rise("Spark", Elec1, Elec2));
         ElementFx("Nature", Sparks("Leaf", White, Nat2).Spin(360), Rise("Leaf", White, Nat2, 0.2f, 0.3f).Spin(180));
         ElementFx("Ice", Sparks("Ice", Ice1, Ice2), Rise("Star", Ice1, Ice2, 0.15f, 0.25f));
         ElementFx("Haunted", Sparks("Wisp", Ghost1, Ghost2), Rise("Wisp", Ghost1, Ghost2, 0.2f, 0.35f).Noise(0.3f));
@@ -494,24 +489,31 @@ public static class SkillEffectCreator
             P("Ring", Gold, White).Burst(1).Life(0.25f).Size(fwR * 2).Grow(),
             P("Soft", White).Burst(1).Life(0.12f).Size(1.2f)));
         Add("Wildfire", "fireball", Make("WildfireFireball", SkillVisual.FitMode.None, new Body { sprite = SpriteFolder + "/FxFireball.png", worldWidth = 1.1f },
-            P("Flame", Fire1, Fire2).Rate(45).World().Circle(0.25f).Life(0.25f, 0.4f).Size(0.3f, 0.5f).Shrink(),
-            P("Dot", Ember).Rate(15).World().Circle(0.2f).Speed(0.5f, 1).Grav(-0.3f).Life(0.4f, 0.6f).Size(0.08f, 0.12f)));
+            P("Flame", Fire1, Fire2).Rate(45).World().Circle(0.2f).Life(0.25f, 0.4f).Size(0.18f, 0.3f).Shrink(),
+            P("Dot", Ember).Rate(15).World().Circle(0.15f).Speed(0.5f, 1).Grav(-0.3f).Life(0.4f, 0.6f).Size(0.05f, 0.08f)));
         Add("Wildfire", "burningArea", Make("WildfireArea", Radius, null,
-            P("Flame", Fire1, Fire2).Rate(28).Circle(1).Vel(0, 1.2f).Life(0.4f, 0.7f).Size(0.3f, 0.6f).Shrink(),
-            P("Dot", Ember).Rate(12).Circle(1).Vel(0, 2).Noise(0.4f).Life(0.5f, 0.8f).Size(0.08f, 0.15f),
-            P("Soft", Fire1).A(0.35f).Rate(10).Circle(0.8f).Life(0.5f).Size(1.2f, 1.8f).Order(1)));
+            P("Flame", Fire1, Fire2).Rate(40).Circle(1).Vel(0, 1).Life(0.35f, 0.6f).Size(0.16f, 0.32f).Shrink(),
+            P("Dot", Ember).Rate(12).Circle(1).Vel(0, 1.6f).Noise(0.4f).Life(0.5f, 0.8f).Size(0.05f, 0.09f),
+            P("Soft", Fire1).A(0.3f).Rate(10).Circle(0.8f).Life(0.5f).Size(0.7f, 1.1f).Order(1)));
 
         // ---- Earth
         float belchDist = F("Belch", "distance", 2.5f), belchR = F("Belch", "radius", 2.5f);
+        // The spray fans out from the player (at -distance) to cover the hit circle: wider and faster for bigger radii.
+        float belchReach = (belchDist + belchR) / 5f, belchCone = Mathf.Clamp(belchR * 16, 30, 80);
         Add("Belch", "sandRockStream", Make("BelchStream",
-            P("Sand", White).Rate(70).At(-belchDist, 0).Circle(0.3f, 1, 40).Speed(6, 9).Drag(1).Life(0.4f, 0.6f).Size(0.2f, 0.4f).Rot(),
-            P("Rock", White, Earth2).Rate(18).At(-belchDist, 0).Circle(0.3f, 1, 35).Speed(5, 8).Life(0.4f, 0.6f).Size(0.25f, 0.4f).Spin(360),
-            P("Dust", Sand, Earth2).A(0.5f).Rate(15).At(belchDist * 0.3f, 0).Circle(belchR * 0.6f).Life(0.5f).Size(0.7f, 1).Grow()));
+            P("Sand", White).Rate(70 * belchReach).At(-belchDist, 0).Circle(0.3f, 1, belchCone).Speed(6 * belchReach, 9 * belchReach).Drag(1).Life(0.4f, 0.6f).Size(0.2f, 0.4f).Rot(),
+            P("Rock", White, Earth2).Rate(18 * belchReach).At(-belchDist, 0).Circle(0.3f, 1, belchCone * 0.9f).Speed(5 * belchReach, 8 * belchReach).Life(0.4f, 0.6f).Size(0.25f, 0.4f).Spin(360),
+            P("Dust", Sand, Earth2).A(0.5f).Rate(15 * belchReach).At(belchDist * 0.3f, 0).Circle(belchR * 0.6f).Life(0.5f).Size(0.7f, 1).Grow()));
         Add("Catapult", "boulderVisual", Make("CatapultBoulderLift", SkillVisual.FitMode.None, new Body { sprite = SpriteFolder + "/FxBoulder.png", worldWidth = 1.5f },
             P("Dust", Earth2, Grey).A(0.7f).Burst(8).At(0, -1).Circle(0.5f).Speed(1, 2).Life(0.4f).Size(0.5f, 0.8f).Grow()));
         Add("Catapult", "boulderProjectile", Make("CatapultBoulder", SkillVisual.FitMode.None, new Body { sprite = SpriteFolder + "/FxBoulder.png", worldWidth = 1.3f, spin = -540 },
             P("Dust", Earth2, Grey).A(0.6f).Rate(18).World().Circle(0.3f).Life(0.4f).Size(0.4f, 0.7f).Grow(),
             P("Rock", White, Earth2).Rate(5).World().Circle(0.3f).Speed(0.5f, 1.5f).Grav(2).Life(0.5f).Size(0.2f, 0.3f).Rot()));
+        Add("Catapult", "breakEffect", Make("CatapultBreak",
+            P("Rock", White, Earth2).Burst(14).Circle(0.4f).Speed(2.5f, 5.5f).Grav(3).Drag(1).Life(0.5f, 0.8f).Size(0.25f, 0.45f).Spin(540).Order(3),
+            P("Rock", Earth2, Grey).Burst(10).Circle(0.3f).Speed(1, 3).Grav(2.5f).Life(0.4f, 0.6f).Size(0.12f, 0.22f).Spin(360).Order(2),
+            P("Dust", Earth2, Grey).A(0.7f).Burst(12).Circle(0.5f).Speed(1, 2.5f).Drag(2).Life(0.5f, 0.8f).Size(0.7f, 1.1f).Rot().Grow().Order(1),
+            P("Crack", C(78, 52, 46), Earth1).Burst(1).Life(0.6f).Size(1.4f).Rot().FadeIn().Order(0)));
         float quakeLen = F("Earthquake", "length", 6), quakeLife = F("Earthquake", "fissureLifetime", 1.5f);
         Add("Earthquake", "fissure", Make("EarthquakeFissure",
             P("Crack", C(78, 52, 46), Earth1).Burst(8).Edge(quakeLen / 2).Life(quakeLife * 0.9f, quakeLife).Size(0.9f, 1.3f).Align().FadeIn().Order(1),

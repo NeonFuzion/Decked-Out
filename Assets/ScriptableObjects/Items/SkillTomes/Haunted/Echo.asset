@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: Echo
   m_EditorClassIdentifier: Assembly-CSharp::EchoSO
   itemName: Echo
-  description: Summon a small, fast moving sphere that pierces through enemies and bounces off walls and obstacles up to 3 times. With each bounce, it will redirect to a new target.
+  description: Summon a small, fast moving sphere that pierces through enemies and bounces off walls and obstacles up to 3 times. With each bounce, it will redirect to a new target. Disruption Attack - Deals bonus damage for each different status effect on the enemy hit.
   sprite: {fileID: 1741927087, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
   resourceCost: 10
   cooldown: 3
   charges: 1
   combatResource: 2
-  element: 9
-  spriteElement: 9
+  element: {fileID: 11400000, guid: 9dec7a3af4d84022acee7119adc4c6ec, type: 2}
+  spriteElement: {fileID: 11400000, guid: 9dec7a3af4d84022acee7119adc4c6ec, type: 2}
   attackType: 1
   damageStaggerPairs:
   - damage: 15
@@ -43,3 +43,4 @@ MonoBehaviour:
   radius: 0.4
   retargetRange: 10
   bounces: 3
+  bonusPerStatus: 0.15

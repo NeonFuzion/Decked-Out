@@ -34,7 +34,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1665002508055719354
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -91,6 +91,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1 &5485296795501454230
 GameObject:
   m_ObjectHideFlags: 0
@@ -125,7 +126,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &2630262465144273299
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -182,6 +183,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1 &6334726555708305668
 GameObject:
   m_ObjectHideFlags: 0
@@ -216,7 +218,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7885266183624833384
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -273,6 +275,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1 &8109234303550992119
 GameObject:
   m_ObjectHideFlags: 0
@@ -307,7 +310,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7067518105333801702
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -364,6 +367,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1 &8451286621194308494
 GameObject:
   m_ObjectHideFlags: 0
@@ -409,7 +413,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &4143435244062856215
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -466,6 +470,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!114 &756089623734446979
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -478,22 +483,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76f79341e74fef744a130bd7dcd60177, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  healingMultiplier: 1
   hp: 0
-  maxHp: 0
   def: 0
-  knockbackResistance: 0
+  defenseConstant: 50
   invincible: 0
+  prefabDmgObj: {fileID: 0}
+  prefabHitEffect: {fileID: 0}
   onDeath:
     m_PersistentCalls:
       m_Calls: []
   onHit:
     m_PersistentCalls:
       m_Calls: []
-  prefabDmgObj: {fileID: 0}
-  prefabHitEffect: {fileID: 0}
-  prefabHealth: {fileID: 0}
-  healthBarTarget: {fileID: 0}
-  existingHealthBar: {fileID: 0}
+  onHealthChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  onShieldChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &1779473777914063741
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -523,9 +531,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   attack: 0
-  movementSpeed: 0
   detectDistance: 0
-  animator: {fileID: 0}
+  knockback: 0
+  staggerDefenseMultiplier: 0.5
+  deathDelay: 0.3
+  isBoss: 0
+  blindedDetectionMultiplier: 0.3
+  barTarget: {fileID: 0}
+  attackElement: {fileID: 0}
+  statusBarChannel: {fileID: 11400000, guid: 9783f6d1355f4e42adf0a692a78ffd4f, type: 2}
 --- !u!50 &8403747081836941166
 Rigidbody2D:
   serializedVersion: 5
@@ -636,5 +650,12 @@ MonoBehaviour:
   maxStaggerPoints: 100
   staggerDamage: 10
   stunDuration: 2
+  staggerMultiplier: 1
+  breakDelay: 0.3
   animator: {fileID: 0}
-  staggerBar: {fileID: 0}
+  onStaggerDamageTaken:
+    m_PersistentCalls:
+      m_Calls: []
+  onStaggered:
+    m_PersistentCalls:
+      m_Calls: []

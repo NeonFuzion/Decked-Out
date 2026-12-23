@@ -1,10 +1,16 @@
-using System.Collections;
-using System.Linq.Expressions;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class InventoryInterface : MonoBehaviour
 {
+    [Tooltip("Redraws the slots; also raised after a drop (ScriptableObjects/Events/InventoryUpdated).")]
+    [SerializeField] VoidEventChannelSO inventoryUpdated;
+    [Tooltip("Remembers which slot a drag started from (ScriptableObjects/Events/PickupItem).")]
+    [SerializeField] SlotEventChannelSO pickupItem;
+    [Tooltip("Moves the dragged item to the slot it was dropped on (ScriptableObjects/Events/DropItem).")]
+    [SerializeField] SlotEventChannelSO dropItem;
     [SerializeField] GameObject playerGameObject;
     [SerializeField] Transform equipmentSlots, itemSlots;
     [SerializeField] TextMeshProUGUI statsDisplay;
@@ -12,32 +18,41 @@ public class InventoryInterface : MonoBehaviour
 
     Player player;
     Inventory inventory;
+    Menu menu;
 
     SlotType lastHeldItemSlotType;
     int lastHeldItemIndex;
 
-    void Awake()
-    {
-        EventManager.OnInventoryUpdated.AddListener(UpdateInventory);
-        EventManager.OnPickupItem.AddListener(PickupItem);
-        EventManager.OnDropItem.AddListener(DropItemAndRefresh);
-    }
+    // Item slots: the scene's slots are the minimum shown; more are cloned from the first as the inventory grows.
+    readonly List<ItemSlot> itemSlotList = new();
+    ItemSlot slotTemplate;
+    int baseItemSlots, columns = 1, shownItemSlots = -1;
 
     void OnDestroy()
     {
-        EventManager.OnInventoryUpdated.RemoveListener(UpdateInventory);
-        EventManager.OnPickupItem.RemoveListener(PickupItem);
-        EventManager.OnDropItem.RemoveListener(DropItemAndRefresh);
+        if (inventoryUpdated) inventoryUpdated.Unsubscribe(UpdateInventory);
+        if (pickupItem) pickupItem.Unsubscribe(PickupItem);
+        if (dropItem) dropItem.Unsubscribe(DropItemAndRefresh);
     }
 
-    void DropItemAndRefresh(int index, SlotType slotType)
+    void DropItemAndRefresh(SlotAddress slot)
     {
-        DropItem(index, slotType);
-        EventManager.OnInventoryUpdated.Invoke();
+        DropItem(slot.Index, slot.Type);
+        inventoryUpdated.Raise();
     }
 
     void Start()
     {
+        if (!playerGameObject) throw new System.InvalidOperationException($"{name}: Player Game Object is not assigned.");
+        inventory = playerGameObject.GetComponent<Inventory>();
+        player = playerGameObject.GetComponent<Player>();
+        menu = GetComponent<Menu>();
+
+        SetupItemSlots();
+        inventoryUpdated.Subscribe(UpdateInventory);
+        pickupItem.Subscribe(PickupItem);
+        dropItem.Subscribe(DropItemAndRefresh);
+
         Initialize();
     }
 
@@ -51,20 +66,66 @@ public class InventoryInterface : MonoBehaviour
         for (int i = 0; i < 4; i++)
         {
             ItemSlot slot = equipmentSlots.GetChild(i).GetComponent<ItemSlot>();
-            slot.Initialize(i, SlotType.Consumable);
+            slot.Initialize(inventory, i, SlotType.Consumable);
         }
         for (int i = 4; i < equipmentSlots.childCount; i++)
         {
             ItemSlot slot = equipmentSlots.GetChild(i).GetComponent<ItemSlot>();
-            slot.Initialize(i - 4, SlotType.Equipment);
+            slot.Initialize(inventory, i - 4, SlotType.Equipment);
         }
+        SetupItemSlots();
+
+        UpdateStatScreen();
+    }
+
+    /// <summary>Wraps the item grid in a scroll view and records the scene's slots. Runs once.</summary>
+    void SetupItemSlots()
+    {
+        if (slotTemplate) return;
+        if (!itemSlots) throw new System.InvalidOperationException($"{name}: Item Slots is not assigned.");
+
+        itemSlots = ScrollMenu.MakeGridScrollable((RectTransform)itemSlots);
+        GridLayoutGroup grid = itemSlots.GetComponent<GridLayoutGroup>();
+        columns = grid ? Mathf.Max(1, grid.constraintCount) : 1;
+
         for (int i = 0; i < itemSlots.childCount; i++)
         {
             ItemSlot slot = itemSlots.GetChild(i).GetComponent<ItemSlot>();
-            slot.Initialize(i, SlotType.Item);
+            if (!slot) continue;
+            slot.Initialize(inventory, itemSlotList.Count, SlotType.Item);
+            itemSlotList.Add(slot);
+        }
+        if (itemSlotList.Count == 0) throw new System.InvalidOperationException($"{name}: Item Slots has no ItemSlot children.");
+
+        slotTemplate = itemSlotList[0];
+        baseItemSlots = itemSlotList.Count;
+    }
+
+    /// <summary>
+    /// Shows enough item slots for everything in the inventory plus at least one empty slot, in whole rows,
+    /// and never fewer than the scene's slots. Extra slots are created as needed and hidden when not.
+    /// </summary>
+    void ResizeItemSlots()
+    {
+        int used = inventory.GetItemCount();
+        int needed = Mathf.Max(baseItemSlots, Mathf.CeilToInt((used + 1) / (float)columns) * columns);
+
+        while (itemSlotList.Count < needed)
+        {
+            ItemSlot slot = Instantiate(slotTemplate, itemSlots);
+            slot.name = $"ItemSlot ({itemSlotList.Count})";
+            slot.Initialize(inventory, itemSlotList.Count, SlotType.Item);
+            itemSlotList.Add(slot);
+        }
+        for (int i = 0; i < itemSlotList.Count; i++)
+        {
+            bool shown = i < needed;
+            if (itemSlotList[i].gameObject.activeSelf != shown) itemSlotList[i].gameObject.SetActive(shown);
         }
 
-        UpdateStatScreen();
+        if (needed == shownItemSlots) return;
+        shownItemSlots = needed;
+        ScrollMenu.Refresh(itemSlots);
     }
 
     void UpdateStatScreen()
@@ -72,14 +133,9 @@ public class InventoryInterface : MonoBehaviour
         statsDisplay.SetText(player.GetStats());
     }
 
-    void UpdateInventory()
+    public void UpdateInventory()
     {
-        if (!inventory)
-        {
-            inventory = Inventory.Instance;
-            player = inventory.GetComponent<Player>();
-        }
-
+        if (!menu.IsOpen) return;
         for (int i = 0; i < 4; i++)
         {
             ItemStack item = inventory.GetHotbarItemAtIndex(i);
@@ -96,10 +152,12 @@ public class InventoryInterface : MonoBehaviour
             if (item == null) slot.ResetItem();
             else slot.UpdateItem(item.EquipmentSO.Sprite, 1);
         }
-        for (int i = 0; i < itemSlots.childCount; i++)
+        SetupItemSlots();
+        ResizeItemSlots();
+        for (int i = 0; i < shownItemSlots; i++)
         {
             ItemStack stack = inventory.GetItemAtIndex(i);
-            ItemSlot slot = itemSlots.GetChild(i).GetComponent<ItemSlot>();
+            ItemSlot slot = itemSlotList[i];
 
             if (stack == null || stack.Amount <= 0 || !stack.Item.ItemSO) slot.ResetItem();
             else slot.UpdateItem(stack.Item.ItemSO.Sprite, stack.Amount);
@@ -108,10 +166,10 @@ public class InventoryInterface : MonoBehaviour
         UpdateStatScreen();
     }
 
-    void PickupItem(int index, SlotType slotType)
+    void PickupItem(SlotAddress slot)
     {
-        lastHeldItemIndex = index;
-        lastHeldItemSlotType = slotType;
+        lastHeldItemIndex = slot.Index;
+        lastHeldItemSlotType = slot.Type;
     }
 
     void DropItem(int index, SlotType slotType)
@@ -159,7 +217,15 @@ public class InventoryInterface : MonoBehaviour
         };
 
         if (!isSuccessful) return;
-        if (newItem != null && newItem.Item != null)
+
+        // Same item dropped onto its own kind: the add above merged the held stack into the target, so the
+        // held slot is now empty. (Swapping here would put the merged stack back in both slots.)
+        bool merged = newItem != null && newItem.Item != null
+            && newItem.Item.ItemSO == oldItem.Item.ItemSO
+            && slotType != SlotType.Equipment
+            && !(oldItem.Item.ItemSO is EquipmentSO);
+
+        if (newItem != null && newItem.Item != null && !merged)
         {
             switch (lastHeldItemSlotType)
             {

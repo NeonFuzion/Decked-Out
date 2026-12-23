@@ -3,6 +3,8 @@ using UnityEngine.Events;
 
 public class EnemySpawner : RoomObject
 {
+    [Tooltip("Spawns its enemy when the room's fight starts (ScriptableObjects/Events/CombatState).")]
+    [SerializeField] CombatStateSO combatState;
     DungeonGenerator managerScript;
     GameObject prefabEnemy;
     Animator animator;
@@ -22,7 +24,7 @@ public class EnemySpawner : RoomObject
 
     void OnDestroy()
     {
-        EventManager.OnCombatStarted.RemoveListener(SpawnEnemy);
+        if (combatState) combatState.UnsubscribeStarted(SpawnEnemy);
     }
 
     void EndAnimation()
@@ -57,7 +59,7 @@ public class EnemySpawner : RoomObject
         if (!enemySpawnerData.IsActive) return;
         dungeonGenerator.IsRoomCleared = false;
         dungeonGenerator.IncrementEnemyQuota();
-        EventManager.OnCombatStarted.AddListener(SpawnEnemy);
+        combatState.SubscribeStarted(SpawnEnemy);
     }
 }
 

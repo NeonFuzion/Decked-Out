@@ -20,8 +20,8 @@ MonoBehaviour:
   cooldown: 6
   charges: 1
   combatResource: 1
-  element: 4
-  spriteElement: 4
+  element: {fileID: 11400000, guid: 6bb2165bbdcb4e8b9cc283cae9b933be, type: 2}
+  spriteElement: {fileID: 11400000, guid: 6bb2165bbdcb4e8b9cc283cae9b933be, type: 2}
   attackType: 1
   damageStaggerPairs:
   - damage: 8
@@ -44,6 +44,7 @@ MonoBehaviour:
   hitEffect: {fileID: 678043080921392487, guid: 4063f2b00a804c744ad05b50cd82adfb, type: 3}
   chargeEffect: {fileID: 3912032073658783550, guid: 3ca57b6deaeb9484e9f06f35ecbbca6d, type: 3}
   smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
+  buffIcon: {fileID: 21300000, guid: d378460a1e2b4742b6d0737707cf8023, type: 3}
   quicksand: {fileID: 3149200178739419530, guid: 3b89e96ef1387ad4fb2c0f2f2c94b226, type: 3}
   radius: 3.5
   duration: 5

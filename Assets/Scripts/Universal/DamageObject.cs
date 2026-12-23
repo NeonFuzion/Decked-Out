@@ -7,8 +7,8 @@ using UnityEngine.Analytics;
 public class DamageObject : MonoBehaviour
 {
     [SerializeField] int criticalHitFontSize, speed, criticalHitSpeed, lifeTime;
-    [SerializeField] Color physicalDamageColor, fireDamageColor, waterDamageColor, windDamageColor, earthDamageColor, electricDamageColor, natureDamageColor, iceDamageColor, healingColor;
-    [SerializeField] Color chainedDamageColor = new (0.85f, 0.25f, 0.2f), hauntedDamageColor = new (0.6f, 0.4f, 0.9f);
+    [Tooltip("Colour of heal numbers. Damage numbers take their element's colour (ElementSO.DamageColor), white if untyped.")]
+    [SerializeField] Color healingColor;
 
     float currentLifetime;
 
@@ -33,26 +33,14 @@ public class DamageObject : MonoBehaviour
         PrefabPool.Release(gameObject);
     }
 
-    public void Instantiate(int amount, bool isHeal, Vector2 direction, Element element)
+    /// <summary>Shows a number flying away along <paramref name="direction"/>. A null element is untyped (white).</summary>
+    public void Instantiate(int amount, bool isHeal, Vector2 direction, ElementSO element)
     {
         GetComponent<TextMeshPro>().SetText(Mathf.Abs(amount).ToString());
         this.direction = direction;
         currentLifetime = lifeTime;
 
-        Color color = new ();
-        switch (element)
-        {
-            case Element.Physical: color = physicalDamageColor; break;
-            case Element.Fire: color = fireDamageColor; break;
-            case Element.Water: color = waterDamageColor; break;
-            case Element.Wind: color = windDamageColor; break;
-            case Element.Earth: color = earthDamageColor; break;
-            case Element.Electric: color = electricDamageColor; break;
-            case Element.Nature: color = natureDamageColor; break;
-            case Element.Ice: color = iceDamageColor; break;
-            case Element.Chained: color = chainedDamageColor; break;
-            case Element.Haunted: color = hauntedDamageColor; break;
-        }
+        Color color = element ? element.DamageColor : Color.white;
         tmp.color = isHeal ? healingColor : color;
     }
 }

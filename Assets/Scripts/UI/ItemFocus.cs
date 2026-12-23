@@ -6,6 +6,10 @@ using UnityEngine.UI;
 
 public class ItemFocus : MonoBehaviour
 {
+    [Tooltip("Shows the hovered item's card (ScriptableObjects/Events/FocusItem).")]
+    [SerializeField] ItemStackEventChannelSO focusItem;
+    [Tooltip("Hides the card (ScriptableObjects/Events/UnfocusItem).")]
+    [SerializeField] VoidEventChannelSO unfocusItem;
     [SerializeField] RectTransform rectTransform;
     [SerializeField] TextMeshProUGUI focusName, focusType, focusAmount, focusMainStats, focusSubStats, focusDescription, focusAbility;
 
@@ -14,14 +18,15 @@ public class ItemFocus : MonoBehaviour
     {
         rectTransform.GetComponent<Image>().raycastTarget = false;
 
-        EventManager.OnFocusItem.AddListener(DisplayItemStats);
-        EventManager.OnUnfocusItem.AddListener(HideFocus);
+        // Subscribed for the object's whole life: the card hides itself between hovers.
+        focusItem.Subscribe(DisplayItemStats);
+        unfocusItem.Subscribe(HideFocus);
     }
 
     void OnDestroy()
     {
-        EventManager.OnFocusItem.RemoveListener(DisplayItemStats);
-        EventManager.OnUnfocusItem.RemoveListener(HideFocus);
+        if (focusItem) focusItem.Unsubscribe(DisplayItemStats);
+        if (unfocusItem) unfocusItem.Unsubscribe(HideFocus);
     }
 
     void HideFocus()

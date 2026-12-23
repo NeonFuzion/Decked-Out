@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BurnedDebuff
   maxStackCount: 1
   sprite: {fileID: -1064645450, guid: bc4b92c789bae0a4fb7f4e831a3164fc, type: 3}
-  duration: 10
   tickSpeed: 1
+  damageElement: {fileID: 11400000, guid: 2bb434c83e7c4f799f1953fd330213c7, type: 2}

@@ -14,39 +14,39 @@ public class ParrySO : SkillTomeSO
 
     const string EndKey = "endTime", ParriedKey = "parried", AttackerKey = "attacker";
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
         switch (eventName)
         {
             case SkillEvents.Brace:
-                sm.Set(ParriedKey, false);
-                sm.Set(EndKey, Time.time + window);
-                sm.Play(holdClip);
+                skillManager.Set(ParriedKey, false);
+                skillManager.Set(EndKey, Time.time + window);
+                skillManager.Play(holdClip);
                 break;
             case SkillEvents.Holding:
-                if (sm.Flag(ParriedKey)) sm.Play(riposteClip);
-                else if (Time.time >= sm.Get(EndKey, 0f)) sm.Play(endClip);
+                if (skillManager.Flag(ParriedKey)) skillManager.Play(riposteClip);
+                else if (Time.time >= skillManager.Get(EndKey, 0f)) skillManager.Play(endClip);
                 break;
             case SkillEvents.Riposte:
-                if (!sm.Flag(ParriedKey)) break;
-                GameObject attacker = sm.Get<GameObject>(AttackerKey);
-                if (attacker && attacker.TryGetComponent(out Collider2D c)) Hit(sm, c, HitData(0));
-                sm.Player.IncrementResource(CombatResource.Adrenaline, adrenalineGain);
+                if (!skillManager.Flag(ParriedKey)) break;
+                GameObject attacker = skillManager.Get<GameObject>(AttackerKey);
+                if (attacker && attacker.TryGetComponent(out Collider2D attackerCollider)) Hit(skillManager, attackerCollider, HitData(0));
+                skillManager.Player.IncrementResource(CombatResource.Adrenaline, adrenalineGain);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
-    public override bool ModifyIncoming(SkillManager sm, ref AttackData hit)
+    public override bool ModifyIncoming(SkillManager skillManager, ref AttackData hit)
     {
-        if (hit.IsRanged || sm.Flag(ParriedKey) || Time.time >= sm.Get(EndKey, 0f)) return true;
-        sm.Set(ParriedKey, true);
-        sm.Set(AttackerKey, hit.Attacker);
+        if (hit.IsRanged || skillManager.Flag(ParriedKey) || Time.time >= skillManager.Get(EndKey, 0f)) return true;
+        skillManager.Set(ParriedKey, true);
+        skillManager.Set(AttackerKey, hit.Attacker);
         return false;   // negated
     }
 }

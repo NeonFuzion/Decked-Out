@@ -20,8 +20,8 @@ MonoBehaviour:
   cooldown: 3
   charges: 1
   combatResource: 3
-  element: 8
-  spriteElement: 8
+  element: {fileID: 11400000, guid: a118bba5056943a6893e81250def4449, type: 2}
+  spriteElement: {fileID: 11400000, guid: a118bba5056943a6893e81250def4449, type: 2}
   attackType: 0
   damageStaggerPairs:
   - damage: 15
@@ -41,3 +41,4 @@ MonoBehaviour:
   staggerBonus: 1.2
   attackSpeedBonus: 0.5
   attackSpeedDuration: 0.8
+  buffIcon: {fileID: 21300000, guid: 74e63686bc0748d9a4ead34ba2b8d60b, type: 3}

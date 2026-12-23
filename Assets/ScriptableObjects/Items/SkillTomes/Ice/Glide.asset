@@ -20,8 +20,8 @@ MonoBehaviour:
   cooldown: 6
   charges: 1
   combatResource: 1
-  element: 7
-  spriteElement: 7
+  element: {fileID: 11400000, guid: 5fc4f7bef6af448db60dac1a73cf6f13, type: 2}
+  spriteElement: {fileID: 11400000, guid: 5fc4f7bef6af448db60dac1a73cf6f13, type: 2}
   attackType: 1
   damageStaggerPairs:
   - damage: 8
@@ -41,7 +41,7 @@ MonoBehaviour:
   endClip: GlideEnd
   duration: 4
   moveSpeedBonus: 0.8
-  turnTimeIncrease: 0.5
+  turnSpeedMultiplier: 0.67
   turnSpeed: 180
   manaPerTick: 2
   slowRadius: 2.5
@@ -51,3 +51,4 @@ MonoBehaviour:
     strength: 0.4
     debuff: {fileID: 11400000, guid: c6ff8d664da7f7b4dadf1f46b1051f1e, type: 2}
   upgradeA: 0
+  buffIcon: {fileID: 21300000, guid: 13f33043b7204636854f4ad08548d873, type: 3}

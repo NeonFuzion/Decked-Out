@@ -1,11 +1,19 @@
 using System.Collections;
 using UnityEngine;
 
+/// <summary>
+/// Flower Spirit. State machine:
+/// Idle → Sinking → Rooting → Emerging → Idle to get away from a close player (a retreat, not an attack);
+/// Idle → WindingUp → Executing → Idle for the beam: WindingUp charges and stores the beam direction,
+/// Executing fires the beam, then the cooldown restarts. A stagger or stun from any state returns it to Idle.
+/// </summary>
 public class FlowerSpirit : Enemy
 {
     [SerializeField] float rootDistance = 8f;
     [SerializeField] float retreatDistance = 5f;
     [SerializeField] float retreatDistanceFloor = 2f;
+    [Tooltip("The spirit only roots if the new spot is at least this far from where it stands now; otherwise it stays and fights.")]
+    [SerializeField] float minRootingDistance = 3f;
     [SerializeField] float rootingSpeed = 3f;
     [SerializeField] float repositionThreshold = 0.5f;
     [SerializeField] float attackCooldown = 4f;
@@ -36,7 +44,7 @@ public class FlowerSpirit : Enemy
     void Update()
     {
         SearchTarget(transform.position, detectDistance);
-        if (!target) return;
+        if (!target || IsStaggered) return;
 
         switch (state)
         {
@@ -54,7 +62,7 @@ public class FlowerSpirit : Enemy
                 }
 
                 if (currentCooldown > 0) break;
-                StartBeamAttack();
+                BeginWindUp();
                 break;
         }
     }
@@ -73,7 +81,10 @@ public class FlowerSpirit : Enemy
         float magnitude = raycastHit2D ? Mathf.Max(Vector2.Distance(raycastHit2D.point, transform.position) - 1, 0) : rootDistance;
 
         if (magnitude == 0 || magnitude < retreatDistanceFloor) return false;
-        rootPosition = (Vector2)target.position + awayFromPlayer * magnitude;
+        Vector2 candidate = (Vector2)target.position + awayFromPlayer * magnitude;
+        // Not worth tunnelling for a short hop (e.g. backed against a wall): stay put and keep attacking.
+        if (Vector2.Distance(transform.position, candidate) < minRootingDistance) return false;
+        rootPosition = candidate;
         return true;
     }
 
@@ -110,22 +121,27 @@ public class FlowerSpirit : Enemy
         animator.CrossFade(emergeAnim, 0, 0);
     }
 
-    void StartBeamAttack()
+    /// <summary>Winding up: charges and stores the beam's direction.</summary>
+    void BeginWindUp()
     {
-        state = FlowerSpiritState.Charging;
+        state = FlowerSpiritState.WindingUp;
         beamDirection = target ? ((Vector2)target.position - (Vector2)transform.position).normalized : Vector2.right;
         animator.CrossFade(chargeAnim, 0, 0);
     }
 
-    void FinishCharging()
+    // Animation event (FlowerCharging, last frame): end of the wind-up.
+    void FinishCharging() => ExecuteAbility();
+
+    /// <summary>Executing: fires the stored beam.</summary>
+    void ExecuteAbility()
     {
-        if (IsStaggered) return;
+        if (IsStaggered || state != FlowerSpiritState.WindingUp) return;
         StartCoroutine(BeamAttack());
     }
 
     IEnumerator BeamAttack()
     {
-        state = FlowerSpiritState.Firing;
+        state = FlowerSpiritState.Executing;
         animator.CrossFade(firingAnim, 0, 0);
         yield return StartCoroutine(FireBeam());
 
@@ -169,25 +185,45 @@ public class FlowerSpirit : Enemy
         foreach (RaycastHit2D hit in hits)
         {
             if (!hit.collider.GetComponent<Player>()) continue;
-            DealDamage(hit.collider.gameObject, attack, Element.Nature, transform.position, ranged: true, attackType: AttackType.Magic);
+            DealDamage(hit.collider.gameObject, DamageInfo.RangedMagic(attack, attackElement, transform.position));
             beamRenderer.SetPosition(1, hit.transform.position - transform.position + Vector3.back);
             break;
         }
     }
 
+    /// <summary>Cuts off the beam and the tunnel (a stagger or stun stops their coroutines midway).</summary>
+    void StopAbilityEffects()
+    {
+        if (beamRenderer) beamRenderer.enabled = false;
+        if (undergroundTrail) undergroundTrail.Stop();
+        SetInvincibility(false);   // Rooting is invincible; a stun underground would otherwise leave it so
+    }
+
+    void ResetToIdle()
+    {
+        state = FlowerSpiritState.Idle;
+        currentCooldown = attackCooldown;
+        movementScript.SetImmobile();
+        animator.CrossFade(IdleAnim, 0, 0);
+    }
+
     public override void OnStagger()
     {
         base.OnStagger();
-        if (beamRenderer) beamRenderer.enabled = false;
-        if (undergroundTrail) undergroundTrail.Stop();
+        StopAbilityEffects();
     }
 
     public override void OnStaggerEnd()
     {
         base.OnStaggerEnd();
-        state = FlowerSpiritState.Idle;
-        currentCooldown = attackCooldown;
+        ResetToIdle();
     }
-}
 
-enum FlowerSpiritState { Idle, Sinking, Rooting, Emerging, Charging, Firing }
+    protected override void OnStunChanged(bool stunned)
+    {
+        if (stunned) StopAbilityEffects();
+        else ResetToIdle();
+    }
+
+    enum FlowerSpiritState { Idle, Sinking, Rooting, Emerging, WindingUp, Executing }
+}

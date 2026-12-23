@@ -19,59 +19,59 @@ public class RiptideSO : SkillTomeSO
 
     public override float MaxCastTime => window + 3f;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.TethersLatch:
-                List<Collider2D> targets = Targets.Nearest(sm.Position, maxTargets, range, sm.transform);
+                List<Collider2D> targets = Targets.Nearest(skillManager.Position, maxTargets, range, skillManager.transform);
                 List<SkillObject> tethers = new ();
-                foreach (Collider2D t in targets)
+                foreach (Collider2D target in targets)
                 {
-                    SkillObject tether = SpawnObject(sm, waterTether, t.transform.position);
+                    SkillObject tether = SpawnObject(skillManager, waterTether, target.transform.position);
                     tether.Kind = "tether";
-                    tether.Attached = t.transform;
+                    tether.Attached = target.transform;
                     tethers.Add(tether);
                 }
-                sm.Set(TargetsKey, targets);
-                sm.Set(TethersKey, tethers);
-                sm.Set(EndKey, Time.time + window);
-                sm.Play(holdClip);
+                skillManager.Set(TargetsKey, targets);
+                skillManager.Set(TethersKey, tethers);
+                skillManager.Set(EndKey, Time.time + window);
+                skillManager.Play(holdClip);
                 break;
             case SkillEvents.Holding:
-                if (sm.Flag(RecastKey) || Time.time >= sm.Get(EndKey, 0f)) sm.Play(pullClip);
+                if (skillManager.Flag(RecastKey) || Time.time >= skillManager.Get(EndKey, 0f)) skillManager.Play(pullClip);
                 break;
             case SkillEvents.Yank:
-                List<Collider2D> pulled = sm.Get<List<Collider2D>>(TargetsKey);
-                pulled?.RemoveAll(c => !c);
-                Pull(pulled, sm.Position, sm.Flag(RecastKey) ? strongPull : weakPull);
-                Hit(sm, pulled, HitData(0));
-                ReleaseTethers(sm);
+                List<Collider2D> pulled = skillManager.Get<List<Collider2D>>(TargetsKey);
+                pulled?.RemoveAll(pulledTarget => !pulledTarget);
+                Pull(pulled, skillManager.Position, skillManager.Flag(RecastKey) ? strongPull : weakPull);
+                Hit(skillManager, pulled, HitData(0));
+                ReleaseTethers(skillManager);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
-    public override void OnRecast(SkillManager sm)
+    public override void OnRecast(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        sm.Set(RecastKey, true);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        skillManager.Set(RecastKey, true);
     }
 
-    public override void OnCastEnded(SkillManager sm) => ReleaseTethers(sm);
+    public override void OnCastEnded(SkillManager skillManager) => ReleaseTethers(skillManager);
 
-    void ReleaseTethers(SkillManager sm)
+    void ReleaseTethers(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        List<SkillObject> tethers = sm.Get<List<SkillObject>>(TethersKey);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        List<SkillObject> tethers = skillManager.Get<List<SkillObject>>(TethersKey);
         if (tethers == null) return;
-        foreach (SkillObject t in tethers) if (t) t.Release();
-        sm.Remove(TethersKey);
+        foreach (SkillObject target in tethers) if (target) target.Release();
+        skillManager.Remove(TethersKey);
     }
 }

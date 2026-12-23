@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 837deb2943aa0a74f9f32b89824e0e02, type: 3}
+  m_Name: PetalweaveLeggings
+  m_EditorClassIdentifier: 
+  itemName: Petalweave Leggings
+  description: 'Petal-stitched leggings, light as air.'
+  sprite: {fileID: 21300000, guid: f95eed02660241c6a0e311b5cc1012b0, type: 3}
+  ingredients:
+  - amount: 5
+    item:
+      itemSO: {fileID: 11400000, guid: d0b6b0a5cf824da48481f57583e9c73c, type: 2}
+  - amount: 2
+    item:
+      itemSO: {fileID: 11400000, guid: 796c8882e5051e3458fd3658511292ee, type: 2}
+  defense: 3
+  armorPiece: 2
+  passiveEffectSO: {fileID: 0}
+  substats:
+  - stat: {fileID: 11400000, guid: 7f7869086c7e43cdbf188a2416fa440c, type: 2}
+    amount: 1.5
+  - stat: {fileID: 11400000, guid: a6354b93e6ce4ac1ac01c67d5d593536, type: 2}
+    amount: 10

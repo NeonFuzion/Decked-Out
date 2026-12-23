@@ -7,14 +7,26 @@ using UnityEngine.Events;
 
 public class Player : Being, IHitModifier
 {
+    [Tooltip("Recalculates equipment stats (ScriptableObjects/Events/InventoryUpdated).")]
+    [SerializeField] VoidEventChannelSO inventoryUpdated;
+    [Tooltip("Sprinting only works out of combat (ScriptableObjects/Events/CombatState).")]
+    [SerializeField] CombatStateSO combatState;
+    [Tooltip("Raised once per kill the player lands (ScriptableObjects/Events/Kill).")]
+    [SerializeField] AttackDataEventChannelSO kill;
     [SerializeField] float baseResourceRegen, perfectDodgeResourceGain, perfectDodgeDuration;
     [SerializeField] Transform sprite, dashCount;
     [Tooltip("The character this player plays as (base stats and look). Found among the children if empty.")]
     [SerializeField] Character character;
+    [Tooltip("Extra move speed while sprinting (hold Dash out of combat). 0.6 = +60%.")]
+    [SerializeField] float sprintSpeedBonus = 0.6f;
+    [Tooltip("How quickly the player turns when a skill steers them (Glide): 1 = normal, 0.5 = half as fast.")]
+    [SerializeField] float turnSpeed = 1f;
+    [Tooltip("Every stat, with slots for the ones this script reads (ScriptableObjects/Enums/Stat/StatRegistry).")]
+    [SerializeField] StatRegistrySO statRegistry;
     [SerializeField] UnityEvent<float> onManaChanged;
     [SerializeField] UnityEvent<int, bool> onDamageInflicted;
 
-    Dictionary<PlayerStat, float> resetStats, baseStats, percentageStats, flatStats;
+    Dictionary<StatSO, float> resetStats, baseStats, percentageStats, flatStats;
     List<StatBoost> temporaryPercentBuffs, temporaryFlatBuffs;
 
     int dashSpdMulti, dashCharges;
@@ -33,6 +45,7 @@ public class Player : Being, IHitModifier
     Inventory inventory;
     SkillManager skillManager;
     DebuffManager debuffManager;
+    PlayerBuffs buffs;
     HitReceiver hitReceiver;
     EquipmentEffectsManager equipmentEffects;
 
@@ -44,12 +57,16 @@ public class Player : Being, IHitModifier
     public event Action<AttackData, HitResult> DamageDealt;
 
     public Vector2 Movement { get; set; }
+    /// <summary>Every stat, and the ones skills and equipment effects buff by name (Stats.MoveSpeed, ...).</summary>
+    public StatRegistrySO Stats => statRegistry;
     public SkillManager SkillManager => skillManager;
     public Character Character => character;
     /// <summary>The character's dash strength (1 if there is no character).</summary>
     public float DashStrength => character ? character.DashStrength : 1;
     public bool IsDashing => dashing;
     public DebuffManager DebuffManager => debuffManager;
+    /// <summary>Buffs shown on the HUD (skills and consumables add to it).</summary>
+    public PlayerBuffs Buffs => buffs;
     /// <summary>False while attacks are locked (Warp), or the player is Stunned or Disarmed.</summary>
     public bool CanAttack => attackLocks == 0 && !(debuffManager && debuffManager.IsDisarmed);
     /// <summary>False while Stunned.</summary>
@@ -57,12 +74,61 @@ public class Player : Being, IHitModifier
     /// <summary>Flying: melee hits miss (Levitate).</summary>
     public bool IsFlying => flyingCount > 0;
     public bool RegenPaused => regenPauses > 0;
+
+    /// <summary>The player in the scene (there is only ever one). Set in Awake.</summary>
+    public static Player Current { get; private set; }
+
+    /// <summary>
+    /// Disruption Affinity as a multiplier. The stat is a percentage (0 at base, 0.5 = +50%), so this is 1 + the
+    /// stat: 1 at base, 1.5 at +50%. Strengthens elemental status effects the player inflicts (each in its own
+    /// way, see Debuff.Disrupt) and the status-based part of Disruption Attacks (DisruptionAttackSO).
+    /// </summary>
+    public float DisruptionPotency =>
+        Mathf.Max(1 + CalculateStat(statRegistry.DisruptionAffinity), 0.1f);
+
+    /// <summary>
+    /// The Stagger Multiplier stat (1 at base). Besides scaling stagger dealt, it scales the damage of the hit an
+    /// enemy takes when its stagger bar breaks, and of every hit on an enemy that is staggered or stunned.
+    /// </summary>
+    public float StaggerMultiplier => Mathf.Max(CalculateStat(statRegistry.StaggerMultiplier), 0);
+
+    /// <summary>Multiplier for damage dealt by summons (SkillObject.IsSummon) from the Summon Damage Bonus stat: 1.2 at +20%.</summary>
+    public float SummonDamageMultiplier => Mathf.Max(1 + CalculateStat(statRegistry.SummonDamageBonus), 0);
+
+    /// <summary>Stagger Multiplier of whoever caused an effect: the player's, or 1 (no change) for anything else.</summary>
+    public static float StaggerMultiplierOf(GameObject source)
+    {
+        if (!source || !source.TryGetComponent(out Player player) || player.resetStats == null) return 1;
+        return player.StaggerMultiplier;
+    }
+
+    /// <summary>Disruption potency of whoever caused an effect: the player's, or 1 (no change) for anything else.</summary>
+    public static float PotencyOf(GameObject source)
+    {
+        if (!source || !source.TryGetComponent(out Player player) || player.resetStats == null) return 1;
+        return player.DisruptionPotency;
+    }
     /// <summary>Multiplier for weapon animation speed from the AttackSpeed stat.</summary>
-    public float AttackSpeedMultiplier => Mathf.Max(1 + CalculateStat(PlayerStat.AttackSpeed), 0.1f);
-    /// <summary>Multiplier for how long turning takes while a skill steers (Glide).</summary>
-    public float TurnTimeMultiplier => Mathf.Max(1 + CalculateStat(PlayerStat.TurnTime), 0.1f);
+    public float AttackSpeedMultiplier => Mathf.Max(1 + CalculateStat(statRegistry.AttackSpeed), 0.1f);
+    /// <summary>How quickly the player turns while a skill steers (Glide): the turnSpeed field times any modifiers.</summary>
+    public float TurnSpeed => Mathf.Max(turnSpeed * turnSpeedModifier, 0.05f);
+
+    float turnSpeedModifier = 1;
+
+    /// <summary>Multiplies turn speed until removed with the same value (Glide: 0.67 turns a third slower).</summary>
+    public void AddTurnSpeedModifier(float multiplier)
+    {
+        if (multiplier <= 0) throw new ArgumentOutOfRangeException(nameof(multiplier));
+        turnSpeedModifier *= multiplier;
+    }
+
+    public void RemoveTurnSpeedModifier(float multiplier)
+    {
+        if (multiplier <= 0) throw new ArgumentOutOfRangeException(nameof(multiplier));
+        turnSpeedModifier /= multiplier;
+    }
     public float CurrentMana => currentMana;
-    public float MaxMana => CalculateStat(PlayerStat.Mana);
+    public float MaxMana => CalculateStat(statRegistry.Mana);
     public float CurrentSoul => currentSoul;
     public float CurrentAdrenaline => currentAdrenaline;
 
@@ -70,7 +136,7 @@ public class Player : Being, IHitModifier
     void Start()
     {
         BeingType = BeingType.Friendly;
-        health?.Initialize((int)resetStats[PlayerStat.Health], (int)resetStats[PlayerStat.Defense]);
+        health?.Initialize((int)ValueIn(resetStats, statRegistry.Health), (int)ValueIn(resetStats, statRegistry.Defense));
         RefreshDefense();
 
         hitReceiver = HitReceiver.Of(this);
@@ -80,6 +146,8 @@ public class Player : Being, IHitModifier
 
     private void Awake()
     {
+        if (!statRegistry) throw new InvalidOperationException($"{name}: Stat Registry is not assigned (run Tools/Decked-Out/Migrate Enums To Assets).");
+        Current = this;
         dashSpdMulti = 3;
         curDashTime = 0;
         dashCharges = 3;
@@ -88,15 +156,15 @@ public class Player : Being, IHitModifier
         curDashChargeTime = 0;
         dashing = false;
 
-        inventory = Inventory.Instance;
+        inventory = GetComponent<Inventory>();
         temporaryFlatBuffs = new ();
         temporaryPercentBuffs = new ();
 
         character = character ? character : GetComponentInChildren<Character>();
-        resetStats = character ? character.BuildStats() : Character.DefaultStats();
+        resetStats = character ? character.BuildStats(statRegistry) : statRegistry.DefaultValues();
 
         ResetStats();
-        SetMana(CalculateStat(PlayerStat.Mana));
+        SetMana(CalculateStat(statRegistry.Mana));
 
         spriteRenderer = character ? character.SpriteRenderer : sprite.GetComponent<SpriteRenderer>();
         animator = GetComponent<Animator>();
@@ -104,11 +172,12 @@ public class Player : Being, IHitModifier
         health = GetComponent<Health>();
         if (!TryGetComponent(out skillManager)) skillManager = gameObject.AddComponent<SkillManager>();
         if (!TryGetComponent(out debuffManager)) debuffManager = gameObject.AddComponent<DebuffManager>();
+        if (!TryGetComponent(out buffs)) buffs = gameObject.AddComponent<PlayerBuffs>();
 
         animator.SetFloat("MoveSpeed", movementScript.MovementSpeed / 5);
         baseSpeed = movementScript.MovementSpeed;
         
-        EventManager.OnInventoryUpdated.AddListener(UpdateEquipmentStats);
+        inventoryUpdated.Subscribe(UpdateEquipmentStats);
     }
 
     // Update is called once per frame
@@ -119,8 +188,16 @@ public class Player : Being, IHitModifier
 
         HandleDash();
         HandleMana();
-        movementScript.SetSpeedMultiplier(1 + CalculateStat(PlayerStat.MoveSpeed));
+        movementScript.SetSpeedMultiplier(1 + CalculateStat(statRegistry.MoveSpeed) + (IsSprinting ? sprintSpeedBonus : 0));
     }
+
+    bool sprintHeld;
+
+    /// <summary>Sprint is held (Space) and there's no fight going on. Combat cancels it at once.</summary>
+    public bool IsSprinting => sprintHeld && !(combatState && combatState.InCombat);
+
+    /// <summary>Dash held / released out of combat, from PlayerInputManager.</summary>
+    public void SetSprinting(bool held) => sprintHeld = held;
 
     void FixedUpdate()
     {
@@ -133,16 +210,16 @@ public class Player : Being, IHitModifier
     {
         List<StatBoost> boostList = boostType == BoostType.Percentage ? temporaryPercentBuffs : temporaryFlatBuffs;
         boostList.Add(boost);
-        if (boost.Stat == PlayerStat.Defense) RefreshDefense();
+        if (boost.Stat == statRegistry.Defense) RefreshDefense();
         yield return new WaitForSeconds(duration);
         boostList.Remove(boost);
-        if (boost.Stat == PlayerStat.Defense) RefreshDefense();
+        if (boost.Stat == statRegistry.Defense) RefreshDefense();
     }
 
-    float GetTemporaryBuff(PlayerStat playerStat, BoostType boostType)
+    float GetTemporaryBuff(StatSO stat, BoostType boostType)
     {
         List<StatBoost> buffList = boostType == BoostType.Percentage ? temporaryPercentBuffs : temporaryFlatBuffs;
-        return buffList.Sum(buff => buff.Stat == playerStat ? buff.Amount : 0);
+        return buffList.Sum(buff => buff.Stat == stat ? buff.Amount : 0);
     }
 
     void ToggleDash()
@@ -158,24 +235,29 @@ public class Player : Being, IHitModifier
 
     void ResetStats()
     {
-        percentageStats = GetEmptyStats();
-        baseStats = GetEmptyStats();
-        flatStats = GetEmptyStats();
-
-        temporaryPercentBuffs.Clear();
-        temporaryFlatBuffs.Clear();
+        percentageStats = statRegistry.ZeroValues();
+        baseStats = statRegistry.ZeroValues();
+        flatStats = statRegistry.ZeroValues();
+        // Temporary buffs are kept: this runs on every inventory change, and clearing them here silently
+        // ended active skill and potion buffs (armor, speed) whenever an item was picked up or moved.
     }
 
-    float CalculateStat(PlayerStat stat)
+    /// <summary>A stat's current value: base, armor, equipment effects and buffs. 0 for a null stat (no bonus stat).</summary>
+    float CalculateStat(StatSO stat)
     {
-        if (stat == PlayerStat.None) return 0;
-        if (Stats.IsPercentage(stat)) return resetStats[stat] + percentageStats[stat] + GetTemporaryBuff(stat, BoostType.Percentage);
-        else return (resetStats[stat] + baseStats[stat]) * (1 + percentageStats[stat] + GetTemporaryBuff(stat, BoostType.Percentage)) + flatStats[stat] + GetTemporaryBuff(stat, BoostType.Flat);
+        if (!stat) return 0;
+        float percentage = ValueIn(percentageStats, stat) + GetTemporaryBuff(stat, BoostType.Percentage);
+        if (stat.IsPercentage) return ValueIn(resetStats, stat) + percentage;
+        return (ValueIn(resetStats, stat) + ValueIn(baseStats, stat)) * (1 + percentage) + ValueIn(flatStats, stat) + GetTemporaryBuff(stat, BoostType.Flat);
     }
+
+    /// <summary>A stat's entry in one of the tables, or 0 for a stat the registry doesn't list.</summary>
+    static float ValueIn(Dictionary<StatSO, float> table, StatSO stat) => table.TryGetValue(stat, out float value) ? value : 0;
 
     void OnDestroy()
     {
-        EventManager.OnInventoryUpdated.RemoveListener(UpdateEquipmentStats);
+        if (Current == this) Current = null;
+        if (inventoryUpdated) inventoryUpdated.Unsubscribe(UpdateEquipmentStats);
         if (hitReceiver) hitReceiver.Received -= OnHitReceived;
     }
 
@@ -190,7 +272,7 @@ public class Player : Being, IHitModifier
     {
         if (IsFlying && !data.IsRanged) return false;
 
-        PlayerStat protectionStat = data.AttackType == AttackType.Magic ? PlayerStat.MagicProtection : PlayerStat.PhysicalProtection;
+        StatSO protectionStat = data.AttackType == AttackType.Magic ? statRegistry.MagicProtection : statRegistry.PhysicalProtection;
         float protection = Mathf.Clamp(CalculateStat(protectionStat), -1, 0.95f);
         if (protection != 0) data = data.WithDamage(Mathf.RoundToInt(data.Damage * (1 - protection)));
         return true;
@@ -225,14 +307,14 @@ public class Player : Being, IHitModifier
     /// </summary>
     public AttackData ModifyOutgoing(AttackData attackData)
     {
-        PlayerStat scalingStat = attackData.AttackType == AttackType.Magic ? PlayerStat.Magic : PlayerStat.Attack;
-        float statMultiplier = CalculateStat(scalingStat) / Mathf.Max(resetStats[scalingStat], 1);
-        float elementMultiplier = 1 + CalculateStat(GetElementBonusStat(attackData.Element));
+        StatSO scalingStat = attackData.AttackType == AttackType.Magic ? statRegistry.Magic : statRegistry.Attack;
+        float statMultiplier = CalculateStat(scalingStat) / Mathf.Max(ValueIn(resetStats, scalingStat), 1);
+        float elementMultiplier = 1 + CalculateStat(attackData.Element ? attackData.Element.DamageBonusStat : null);
 
-        float damageBonus = Mathf.Max(1 + CalculateStat(PlayerStat.DamageBonus), 0);
+        float damageBonus = Mathf.Max(1 + CalculateStat(statRegistry.DamageBonus), 0);
 
         int damage = Mathf.RoundToInt(attackData.Damage * statMultiplier * Mathf.Max(elementMultiplier, 0) * damageBonus);
-        int staggerDamage = Mathf.RoundToInt(attackData.Stagger * CalculateStat(PlayerStat.StaggerMultiplier));
+        int staggerDamage = Mathf.RoundToInt(attackData.Stagger * CalculateStat(statRegistry.StaggerMultiplier));
         if (hasNextAttackBonus)
         {
             damage = Mathf.RoundToInt(damage * nextAttackDamageMultiplier);
@@ -240,26 +322,13 @@ public class Player : Being, IHitModifier
         }
         return attackData.With(damage, staggerDamage)
             .WithAttacker(gameObject)
-            .WithDefensePenetration(CalculateStat(PlayerStat.DefensePenetration));
+            .WithDefensePenetration(CalculateStat(statRegistry.DefensePenetration));
     }
-
-    static PlayerStat GetElementBonusStat(Element element) => element switch
-    {
-        Element.Physical => PlayerStat.PhysicalDamageBonus,
-        Element.Fire => PlayerStat.FireDamageBonus,
-        Element.Water => PlayerStat.WaterDamageBonus,
-        Element.Wind => PlayerStat.WindDamageBonus,
-        Element.Earth => PlayerStat.EarthDamageBonus,
-        Element.Electric => PlayerStat.LightningDamageBonus,
-        Element.Nature => PlayerStat.NatureDamageBonus,
-        Element.Ice => PlayerStat.IceDamageBonus,
-        _ => PlayerStat.None,
-    };
 
     /// <summary>Pushes the Defense stat (base + armor + buffs) to Health, which applies it to incoming hits.</summary>
     void RefreshDefense()
     {
-        if (health) health.SetDefense(Mathf.RoundToInt(CalculateStat(PlayerStat.Defense)));
+        if (health) health.SetDefense(Mathf.RoundToInt(CalculateStat(statRegistry.Defense)));
     }
 
     /// <summary>
@@ -290,7 +359,7 @@ public class Player : Being, IHitModifier
         }
         // Kills after "damage dealt", so on-kill buffs (Killing Streak) apply to the NEXT attack
         // instead of being cleared by the hit that earned them.
-        for (int i = 0; i < total.Kills; i++) EventManager.OnKill.Invoke(outgoing);
+        for (int i = 0; i < total.Kills; i++) kill.Raise(outgoing);
         return total;
     }
 
@@ -330,36 +399,17 @@ public class Player : Being, IHitModifier
     void HandleMana()
     {
         if (RegenPaused) return;
-        if (currentMana >= CalculateStat(PlayerStat.Mana)) return;
-        float manaRegenRate = 1 + CalculateStat(PlayerStat.ManaRegen) / 100;
+        if (currentMana >= CalculateStat(statRegistry.Mana)) return;
+        float manaRegenRate = 1 + CalculateStat(statRegistry.ManaRegen) / 100;
         ReplenishMana(baseResourceRegen * manaRegenRate * Time.deltaTime);
     }
 
-    Dictionary<PlayerStat, float> GetEmptyStats()
-    {
-        Dictionary<PlayerStat, float> output = new ();
-        for (int i = 0; i < Enum.GetNames(typeof(PlayerStat)).Length; i++)
-        {
-            output.Add((PlayerStat)i, 0);
-        }
-        return output;
-    }
-
+    /// <summary>The stats screen text: every stat in registry order, with its display name and current value.</summary>
     public string GetStats()
     {
         string output = "Stats: ";
-        for (int i = 1; i < Enum.GetNames(typeof(PlayerStat)).Length; i++)
-        {
-            PlayerStat stat = (PlayerStat)i;
-            string statStr = "";
-            // in case your wondering this foreach loop adds spaces before each capital letter so that we can convert "directly" from the enum to a string lol
-            foreach (char str in stat.ToString())
-            {
-                if (str.ToString().ToUpper().Equals(str)) statStr += " ";
-                statStr += str;
-            }
-            output += $"<br>{statStr}: {StatBoost.GetValueAsString(stat, CalculateStat(stat))}";
-        }
+        foreach (StatSO stat in statRegistry.All)
+            if (stat) output += $"<br>{stat.DisplayName}: {stat.FormatAmount(CalculateStat(stat))}";
         return output;
     }
 
@@ -370,7 +420,7 @@ public class Player : Being, IHitModifier
 
     public void SetMana(float amount)
     {
-        float maxMana = CalculateStat(PlayerStat.Mana);
+        float maxMana = CalculateStat(statRegistry.Mana);
         currentMana = Mathf.Clamp(amount, 0, maxMana);
         onManaChanged?.Invoke(currentMana / maxMana);
     }
@@ -397,7 +447,7 @@ public class Player : Being, IHitModifier
     {
         if (!dashing) return;
         if (!health.IsInvincible) return;
-        float manaRegenRate = 1 + CalculateStat(PlayerStat.ManaRegen) / 100;
+        float manaRegenRate = 1 + CalculateStat(statRegistry.ManaRegen) / 100;
         IncrementMana(perfectDodgeResourceGain * manaRegenRate);
         perfectDodgeProgress = 0;
     }
@@ -405,7 +455,6 @@ public class Player : Being, IHitModifier
     public void UpdateEquipmentStats()
     {
         ResetStats();
-        Inventory inventory = Inventory.Instance;
         for (int i = 0; i < inventory.GetEquipmentCount(); i++)
         {
             Equipment equipInst = inventory.GetEquipmentAtIndex(i);
@@ -414,31 +463,35 @@ public class Player : Being, IHitModifier
             ArmorSO armor = equipInst.EquipmentSO as ArmorSO;
 
             if (armor == null) continue;
-            baseStats[PlayerStat.Defense] += armor.Defense;
+            baseStats[statRegistry.Defense] = ValueIn(baseStats, statRegistry.Defense) + armor.Defense;
 
             foreach (StatBoost substat in armor.Substats)
             {
                 float amount = substat.Amount;
-                PlayerStat stat = substat.Stat;
-                BoostType boostType = Stats.IsPercentage(stat) ? BoostType.Percentage : BoostType.Flat;
+                StatSO stat = substat.Stat;
+                if (!stat) continue;   // an armor substat with no stat picked
+                BoostType boostType = stat.IsPercentage ? BoostType.Percentage : BoostType.Flat;
                 IncrementStat(stat, amount, boostType);
             }
         }
         RefreshDefense();
+        RefreshMaxHealth();
+        SetMana(currentMana);   // re-clamps to the new max and redraws the bar
     }
 
-    public void IncrementStat(PlayerStat stat, float amount, BoostType boostType)
+    /// <summary>Pushes the Health stat (base + armor) to Health as its max HP.</summary>
+    void RefreshMaxHealth()
     {
-        switch (boostType)
-        {
-            case BoostType.Flat:
-                flatStats[stat] += amount;
-                break;
-            case BoostType.Percentage:
-                percentageStats[stat] += amount;
-                break;
-        }
-        if (stat == PlayerStat.Defense) RefreshDefense();
+        if (health && health.MaxHP > 0) health.SetMaxHP(Mathf.RoundToInt(CalculateStat(statRegistry.Health)));
+    }
+
+    public void IncrementStat(StatSO stat, float amount, BoostType boostType)
+    {
+        if (!stat) throw new ArgumentNullException(nameof(stat));
+        Dictionary<StatSO, float> table = boostType == BoostType.Flat ? flatStats : percentageStats;
+        table[stat] = ValueIn(table, stat) + amount;
+        if (stat == statRegistry.Defense) RefreshDefense();
+        if (stat == statRegistry.Health) RefreshMaxHealth();
     }
 
     public bool ConsumeMana(float amount)
@@ -495,26 +548,30 @@ public class Player : Being, IHitModifier
         _ => 0,
     };
 
-    public void AddTemporaryBuff(PlayerStat stat, float amount, float duration, BoostType boostType)
+    public void AddTemporaryBuff(StatSO stat, float amount, float duration, BoostType boostType)
     {
+        if (!stat) throw new ArgumentNullException(nameof(stat));
         StatBoost buff = new (stat, amount);
         StartCoroutine(BuffCoroutine(buff, boostType, duration));
     }
 
     /// <summary>A buff with no duration, kept until RemoveBuff ("while the armor is active"). Returns the handle to remove it.</summary>
-    public StatBoost AddBuff(PlayerStat stat, float amount, BoostType boostType = BoostType.Percentage)
+    public StatBoost AddBuff(StatSO stat, float amount, BoostType boostType = BoostType.Percentage)
     {
+        if (!stat) throw new ArgumentNullException(nameof(stat));
         StatBoost buff = new (stat, amount);
         (boostType == BoostType.Percentage ? temporaryPercentBuffs : temporaryFlatBuffs).Add(buff);
-        if (stat == PlayerStat.Defense) RefreshDefense();
+        if (stat == statRegistry.Defense) RefreshDefense();
         return buff;
     }
 
-    public void RemoveBuff(StatBoost buff)
+    /// <summary>Ends a buff from AddBuff. Returns false if it wasn't active (already removed, or null).</summary>
+    public bool RemoveBuff(StatBoost buff)
     {
-        if (buff == null) return;
+        if (buff == null) return false;
         bool removed = temporaryPercentBuffs.Remove(buff) | temporaryFlatBuffs.Remove(buff);
-        if (removed && buff.Stat == PlayerStat.Defense) RefreshDefense();
+        if (removed && buff.Stat == statRegistry.Defense) RefreshDefense();
+        return removed;
     }
 }
 
@@ -525,7 +582,7 @@ public enum AttackType { Physical, Magic }
 
 public struct AttackData
 {
-    Element element;
+    ElementSO element;
     AttackType attackType;
     Vector2 origin;
     DebuffData debuffData;
@@ -534,7 +591,7 @@ public struct AttackData
     bool isRanged;
     GameObject attacker;
 
-    public AttackData(Element element, Vector2 origin, int damage, int stagger, float knockback, DebuffData debuffData = new (), GameObject attacker = null, AttackType attackType = AttackType.Physical, float defensePenetration = 0, bool isRanged = false)
+    public AttackData(ElementSO element, Vector2 origin, int damage, int stagger, float knockback, DebuffData debuffData = new (), GameObject attacker = null, AttackType attackType = AttackType.Physical, float defensePenetration = 0, bool isRanged = false)
     {
         this.element = element;
         this.attackType = attackType;
@@ -563,7 +620,8 @@ public struct AttackData
     /// <summary>Copy with the share of the target's defense to ignore (0 to 1), everything else unchanged.</summary>
     public AttackData WithDefensePenetration(float defensePenetration) => new (element, origin, damage, stagger, knockback, debuffData, attacker, attackType, Mathf.Clamp01(defensePenetration), isRanged);
 
-    public Element Element { get => element; }
+    /// <summary>Element of the hit. Null = untyped (white damage numbers, no element bonus).</summary>
+    public ElementSO Element { get => element; }
     public AttackType AttackType => attackType;
     public Vector2 Origin { get => origin; }
     public DebuffData DebuffData => debuffData;

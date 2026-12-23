@@ -14,29 +14,29 @@ public class EruptionSO : SkillTomeSO
     [SerializeField] DebuffData vulnerable;
     [SerializeField] float exhaustionTime = 3f, moveSpeedPenalty = -0.3f, attackSpeedPenalty = -0.3f;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.SlagWaveReleased:
-                SkillObject wave = SpawnObject(sm, slagWave, FrontOfSelf(sm, 1f), AimAngle(sm), range / speed);
+                SkillObject wave = SpawnObject(skillManager, slagWave, FrontOfSelf(skillManager, 1f), AimAngle(skillManager), range / speed);
                 wave.Kind = "wave";
-                wave.Direction = sm.AimDirection;
+                wave.Direction = skillManager.AimDirection;
                 wave.Speed = speed;
                 wave.BoxSize = new Vector2(width, depth);
                 wave.ContactHits = true;
                 break;
             case SkillEvents.Exhaustion:
-                ApplyToSelf(sm, vulnerable);
-                Buff(sm, PlayerStat.MoveSpeed, moveSpeedPenalty, exhaustionTime);
-                Buff(sm, PlayerStat.AttackSpeed, attackSpeedPenalty, exhaustionTime);
+                ApplyToSelf(skillManager, vulnerable);
+                Buff(skillManager, skillManager.Player.Stats.MoveSpeed, moveSpeedPenalty, exhaustionTime);
+                Buff(skillManager, skillManager.Player.Stats.AttackSpeed, attackSpeedPenalty, exhaustionTime);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }

@@ -12,22 +12,22 @@ public class AcidifySO : SkillTomeSO
     [SerializeField] float radius = 2.5f;
     [SerializeField] DebuffData weakened;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.Burst:
-                SpawnVisual(sm, burstEffect, sm.Position, 0, 0.6f);
-                var targets = Targets.Circle(sm.Position, radius, sm.transform);
-                Hit(sm, targets, HitData(0));
+                SpawnVisual(skillManager, burstEffect, skillManager.Position, 0, 0.6f);
+                var targets = Targets.Circle(skillManager.Position, radius, skillManager.transform);
+                Hit(skillManager, targets, HitData(0));
                 Apply(targets, weakened);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }

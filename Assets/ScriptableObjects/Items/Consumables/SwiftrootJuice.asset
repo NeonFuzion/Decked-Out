@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8af9bf8b4824164e97fd4b50e7c42d9, type: 3}
+  m_Name: SwiftrootJuice
+  m_EditorClassIdentifier: 
+  itemName: Swiftroot Juice
+  description: 'Pressed heartwood sap, sweetened with petals. +25% move speed for 20 seconds.'
+  sprite: {fileID: 21300000, guid: 1204eb7c2e2a4709b0a4cf02944c2603, type: 3}
+  ingredients:
+  - amount: 2
+    item:
+      itemSO: {fileID: 11400000, guid: 2303da1bf8d347e3ae106675d49890dc, type: 2}
+  - amount: 2
+    item:
+      itemSO: {fileID: 11400000, guid: d0b6b0a5cf824da48481f57583e9c73c, type: 2}
+  cooldown: 45
+  playerStat: {fileID: 11400000, guid: f0f2a56dd77d41aea89341ec466f24bf, type: 2}
+  boostType: 0
+  amount: 0.25
+  duration: 20

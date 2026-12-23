@@ -3,6 +3,8 @@ using UnityEngine.Events;
 
 public class RoomTransition : MonoBehaviour
 {
+    [Tooltip("Raised as the player walks through (ScriptableObjects/Events/RoomChanged).")]
+    [SerializeField] VoidEventChannelSO roomChanged;
     [SerializeField] Direction direction;
     [SerializeField] Transform playerSpawn;
     [SerializeField] DungeonGenerator dungeonGenerator;
@@ -33,7 +35,7 @@ public class RoomTransition : MonoBehaviour
     {
         if (!other.GetComponent<Player>()) return;
         if (!boxCollider.isTrigger) return;
-        EventManager.OnRoomChanged.Invoke();
+        roomChanged.Raise();
         dungeonGenerator.LoadRoom(direction);
     }
 

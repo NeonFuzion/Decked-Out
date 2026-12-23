@@ -20,29 +20,30 @@ public class QuicksandSO : SkillTomeSO
     [SerializeField] bool upgradeB;
     [SerializeField] float moveSpeedBonus = 0.3f;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.SandSpreads:
-                SkillObject zone = SpawnObject(sm, quicksand, upgradeA ? FrontOfSelf(sm, coneRange / 2) : sm.Position, AimAngle(sm), duration);
+                SkillObject zone = SpawnObject(skillManager, quicksand, upgradeA ? FrontOfSelf(skillManager, coneRange / 2) : skillManager.Position, AimAngle(skillManager), duration);
+                zone.IsSummon = true;   // its hits use the Summon Damage Bonus stat
                 zone.Kind = "zone";
                 zone.Radius = radius;
-                zone.Set("origin", sm.Position);
-                zone.Set("direction", sm.AimDirection);
+                zone.Set("origin", skillManager.Position);
+                zone.Set("direction", skillManager.AimDirection);
                 if (timerTicks) zone.Repeat(SkillEvents.Tick, tickInterval);
                 if (upgradeB)
                 {
-                    StatBoost speed = BuffWhile(sm, PlayerStat.MoveSpeed, moveSpeedBonus);
-                    zone.Released += _ => RemoveBuff(sm, speed);
+                    StatBoost speed = BuffWhile(skillManager, skillManager.Player.Stats.MoveSpeed, moveSpeedBonus);
+                    zone.Released += _ => RemoveBuff(skillManager, speed);
                 }
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }

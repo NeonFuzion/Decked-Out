@@ -20,18 +20,18 @@ MonoBehaviour:
   cooldown: 3
   charges: 1
   combatResource: 1
-  element: 4
-  spriteElement: 4
+  element: {fileID: 11400000, guid: 6bb2165bbdcb4e8b9cc283cae9b933be, type: 2}
+  spriteElement: {fileID: 11400000, guid: 6bb2165bbdcb4e8b9cc283cae9b933be, type: 2}
   attackType: 0
   damageStaggerPairs:
-  - damage: 15
+  - damage: 25
     stagger: 20
     knockback: 0
     debuffData:
       duration: 0
       strength: 0
       debuff: {fileID: 0}
-  - damage: 15
+  - damage: 25
     stagger: 20
     knockback: 0
     debuffData:
@@ -46,7 +46,7 @@ MonoBehaviour:
   smokeEffect: {fileID: 1168854010855724804, guid: e969668b3eca7924688f069fa698a103, type: 3}
   boulderVisual: {fileID: 5009138698597646938, guid: 54e6285823a07c2499fcf3ebbc3bcdf9, type: 3}
   boulderProjectile: {fileID: 1569853641521149865, guid: fbed5340ed3e50d458fc395ed6a53c53, type: 3}
-  speed: 11
+  speed: 16
   range: 9
   radius: 0.8
   upgradeA: 0

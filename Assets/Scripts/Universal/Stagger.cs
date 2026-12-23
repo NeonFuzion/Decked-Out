@@ -27,7 +27,9 @@ public class Stagger : MonoBehaviour
         health = GetComponent<Health>();
     }
 
-    public void TakeStagger(int amount, Vector2 attackOrigin)
+    /// <param name="attacker">Who dealt the stagger. If this hit breaks the bar, the break hit's damage is scaled by
+    /// their Stagger Multiplier. Null (status ticks like Electrocuted) counts as the player, who inflicts those.</param>
+    public void TakeStagger(int amount, Vector2 attackOrigin, GameObject attacker = null)
     {
         if (isInvincible) return;
         if (isStaggered || amount <= 0) return;
@@ -42,11 +44,14 @@ public class Stagger : MonoBehaviour
 
         // Bar first: it starts draining now, and the stun waits breakDelay for it to reach 0.
         onStaggerDamageTaken?.Invoke((float)currentStaggerPoints / maxStaggerPoints);
-        if (currentStaggerPoints == 0) StartCoroutine(ApplyStagger(attackOrigin));
+        if (currentStaggerPoints == 0) StartCoroutine(ApplyStagger(attackOrigin, attacker));
     }
 
-    IEnumerator ApplyStagger(Vector2 attackOrigin)
+    IEnumerator ApplyStagger(Vector2 attackOrigin, GameObject attacker)
     {
+        // Read now: the attacker may be gone by the time the bar has drained.
+        float multiplier = attacker ? Player.StaggerMultiplierOf(attacker)
+            : Player.Current ? Player.Current.StaggerMultiplier : 1;
         isStaggered = true;
         if (breakDelay > 0) yield return new WaitForSeconds(breakDelay);
 
@@ -54,7 +59,7 @@ public class Stagger : MonoBehaviour
         if (health && health.IsDead) yield break;   // died while the bar drained
         enemy.OnStagger();
 
-        if (health) health.TakeDamage(staggerDamage, Element.Physical, attackOrigin);
+        if (health) health.TakeDamage(Mathf.RoundToInt(staggerDamage * multiplier), null, attackOrigin);   // the break hit is untyped
 
         onStaggered?.Invoke(stunDuration);
 

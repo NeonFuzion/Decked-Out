@@ -222,6 +222,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ffb7c5b90956af1418003bb8d60904ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::QuotaSlot
+  focusItem: {fileID: 11400000, guid: fb307d0a74084319826dce1feff69d30, type: 2}
+  unfocusItem: {fileID: 11400000, guid: 1dc40b1619e44e8c975415c813ce868d, type: 2}
   amountText: {fileID: 7737444797514849943}
   backgroundImage: {fileID: 7761393081780955811}
   image: {fileID: 1186142535289736591}

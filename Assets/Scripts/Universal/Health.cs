@@ -102,9 +102,10 @@ public class Health : MonoBehaviour
 
     /// <summary>
     /// Applies a hit after defense: damage x defenseConstant / (defenseConstant + defense left after penetration).
-    /// Returns the damage actually taken (0 while invincible).
+    /// Returns the damage actually taken (0 while invincible). <paramref name="element"/> only colours the damage
+    /// number; null is an untyped hit (white).
     /// </summary>
-    public int TakeDamage(int amount, Element element, Vector2 attackOrigin, float defensePenetration = 0)
+    public int TakeDamage(int amount, ElementSO element, Vector2 attackOrigin, float defensePenetration = 0)
     {
         if (dead) return 0;
         onHit?.Invoke();
@@ -162,7 +163,7 @@ public class Health : MonoBehaviour
         if (HealingBlocked || dead) return;
         hp = Mathf.Min(hp + Mathf.RoundToInt(amount * healingMultiplier), maxHp);
         onHealthChanged?.Invoke((float)hp / maxHp);
-        if (prefabDmgObj) SpawnDamageNumber(Vector2.down, Element.Physical, amount, true);
+        if (prefabDmgObj) SpawnDamageNumber(Vector2.down, null, amount, true);
     }
 
     /// <summary>Invincibility for skills, effects and enemy behaviour. Does not touch the dash flag.</summary>
@@ -188,11 +189,24 @@ public class Health : MonoBehaviour
         dead = false;
     }
 
-    void SpawnDamageNumber(Vector2 incomingAttack, Element element, int amount, bool isHeal)
+    void SpawnDamageNumber(Vector2 incomingAttack, ElementSO element, int amount, bool isHeal)
     {
         Vector2 direction = incomingAttack == new Vector2() ? (Vector2)transform.position : (incomingAttack - (Vector2)transform.position);
         GameObject dmgObj = PrefabPool.Get(prefabDmgObj, transform.position, Quaternion.identity);
         dmgObj.GetComponent<DamageObject>().Instantiate((isHeal ? -1 : 1) * amount, isHeal, direction, element);
+    }
+
+    /// <summary>
+    /// Changes max HP (armor with Health on it). Current HP stays as it is, clamped to the new max, so swapping
+    /// armor on and off can't be used to heal.
+    /// </summary>
+    public void SetMaxHP(int maxHp)
+    {
+        maxHp = Mathf.Max(maxHp, 1);
+        if (maxHp == this.maxHp) return;
+        this.maxHp = maxHp;
+        hp = Mathf.Min(hp, maxHp);
+        onHealthChanged?.Invoke((float)hp / maxHp);
     }
 
     public void SetDefense(int def)

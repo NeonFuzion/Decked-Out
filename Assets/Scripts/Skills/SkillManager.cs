@@ -178,18 +178,18 @@ public class SkillManager : MonoBehaviour, IHitModifier
         if (movement) movement.AddLock();   // stops Movement from overwriting the position each physics step
         Vector2 start = Position;
         HashSet<GameObject> passed = new ();
-        float t = 0;
+        float elapsed = 0;
 
-        while (t < 1)
+        while (elapsed < 1)
         {
-            t = Mathf.Min(t + Time.fixedDeltaTime / duration, 1);
-            Vector2 next = Vector2.Lerp(start, destination, t);
+            elapsed = Mathf.Min(elapsed + Time.fixedDeltaTime / duration, 1);
+            Vector2 next = Vector2.Lerp(start, destination, elapsed);
             if (body) body.MovePosition(next);
             else transform.position = next;
 
             if (onPass != null)
-                foreach (Collider2D c in Targets.Circle(next, passRadius, transform))
-                    if (passed.Add(c.gameObject)) onPass(c);
+                foreach (Collider2D passedTarget in Targets.Circle(next, passRadius, transform))
+                    if (passed.Add(passedTarget.gameObject)) onPass(passedTarget);
 
             yield return new WaitForFixedUpdate();
         }
@@ -222,8 +222,8 @@ public class SkillManager : MonoBehaviour, IHitModifier
         {
             if (!clip || clip.name != clipName) continue;
             float earliest = float.MaxValue;
-            foreach (AnimationEvent e in clip.events)
-                if (e.functionName == nameof(OnSkillAnimEvent)) earliest = Mathf.Min(earliest, e.time);
+            foreach (AnimationEvent animationEvent in clip.events)
+                if (animationEvent.functionName == nameof(OnSkillAnimEvent)) earliest = Mathf.Min(earliest, animationEvent.time);
             if (earliest < float.MaxValue) first = earliest;
             break;
         }
@@ -231,10 +231,16 @@ public class SkillManager : MonoBehaviour, IHitModifier
         return first;
     }
 
-    /// <summary>Plays an Animator state on the player's base layer.</summary>
+    /// <summary>
+    /// Plays an Animator state on the player's base layer, from its start. Playing the state that's already
+    /// playing restarts it (CrossFade alone ignores that, so a clip replayed per target never sent its events again).
+    /// </summary>
     public void Play(string stateName)
     {
-        if (animator) animator.CrossFade(stateName, 0, 0);
+        if (!animator) return;
+        int hash = Animator.StringToHash(stateName);
+        if (animator.GetCurrentAnimatorStateInfo(0).shortNameHash == hash) animator.Play(hash, 0, 0f);
+        else animator.CrossFade(hash, 0, 0);
     }
 
     /// <summary>Stop (true) or restore (false) the player's own move input.</summary>
@@ -320,11 +326,11 @@ public class SkillManager : MonoBehaviour, IHitModifier
     }
 
     /// <summary>Tracks a spawned object until it's released (SkillTomeSO.SpawnObject does this).</summary>
-    public void Register(SkillObject obj)
+    public void Register(SkillObject skillObject)
     {
-        if (!obj || liveObjects.Contains(obj)) return;
-        liveObjects.Add(obj);
-        obj.Released += o => liveObjects.Remove(o);
+        if (!skillObject || liveObjects.Contains(skillObject)) return;
+        liveObjects.Add(skillObject);
+        skillObject.Released += released => liveObjects.Remove(released);
     }
 
     /// <summary>
@@ -335,21 +341,21 @@ public class SkillManager : MonoBehaviour, IHitModifier
     {
         if (tome is null) throw new ArgumentNullException(nameof(tome));
         if (IsCasting && ActiveSkill == tome) EndSkill();
-        foreach (SkillObject obj in new List<SkillObject>(liveObjects))
-            if (obj && obj.Tome == tome && !obj.IsReleased) obj.Release();
-        liveObjects.RemoveAll(o => !o || o.Tome == tome);
+        foreach (SkillObject skillObject in new List<SkillObject>(liveObjects))
+            if (skillObject && skillObject.Tome == tome && !skillObject.IsReleased) skillObject.Release();
+        liveObjects.RemoveAll(released => !released || released.Tome == tome);
         PrefabPool.DestroyOwned(tome);
     }
 
     /// <summary>A live spawned object of a tome with this kind, or null.</summary>
     public SkillObject FindObject(SkillTomeSO tome, string kind)
     {
-        foreach (SkillObject obj in liveObjects)
-            if (obj && !obj.IsReleased && obj.Tome == tome && obj.Kind == kind) return obj;
+        foreach (SkillObject skillObject in liveObjects)
+            if (skillObject && !skillObject.IsReleased && skillObject.Tome == tome && skillObject.Kind == kind) return skillObject;
         return null;
     }
 
-    // ---- Per-cast data (written sm.<name> in the specs), cleared when the next cast starts ----
+    // ---- Per-cast data (written skillManager.<name> in the specs), cleared when the next cast starts ----
 
     public void Set(string key, object value) => data[key] = value;
     public bool Has(string key) => data.ContainsKey(key);

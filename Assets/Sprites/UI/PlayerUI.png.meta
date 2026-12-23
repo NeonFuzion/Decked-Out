@@ -407,7 +407,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: ElectricIcon
+      name: LightningIcon
       rect:
         serializedVersion: 2
         x: 43
@@ -534,7 +534,7 @@ TextureImporter:
       DashBarEdge: 1338470300
       DashBarFill: 1956863144
       EarthIcon: 18184437
-      ElectricIcon: -337947021
+      LightningIcon: -337947021
       FireIcon: -1064645450
       HauntedIcon: -1401307408
       HealthBar: -1199959443329451114

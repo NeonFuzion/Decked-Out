@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: DarkwoodCrestplate
   m_EditorClassIdentifier: Assembly-CSharp::Armor
   itemName: Darkwood Chestplate
-  description: A larger piece of armor constucted out of wooden plates used to protect
-    a person's body.
+  description: A larger piece of armor constucted out of wooden plates used to protect a person's body.
   sprite: {fileID: -1416208706, guid: ae3cbe6ed38ff704b9095494006d5138, type: 3}
   ingredients:
   - amount: 7

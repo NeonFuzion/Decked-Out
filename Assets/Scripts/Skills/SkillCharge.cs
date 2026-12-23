@@ -26,7 +26,7 @@ public class SkillCharge : MonoBehaviour
     const float PulseSize = 0.08f, PulseSpeed = 14f;
     const float InitialBurst = 0.12f;   // seconds' worth of each layer's full rate emitted at once on Begin
 
-    SkillObject obj;
+    SkillObject skillObject;
     float[] baseRate, baseSwirl;
     float level, fillTime;
     bool manual, finished;
@@ -47,7 +47,7 @@ public class SkillCharge : MonoBehaviour
 
     void Awake()
     {
-        obj = GetComponent<SkillObject>();
+        skillObject = GetComponent<SkillObject>();
         baseRate = new float[chargeLayers.Length];
         baseSwirl = new float[chargeLayers.Length];
         for (int i = 0; i < chargeLayers.Length; i++)
@@ -65,8 +65,8 @@ public class SkillCharge : MonoBehaviour
         manual = false;
         finished = false;
         if (pulseRoot) pulseRoot.localScale = Vector3.one;
-        foreach (ParticleSystem ps in releaseLayers)
-            if (ps) ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        foreach (ParticleSystem layer in releaseLayers)
+            if (layer) layer.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         Apply();
     }
 
@@ -107,13 +107,13 @@ public class SkillCharge : MonoBehaviour
                 releaseLayers[i].Emit(Mathf.Max(1, Mathf.RoundToInt(count * scale)));
             }
         }
-        obj.Release();
+        skillObject.Release();
     }
 
     void LateUpdate()
     {
-        if (finished || obj.IsReleased) return;
-        if (!manual && fillTime > 0) level = Mathf.Clamp01(obj.Age / fillTime);
+        if (finished || skillObject.IsReleased) return;
+        if (!manual && fillTime > 0) level = Mathf.Clamp01(skillObject.Age / fillTime);
         Apply();
         if (pulseRoot) pulseRoot.localScale = Vector3.one * (IsFull ? 1 + PulseSize * Mathf.Sin(Time.time * PulseSpeed) : 1);
     }
@@ -124,17 +124,17 @@ public class SkillCharge : MonoBehaviour
         float eased = level * level * (3 - 2 * level);
         for (int i = 0; i < chargeLayers.Length; i++)
         {
-            ParticleSystem ps = chargeLayers[i];
-            if (!ps) continue;
-            ParticleSystem.EmissionModule emission = ps.emission;
+            ParticleSystem layer = chargeLayers[i];
+            if (!layer) continue;
+            ParticleSystem.EmissionModule emission = layer.emission;
             emission.rateOverTimeMultiplier = baseRate[i] * Mathf.Lerp(MinRate, MaxRate, eased);
             if (baseSwirl[i] != 0)
             {
-                ParticleSystem.VelocityOverLifetimeModule vel = ps.velocityOverLifetime;
+                ParticleSystem.VelocityOverLifetimeModule vel = layer.velocityOverLifetime;
                 vel.orbitalZMultiplier = baseSwirl[i] * Mathf.Lerp(MinSwirl, MaxSwirl, eased);
             }
         }
         float grow = Mathf.Lerp(MinGrow, MaxGrow, eased);
-        foreach (Transform t in growLayers) if (t) t.localScale = Vector3.one * grow;
+        foreach (Transform layerTransform in growLayers) if (layerTransform) layerTransform.localScale = Vector3.one * grow;
     }
 }

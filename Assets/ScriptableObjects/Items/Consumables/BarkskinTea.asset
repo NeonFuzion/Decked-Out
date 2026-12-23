@@ -24,7 +24,7 @@ MonoBehaviour:
     item:
       itemSO: {fileID: 11400000, guid: 796c8882e5051e3458fd3658511292ee, type: 2}
   cooldown: 60
-  playerStat: 3
+  playerStat: {fileID: 11400000, guid: 6f48826f0b9d47d9b9f128f835b42f3e, type: 2}
   boostType: 1
   amount: 5
   duration: 40

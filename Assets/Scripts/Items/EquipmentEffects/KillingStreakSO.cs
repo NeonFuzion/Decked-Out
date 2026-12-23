@@ -36,14 +36,14 @@ public class KillingStreak : PassiveEffect
     {
         if (effectState != EffectState.Idle) return;
         effectState = EffectState.Active;
-        playerScript.IncrementStat(PlayerStat.Attack, data.AttackBoost, BoostType.Percentage);
+        playerScript.IncrementStat(playerScript.Stats.Attack, data.AttackBoost, BoostType.Percentage);
     }
 
     void DeactivateEffect()
     {
         if (effectState != EffectState.Active) return;
         effectState = EffectState.Idle;
-        playerScript.IncrementStat(PlayerStat.Attack, -data.AttackBoost, BoostType.Percentage);
+        playerScript.IncrementStat(playerScript.Stats.Attack, -data.AttackBoost, BoostType.Percentage);
     }
 
     enum EffectState { Idle, Active, Cooldown }

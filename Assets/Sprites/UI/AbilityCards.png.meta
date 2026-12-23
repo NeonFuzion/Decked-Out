@@ -207,7 +207,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: ElectricAbilityCard
+      name: LightningAbilityCard
       rect:
         serializedVersion: 2
         x: 12
@@ -259,7 +259,7 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      ElectricAbilityCard: 132163271
+      LightningAbilityCard: 132163271
       FireAbilityCard: -634289767
       IceAbilityCard: -853899015
       NatureAbilityCard: -596075452

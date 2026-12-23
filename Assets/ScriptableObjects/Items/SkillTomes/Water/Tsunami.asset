@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: Tsunami
   m_EditorClassIdentifier: Assembly-CSharp::TsunamiSO
   itemName: Tsunami
-  description: Create a large wave in front of you, which moves forward a short distance and knocks back enemies.
+  description: Create a large wave in front of you, which moves forward a short distance and knocks back enemies. Disruption Attack - Weakened enemies take bonus damage and are knocked back further.
   sprite: {fileID: -1813618675, guid: ef34d59f4ae4b7247ac9f028d62c1c2b, type: 3}
   ingredients: []
   resourceCost: 15
   cooldown: 6
   charges: 1
   combatResource: 1
-  element: 2
-  spriteElement: 2
+  element: {fileID: 11400000, guid: 15a02551483a4f2b8b8ae7cebead41db, type: 2}
+  spriteElement: {fileID: 11400000, guid: 15a02551483a4f2b8b8ae7cebead41db, type: 2}
   attackType: 0
   damageStaggerPairs:
   - damage: 15
@@ -42,3 +42,6 @@ MonoBehaviour:
   depth: 1.5
   speed: 6
   travel: 4
+  weakened: {fileID: 11400000, guid: 2471cec95cf9ea44e9a4a47677a7e032, type: 2}
+  batterBonus: 0.5
+  weakenedKnockback: 1.5

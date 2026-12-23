@@ -155,6 +155,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2783af39f8d3ec4593dacb2d067ce70, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  roomChanged: {fileID: 11400000, guid: 318596d4e8304c8eaa79deb713ffa86d, type: 2}
   direction: 0
   playerSpawn: {fileID: 4715000401317199856}
   dungeonGenerator: {fileID: 0}

@@ -11,6 +11,10 @@ public abstract class Enemy : Being
     [Tooltip("Share of the detection range kept while Blinded.")]
     [SerializeField] float blindedDetectionMultiplier = 0.3f;
     [SerializeField] Transform barTarget;
+    [Tooltip("Element of this enemy's main attack. Empty = untyped.")]
+    [SerializeField] protected ElementSO attackElement;
+    [Tooltip("Channel to the scene's status bar pool (ScriptableObjects/Events/StatusBarChannel). Bosses don't use it.")]
+    [SerializeField] StatusBarChannelSO statusBarChannel;
 
     protected Transform target;
     protected Health health;
@@ -54,7 +58,11 @@ public abstract class Enemy : Being
         animator = GetComponent<Animator>();
 
         if (!barTarget) barTarget = transform;   // prefabs without a bar anchor get the bar on themselves
-        statusBar = StatusBarObjectPool.Instance.RetrieveEnemyStatusBar(barTarget, health, stagger, debuffManager, StatusBarMode.Moving);
+        // Bosses show their health on the big BossHealthBar (BossSpawner) instead of a bar over their head.
+        if (!isBoss && statusBarChannel) statusBar = statusBarChannel.Retrieve(new StatusBarRequest
+        {
+            Target = barTarget, Health = health, Stagger = stagger, Debuffs = debuffManager, Mode = StatusBarMode.Moving
+        });
         health.DeathDelay = deathDelay;
         health.Dying += OnDying;
         if (debuffManager) debuffManager.ControlChanged += OnControlChanged;
@@ -174,17 +182,19 @@ public abstract class Enemy : Being
         stagger.SetInvincibility(isInvincible);
     }
 
-    /// <param name="ranged">True for projectiles, beams and lasers. Melee hits miss a Flying player and can be Parried.</param>
-    /// <param name="attackType">Magic hits are reduced by Magic Protection and absorbed by Reroute.</param>
-    protected void DealDamage(GameObject collision, int damage, Element element, Vector2 damageOrigin, int knockback = 1, bool ranged = false, AttackType attackType = AttackType.Physical)
+    /// <summary>
+    /// Hits <paramref name="collision"/> with one of this enemy's attacks, through its HitReceiver. Does nothing
+    /// while dying or Disarmed; Weakened (DamageDealtMultiplier) scales the damage.
+    /// </summary>
+    protected void DealDamage(GameObject collision, DamageInfo damage)
     {
         if (!collision || IsDying) return;
         if (debuffManager && debuffManager.IsDisarmed) return;
-        if (debuffManager) damage = Mathf.RoundToInt(damage * debuffManager.DamageDealtMultiplier);
+        int amount = debuffManager ? Mathf.RoundToInt(damage.Damage * debuffManager.DamageDealtMultiplier) : damage.Damage;
 
         // Same entry point as the player's hits, so dash invincibility, kill detection and
         // on-hit effects (Reroute, Refract, Parry) see enemy attacks too.
-        AttackData hit = new (element, damageOrigin, damage, 0, knockback, default, gameObject, attackType, isRanged: ranged);
+        AttackData hit = new (damage.Element, damage.Origin, amount, 0, damage.Knockback, default, gameObject, damage.AttackType, isRanged: damage.IsRanged);
         HitReceiver receiver = HitReceiver.Of(collision.transform);
         if (receiver) receiver.ReceiveHit(hit);
     }
@@ -217,7 +227,7 @@ public abstract class Enemy : Being
 
     public void OnDeath()
     {
-        StatusBarObjectPool.Instance.ReturnEnemyStatusBar(statusBar);
+        if (statusBar && statusBarChannel) statusBarChannel.Return(statusBar);
         Destroy(gameObject);
     }
 }

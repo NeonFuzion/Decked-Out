@@ -10,32 +10,32 @@ using UnityEngine;
 public class BelchSO : SkillTomeSO
 {
     [SerializeField] GameObject sandRockStream;
-    [SerializeField] float distance = 2.5f, radius = 2.5f, streamLifetime = 1.2f;
+    [SerializeField] float distance = 3.2f, radius = 3.5f, streamLifetime = 1.2f;
     [SerializeField] DebuffData damageDown;
 
     const string AreaKey = "area";
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.GroundRumbles:
-                Vector2 center = FrontOfSelf(sm, distance);
-                sm.Set(AreaKey, center);
-                SpawnVisual(sm, sandRockStream, center, AimAngle(sm), streamLifetime);
+                Vector2 center = FrontOfSelf(skillManager, distance);
+                skillManager.Set(AreaKey, center);
+                SpawnVisual(skillManager, sandRockStream, center, AimAngle(skillManager), streamLifetime);
                 break;
             case SkillEvents.StreamBurstsOut:
-                Vector2 area = sm.Get(AreaKey, FrontOfSelf(sm, distance));
-                var targets = Targets.Circle(area, radius, sm.transform);
-                Hit(sm, targets, HitData(0), area);
+                Vector2 area = skillManager.Get(AreaKey, FrontOfSelf(skillManager, distance));
+                var targets = Targets.Circle(area, radius, skillManager.transform);
+                Hit(skillManager, targets, HitData(0), area);
                 Apply(targets, damageDown);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }

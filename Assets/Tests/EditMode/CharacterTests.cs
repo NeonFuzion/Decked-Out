@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
@@ -8,13 +7,34 @@ using UnityEngine;
 public class CharacterTests
 {
     const string KnightPath = "Assets/Prefabs/Characters/Knight.prefab";
+    const string StatRegistryPath = "Assets/ScriptableObjects/Enums/Stat/StatRegistry.asset";
+
+    static StatRegistrySO Registry()
+    {
+        var registry = AssetDatabase.LoadAssetAtPath<StatRegistrySO>(StatRegistryPath);
+        Assert.IsNotNull(registry, StatRegistryPath);
+        return registry;
+    }
 
     [Test]
-    public void DefaultStats_CoverEveryStat()
+    public void StatRegistry_ListsEveryStatOnce()
     {
-        var stats = Character.DefaultStats();
-        foreach (PlayerStat stat in Enum.GetValues(typeof(PlayerStat)))
-            if (stat != PlayerStat.None) Assert.IsTrue(stats.ContainsKey(stat), $"DefaultStats has no {stat}");
+        StatRegistrySO registry = Registry();
+        Assert.IsTrue(registry.All.All(stat => stat), "the registry has an empty entry");
+        Assert.AreEqual(registry.All.Count, registry.All.Distinct().Count(), "a stat is listed twice");
+        string[] statPaths = AssetDatabase.FindAssets("t:StatSO").Select(AssetDatabase.GUIDToAssetPath).ToArray();
+        Assert.AreEqual(statPaths.Length, registry.All.Count, "every StatSO asset should be in the registry");
+    }
+
+    [Test]
+    public void StatRegistry_NamedSlotsAreFilled()
+    {
+        StatRegistrySO registry = Registry();
+        StatSO[] slots = { registry.Attack, registry.Magic, registry.Defense, registry.Health, registry.Mana,
+            registry.ManaRegen, registry.DisruptionAffinity, registry.StaggerMultiplier, registry.DefensePenetration,
+            registry.MoveSpeed, registry.AttackSpeed, registry.DamageBonus, registry.PhysicalProtection,
+            registry.MagicProtection, registry.SummonDamageBonus };
+        Assert.IsTrue(slots.All(slot => slot && registry.All.Contains(slot)), "a named slot is empty or not in the list");
     }
 
     [Test]
@@ -38,9 +58,10 @@ public class CharacterTests
     public void Knight_StatsBuildFromDefaults()
     {
         var knight = AssetDatabase.LoadAssetAtPath<GameObject>(KnightPath).GetComponent<Knight>();
-        var stats = knight.BuildStats();
-        Assert.Greater(stats[PlayerStat.Health], 0);
-        Assert.AreEqual(Character.DefaultStats().Count, stats.Count);
+        StatRegistrySO registry = Registry();
+        var stats = knight.BuildStats(registry);
+        Assert.Greater(stats[registry.Health], 0);
+        Assert.AreEqual(registry.All.Count, stats.Count);
     }
 
     [Test]

@@ -23,7 +23,7 @@ public class HealthTests
     [TearDown]
     public void TearDown() => Object.DestroyImmediate(go);
 
-    int Hit(int amount, float penetration = 0) => health.TakeDamage(amount, Element.Physical, Vector2.zero, penetration);
+    int Hit(int amount, float penetration = 0) => health.TakeDamage(amount, null, Vector2.zero, penetration);
 
     [Test]
     public void NoDefense_TakesFullDamage()

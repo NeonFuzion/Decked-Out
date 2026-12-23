@@ -7,6 +7,8 @@ using UnityEngine.Events;
 
 public class EquipmentEffectsManager : MonoBehaviour
 {
+    [Tooltip("Passes the player's kills to kill effects (ScriptableObjects/Events/Kill).")]
+    [SerializeField] AttackDataEventChannelSO kill;
     [SerializeField] UnityEvent onDamageDealt, onDamageTaken, onDash, onKill;
 
     List<TimerPair> timePairs;
@@ -31,12 +33,12 @@ public class EquipmentEffectsManager : MonoBehaviour
         timePairs = new List<TimerPair>();
         passiveEffects = new List<PassiveEffect>();
 
-        EventManager.OnKill.AddListener(InvokeOnKill);
+        kill.Subscribe(InvokeOnKill);
     }
 
     void OnDestroy()
     {
-        EventManager.OnKill.RemoveListener(InvokeOnKill);
+        if (kill) kill.Unsubscribe(InvokeOnKill);
     }
 
     // Update is called once per frame

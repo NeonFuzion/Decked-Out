@@ -15,4 +15,4 @@ MonoBehaviour:
   maxStackCount: 3
   sprite: {fileID: 0}
   tickSpeed: 1
-  element: 2
+  element: {fileID: 11400000, guid: 15a02551483a4f2b8b8ae7cebead41db, type: 2}

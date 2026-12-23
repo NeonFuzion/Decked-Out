@@ -17,53 +17,53 @@ public class ResonanceSO : SkillTomeSO
 
     public override float MaxCastTime => maxChannel + 3f;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.BeamOpens:
-                sm.Set(FocusKey, 0f);
-                sm.Set(LastTickKey, Time.time);
-                sm.Set(StartKey, Time.time);
-                sm.Play(loopClip);
+                skillManager.Set(FocusKey, 0f);
+                skillManager.Set(LastTickKey, Time.time);
+                skillManager.Set(StartKey, Time.time);
+                skillManager.Play(loopClip);
                 break;
 
             case SkillEvents.BeamTick:
                 // Aim follows the mouse while channelling.
                 Vector2 mouse = MainCamera.MouseWorldPosition();
-                var near = Targets.Nearest(mouse, 1, aimRadius, sm.transform);
+                var near = Targets.Nearest(mouse, 1, aimRadius, skillManager.transform);
                 Collider2D target = near.Count > 0 ? near[0] : null;
 
-                float dt = Time.time - sm.Get(LastTickKey, Time.time);
-                sm.Set(LastTickKey, Time.time);
-                float focus = target && target == sm.Get<Collider2D>(TargetKey) ? sm.Get(FocusKey, 0f) + dt : 0f;
-                sm.Set(FocusKey, focus);
-                sm.Set(TargetKey, target);
+                float elapsed = Time.time - skillManager.Get(LastTickKey, Time.time);
+                skillManager.Set(LastTickKey, Time.time);
+                float focus = target && target == skillManager.Get<Collider2D>(TargetKey) ? skillManager.Get(FocusKey, 0f) + elapsed : 0f;
+                skillManager.Set(FocusKey, focus);
+                skillManager.Set(TargetKey, target);
 
                 if (target)
                 {
                     float multiplier = Mathf.Min(1 + growthPerSecond * focus, maxMultiplier);
-                    SpawnVisual(sm, beamEffect, target.transform.position, 0, 0.2f);
-                    Hit(sm, target, HitData(0).Scaled(multiplier));
-                    Lifesteal(sm, baseLifesteal * multiplier);
+                    SpawnVisual(skillManager, beamEffect, target.transform.position, 0, 0.2f);
+                    Hit(skillManager, target, HitData(0).Scaled(multiplier));
+                    Lifesteal(skillManager, baseLifesteal * multiplier);
                 }
-                if (sm.Flag(ReleasedKey) || Time.time - sm.Get(StartKey, 0f) >= maxChannel) sm.Play(endClip);
+                if (skillManager.Flag(ReleasedKey) || Time.time - skillManager.Get(StartKey, 0f) >= maxChannel) skillManager.Play(endClip);
                 break;
 
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
 
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
-    public override void OnRelease(SkillManager sm)
+    public override void OnRelease(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        sm.Set(ReleasedKey, true);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        skillManager.Set(ReleasedKey, true);
     }
 }

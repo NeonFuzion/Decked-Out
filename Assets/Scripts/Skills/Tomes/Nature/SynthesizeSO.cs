@@ -18,41 +18,42 @@ public class SynthesizeSO : SkillTomeSO
 
     const string NextAttackKey = "nextAttack", NextHealKey = "nextHeal";
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
         switch (eventName)
         {
             case SkillEvents.SpiritSummoned:
-                SkillObject old = FindObject(sm, "spirit");
+                SkillObject old = FindObject(skillManager, "spirit");
                 if (old) old.Release();
-                SkillObject spirit = SpawnObject(sm, forestSpirit, sm.Position + Vector2.right, 0, duration);
+                SkillObject spirit = SpawnObject(skillManager, forestSpirit, skillManager.Position + Vector2.right, 0, duration);
+                spirit.IsSummon = true;   // its hits use the Summon Damage Bonus stat
                 spirit.Kind = "spirit";
                 spirit.Set(NextAttackKey, Time.time + attackInterval);
                 spirit.Set(NextHealKey, Time.time + healInterval);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
     public override void UpdateObject(SkillObject spirit)
     {
-        SkillManager sm = spirit.Caster;
-        if (!sm || spirit.Kind != "spirit") return;
+        SkillManager skillManager = spirit.Caster;
+        if (!skillManager || spirit.Kind != "spirit") return;
 
         // Pick the nearest enemy near the player; otherwise follow the player.
-        if (!spirit.Target || Vector2.Distance(spirit.Target.transform.position, sm.Position) > aggroRange)
+        if (!spirit.Target || Vector2.Distance(spirit.Target.transform.position, skillManager.Position) > aggroRange)
         {
-            var nearest = Targets.Nearest(sm.Position, 1, aggroRange, sm.transform);
+            var nearest = Targets.Nearest(skillManager.Position, 1, aggroRange, skillManager.transform);
             spirit.Target = nearest.Count > 0 ? nearest[0] : null;
         }
 
-        Vector2 goal = spirit.Target ? (Vector2)spirit.Target.transform.position : sm.Position;
+        Vector2 goal = spirit.Target ? (Vector2)spirit.Target.transform.position : skillManager.Position;
         float stopAt = spirit.Target ? attackRange * 0.8f : followDistance;
         Vector2 toGoal = goal - spirit.Position;
         if (toGoal.magnitude > stopAt) spirit.transform.position += (Vector3)(toGoal.normalized * moveSpeed * Time.deltaTime);

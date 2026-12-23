@@ -10,64 +10,69 @@ using UnityEngine;
 public class LevitateSO : SkillTomeSO
 {
     [SerializeField] string loopClip = "LevitateLoop", endClip = "LevitateEnd";
-    [SerializeField] float maxDuration = 6f, manaPerTick = 2f, tickRadius = 1.2f, minimumCooldown = 2f;
+    [SerializeField] float maxDuration = 3.5f, manaPerTick = 2f, tickRadius = 1.2f, minimumCooldown = 2f;
+    [Tooltip("Extra move speed while flying (0.6 = +60%). Shows in the player's buff row.")]
+    [SerializeField] float flightSpeedBonus = 0.6f;
 
-    const string StartKey = "start", CancelKey = "cancelled", FlyingKey = "flying", FlightTimeKey = "flightTime";
+    const string StartKey = "start", CancelKey = "cancelled", FlyingKey = "flying", FlightTimeKey = "flightTime", SpeedKey = "speed";
 
     public override float MaxCastTime => maxDuration + 3f;
 
     /// <summary>You fly around while levitating.</summary>
     public override bool AllowsMovement => true;
 
-    public override void HandleEvent(SkillManager sm, string eventName)
+    public override void HandleEvent(SkillManager skillManager, string eventName)
     {
         switch (eventName)
         {
             case SkillEvents.LiftOff:
-                sm.Player.SetFlying(true);
-                sm.Set(FlyingKey, true);
-                sm.Set(StartKey, Time.time);
-                sm.Play(loopClip);
+                skillManager.Player.SetFlying(true);
+                skillManager.Set(FlyingKey, true);
+                if (flightSpeedBonus != 0) skillManager.Set(SpeedKey, BuffWhile(skillManager, skillManager.Player.Stats.MoveSpeed, flightSpeedBonus));
+                skillManager.Set(StartKey, Time.time);
+                skillManager.Play(loopClip);
                 break;
             case SkillEvents.FlyingTick:
-                float flightTime = Time.time - sm.Get(StartKey, Time.time);
-                sm.Set(FlightTimeKey, flightTime);
-                bool paid = Drain(sm, CombatResource.Mana, manaPerTick);
-                Hit(sm, Targets.Circle(sm.Position, tickRadius, sm.transform), HitData(0));
-                if (!paid || sm.Flag(CancelKey) || flightTime >= maxDuration) sm.Play(endClip);
+                float flightTime = Time.time - skillManager.Get(StartKey, Time.time);
+                skillManager.Set(FlightTimeKey, flightTime);
+                bool paid = Drain(skillManager, CombatResource.Mana, manaPerTick);
+                Hit(skillManager, Targets.Circle(skillManager.Position, tickRadius, skillManager.transform), HitData(0));
+                if (!paid || skillManager.Flag(CancelKey) || flightTime >= maxDuration) skillManager.Play(endClip);
                 break;
             case SkillEvents.Land:
-                Land(sm);
+                Land(skillManager);
                 break;
             case SkillEvents.Recovery:
-                sm.EndSkill();
+                skillManager.EndSkill();
                 break;
             default:
-                base.HandleEvent(sm, eventName);
+                base.HandleEvent(skillManager, eventName);
                 break;
         }
     }
 
-    public override void OnRecast(SkillManager sm)
+    public override void OnRecast(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        sm.Set(CancelKey, true);
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        skillManager.Set(CancelKey, true);
     }
 
-    public override void OnCastEnded(SkillManager sm) => Land(sm);
+    public override void OnCastEnded(SkillManager skillManager) => Land(skillManager);
 
-    void Land(SkillManager sm)
+    void Land(SkillManager skillManager)
     {
-        if (!sm.Flag(FlyingKey)) return;
-        sm.Set(FlyingKey, false);
-        sm.Player.SetFlying(false);
+        if (!skillManager.Flag(FlyingKey)) return;
+        skillManager.Set(FlyingKey, false);
+        skillManager.Player.SetFlying(false);
+        RemoveBuff(skillManager, skillManager.Get<StatBoost>(SpeedKey));
+        skillManager.Remove(SpeedKey);
     }
 
     /// <summary>Longer flight = longer cooldown, up to the tome's Cooldown.</summary>
-    public override void SetCooldown(SkillManager sm)
+    public override void SetCooldown(SkillManager skillManager)
     {
-        if (sm is null) throw new System.ArgumentNullException(nameof(sm));
-        float share = Mathf.Clamp01(sm.Get(FlightTimeKey, 0f) / maxDuration);
-        sm.SetCooldown(this, Mathf.Lerp(minimumCooldown, Cooldown, share));
+        if (skillManager is null) throw new System.ArgumentNullException(nameof(skillManager));
+        float share = Mathf.Clamp01(skillManager.Get(FlightTimeKey, 0f) / maxDuration);
+        skillManager.SetCooldown(this, Mathf.Lerp(minimumCooldown, Cooldown, share));
     }
 }
